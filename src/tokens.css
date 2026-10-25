@@ -70,6 +70,11 @@
   --spectra-color-error-surface: #fffaf7;
   --spectra-color-error-focus-ring: rgb(232 86 0 / 20%);
   --spectra-color-clear-hover: rgb(247 248 249 / 50%);
+  --spectra-color-toast-dark: rgb(48 55 66 / 95%);
+  --spectra-color-toast-primary: rgb(87 85 217 / 95%);
+  --spectra-color-toast-success: rgb(50 182 67 / 95%);
+  --spectra-color-toast-warning: rgb(255 183 0 / 95%);
+  --spectra-color-toast-error: rgb(232 86 0 / 95%);
   --spectra-color-on-accent: #fff;
   --spectra-color-on-accent-soft: rgb(255 255 255 / 85%);
   --spectra-space-half: 0.1rem;

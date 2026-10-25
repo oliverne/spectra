@@ -48,6 +48,7 @@ describe("Phase 1 CSS build", () => {
       "src/components/steps.css",
       "src/components/tabs.css",
       "src/components/tiles.css",
+      "src/components/toasts.css",
       "src/utilities/animations.css",
       "src/utilities/colors.css",
       "src/utilities/cursors.css",

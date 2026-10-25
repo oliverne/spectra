@@ -33,6 +33,7 @@
 @import "./components/steps.css";
 @import "./components/tabs.css";
 @import "./components/tiles.css";
+@import "./components/toasts.css";
 /* Utility classes keep the legacy src/spectre.scss order: animations, then src/_utilities.scss. */
 @import "./utilities/animations.css";
 @import "./utilities/colors.css";

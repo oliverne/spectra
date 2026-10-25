@@ -1,6 +1,6 @@
 # Phase 03 — 기본 컴포넌트
 
-상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이·modals 완료, 2026-10-24). 다음은 toasts 패킷.
+상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이·modals·toasts 완료, 2026-10-24). 다음은 tooltips 패킷.
 
 ## 목표
 
@@ -214,6 +214,24 @@ menus를 dropdowns보다 먼저, cards를 popovers보다 먼저 전환한다. ba
 - 일반 79,741바이트, 압축 68,503바이트, gzip 일반 12,261바이트(오버레이 시점 77,973/66,978/12,013).
 - `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
 - `max-height: 100vh`는 computed style에서 viewport px(720px)로 보고되므로 `window.innerHeight`와 비교한다. 고정 modal은 viewport 전체를 덮으므로 parity pixel은 viewport screenshot으로 비교하고 animation(.2s) 종료 후 캡처한다.
+
+## 완료한 패킷: toasts (2026-10-24)
+
+1. `pnpm migrate:css inspect toasts`로 legacy 구간을 조사했다. base toast와 primary/success/warning/error variant, 링크 상태, `.btn-clear` margin, 마지막 `p` margin이 있고 `toast-variant` mixin은 `rgba($color, .95)` 배경과 border-color만 만든다.
+2. `tests/visual/toasts.spec.ts`에 4개 계약을 추가했다. computed style·pixel parity, variant·링크 hover/focus/active·clear button·last paragraph 동작, 전역·중첩 token scope, 후행 외부 override를 검증한다.
+3. `src/components/toasts.css`를 legacy selector 순서 그대로 작성하고 `src/spectra.css`의 legacy 위치(tiles 다음, tooltips 앞)로 import했다.
+4. 토큰 5개(`--spectra-color-toast-{dark,primary,success,warning,error}`)를 추가했다. `rgba($color, .95)` 결과를 그대로 옮긴 값이다. border-color는 기존 `--spectra-color-{dark,primary,success,warning,error}`, 텍스트·링크는 `--spectra-color-on-accent`, clear margin은 `--spectra-space-half`를 쓴다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `toasts.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify toasts` 통과(누락 클래스·mixin 속성·media query·표준 속성 없음).
+- 실패 우선: toasts CSS가 없는 번들에서 12개 중 9개가 실패했고 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 411개 통과(기존 399 + toasts 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고는 114건으로 변동 없다(신규 CSS 경고 없음).
+- 일반 81,192바이트, 압축 69,786바이트, gzip 일반 12,447바이트(modals 시점 79,741/68,503/12,261).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- alpha 배경은 computed style에서 `rgba(48, 55, 66, 0.95)`처럼 직렬화되므로 채널·alpha 문자열로 비교한다. `.toast a:active`는 실제 마우스 pressed 상태 대신 `.active` 클래스로 같은 selector를 검증한다.
 
 ## 수용 조건
 

@@ -1,0 +1,51 @@
+/* Toasts */
+.toast {
+  background: var(--spectra-color-toast-dark, rgb(48 55 66 / 95%));
+  border: var(--spectra-border-width, 0.05rem) solid var(--spectra-color-dark, #303742);
+  border-color: var(--spectra-color-dark, #303742);
+  border-radius: var(--spectra-border-radius, 0.1rem);
+  color: var(--spectra-color-on-accent, #fff);
+  display: block;
+  padding: var(--spectra-space-2, 0.4rem);
+  width: 100%;
+}
+
+.toast.toast-primary {
+  background: var(--spectra-color-toast-primary, rgb(87 85 217 / 95%));
+  border-color: var(--spectra-color-primary, #5755d9);
+}
+
+.toast.toast-success {
+  background: var(--spectra-color-toast-success, rgb(50 182 67 / 95%));
+  border-color: var(--spectra-color-success, #32b643);
+}
+
+.toast.toast-warning {
+  background: var(--spectra-color-toast-warning, rgb(255 183 0 / 95%));
+  border-color: var(--spectra-color-warning, #ffb700);
+}
+
+.toast.toast-error {
+  background: var(--spectra-color-toast-error, rgb(232 86 0 / 95%));
+  border-color: var(--spectra-color-error, #e85600);
+}
+
+.toast a {
+  color: var(--spectra-color-on-accent, #fff);
+  text-decoration: underline;
+}
+
+.toast a:focus,
+.toast a:hover,
+.toast a:active,
+.toast a.active {
+  opacity: 0.75;
+}
+
+.toast .btn-clear {
+  margin: var(--spectra-space-half, 0.1rem);
+}
+
+.toast p:last-child {
+  margin-bottom: 0;
+}
