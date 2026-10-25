@@ -75,6 +75,7 @@
   --spectra-color-toast-success: rgb(50 182 67 / 95%);
   --spectra-color-toast-warning: rgb(255 183 0 / 95%);
   --spectra-color-toast-error: rgb(232 86 0 / 95%);
+  --spectra-color-tooltip: rgb(48 55 66 / 95%);
   --spectra-color-on-accent: #fff;
   --spectra-color-on-accent-soft: rgb(255 255 255 / 85%);
   --spectra-space-half: 0.1rem;

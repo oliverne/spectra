@@ -132,10 +132,10 @@ watch는 CSS import 의존 파일과 Pug include 변경을 반영해야 한다. 
 
 | 단계 | 작업 | 완료 조건 |
 | --- | --- | --- |
-| 01 | 기준선·새 빌드·tokens/base/buttons 세로 단위 | 별도 출력 경로에서 import 번들링, 기본/상태/부분 테마 및 오류 처리 검증 |
-| 02 (진행 중) | 기본 요소·forms·layout·utilities 전환 | 기존 클래스와 responsive 경계 유지, 토큰 변경의 실제 반영 검증 |
-| 03 | 나머지 기본 컴포넌트 전환 | 기본 번들 전체 pure CSS 전환, 상태별 시각 회귀 확인 |
-| 04 | experimentals·icons·RTL 전환 | 반복 선택자 범위, 아이콘 단독 사용, RTL 합본·동작 검증 |
+| 01 (완료) | 기준선·새 빌드·tokens/base/buttons 세로 단위 | 별도 출력 경로에서 import 번들링, 기본/상태/부분 테마 및 오류 처리 검증 |
+| 02 (완료) | 기본 요소·forms·layout·utilities 전환 | 기존 클래스와 responsive 경계 유지, 토큰 변경의 실제 반영 검증 |
+| 03 (완료) | 나머지 기본 컴포넌트 전환 | 기본 번들 전체 pure CSS 전환, 상태별 시각 회귀 확인 |
+| 04 (다음) | experimentals·icons·RTL 전환 | 반복 선택자 범위, 아이콘 단독 사용, RTL 합본·동작 검증 |
 | 05 | 문서 CSS·Pug 빌드·watch·사용 안내 교체 | 문서 사이트 전체 재생성 가능, Spectra 명칭·출처·새 CSS 경로 및 Sass/Gulp 대체 안내 반영 |
 | 06 | 구 도구 제거·CI·배포물 계약 확정 | npm 식별자·main·메타데이터 정비, Gulp/Sass 및 구 산출물 제거, clean install/build/check/test 및 pack 검증 |
 
@@ -143,7 +143,7 @@ watch는 CSS import 의존 파일과 Pug include 변경을 반영해야 한다. 
 
 ### Phase 03 — 나머지 기본 컴포넌트
 
-Phase 02 완료 후 실행 문서를 작성한다. accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, toasts, tooltips를 기존 import 순서대로 작은 의존 그룹으로 전환한다. 기본 번들 전체가 Pure CSS가 되고 상태·pseudo-element·CSS-only 상호작용 parity가 통과해야 완료다. 실행 문서는 2026-10-24에 [phase-03-components.md](phase-03-components.md)로 작성했고, tooltips legacy 경계 도구 보완과 정적 표면 5개(breadcrumbs, cards, empty, panels, tiles), 표시 단위 3개(avatars, badges, chips), 진행·탐색 4개(bars, steps, navs, pagination), menus, tabs, accordions, 오버레이(dropdowns, popovers), modals, toasts를 완료했다. 다음은 tooltips 패킷이다.
+Phase 02 완료 후 실행 문서를 작성한다. accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, toasts, tooltips를 기존 import 순서대로 작은 의존 그룹으로 전환한다. 기본 번들 전체가 Pure CSS가 되고 상태·pseudo-element·CSS-only 상호작용 parity가 통과해야 완료다. 실행 문서는 2026-10-24에 [phase-03-components.md](phase-03-components.md)로 작성했고, tooltips legacy 경계 도구 보완과 정적 표면 5개(breadcrumbs, cards, empty, panels, tiles), 표시 단위 3개(avatars, badges, chips), 진행·탐색 4개(bars, steps, navs, pagination), menus, tabs, accordions, 오버레이(dropdowns, popovers), modals, toasts, tooltips를 완료했다. Phase 03은 2026-10-24에 완료됐고, 다음은 Phase 04 실행 문서 작성이다.
 
 ### Phase 04 — experimentals·icons·RTL
 
@@ -168,6 +168,8 @@ Phase 05 완료 후 실행 문서를 작성한다. npm 식별자와 소유권을
 Phase 01 실행 범위는 [별도 문서](phase-01-css-foundation.md)에 정의한다. 이후 단계는 착수 시 실행 문서를 작성하며, 앞 단계 검증 결과에 따라 범위를 조정한다. 전환 중 기존 빌드와 새 빌드는 한시적으로 공존한다. 제거는 관련 경로가 모두 대체된 마지막 단계에서 수행한다.
 
 Phase 01은 2026-09-21 완료했다. 시험 번들은 `build/phase-01/`에만 생성하며 정식 `dist/spectra.css`는 아직 만들지 않는다. Phase 02부터는 Phase 1에서 검증한 결정적 import 빌드, 파일별 source map, 토큰 재정의, 기존 computed style 비교 계약을 확장한다.
+
+Phase 03은 2026-10-24에 완료됐다. 기본 컴포넌트 20개를 전환했고, 기본 번들은 일반 82,993바이트·압축 71,368바이트·gzip 12,678바이트이며 `pnpm test:visual` 423개가 통과한다. 상세 결과는 [phase-03-components.md](phase-03-components.md)에 있다.
 
 Phase 02는 2026-09-22 [실행 문서](phase-02-core-elements-forms-layout-utilities.md)의 마이그레이션 도구 세로 단위로 착수해 SCSS 조사, 기존 배포 CSS 구간 추출, 정적 범위 검사를 자동화했다. 2026-10-15에 첫 컴포넌트인 layout을 `src/layout/layout.css`로 전환하고 새 번들에 통합해 세 브라우저 computed style·pixel 계약을 통과했다. 이어서 hero와 navbar를 `src/layout/{hero,navbar}.css`로, typography, asian, tables, media, forms, labels, codes를 `src/components/*.css`로, animations와 utilities를 `src/utilities/*.css`로 전환하고 정적 검사와 세 브라우저 계약을 통과했다. 2026-10-24에 animations·utilities를 마지막 패킷으로 Phase 02를 완료했다. 기본 번들은 일반 58,672바이트, 압축 50,214바이트, gzip 9,337바이트이고, `pnpm test:visual` 183개와 `pnpm test` 13개가 통과한다.
 

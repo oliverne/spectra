@@ -1,6 +1,6 @@
 # Phase 03 — 기본 컴포넌트
 
-상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이·modals·toasts 완료, 2026-10-24). 다음은 tooltips 패킷.
+상태: 완료 (2026-10-24). 도구 보완과 기본 컴포넌트 20개 전환을 마쳤다. 다음 단계는 Phase 04이며, 착수 전에 실행 문서를 작성한다.
 
 ## 목표
 
@@ -232,6 +232,36 @@ menus를 dropdowns보다 먼저, cards를 popovers보다 먼저 전환한다. ba
 - 일반 81,192바이트, 압축 69,786바이트, gzip 일반 12,447바이트(modals 시점 79,741/68,503/12,261).
 - `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
 - alpha 배경은 computed style에서 `rgba(48, 55, 66, 0.95)`처럼 직렬화되므로 채널·alpha 문자열로 비교한다. `.toast a:active`는 실제 마우스 pressed 상태 대신 `.active` 클래스로 같은 selector를 검증한다.
+
+## 완료한 패킷: tooltips (2026-10-24)
+
+1. `inspect tooltips`가 `@keyframes loading` 경계에서 끝나는 것을 확인하고 legacy 구간을 조사했다. `::after` content·4방향 위치·transform·transition, `[disabled]`/`.disabled`가 있다.
+2. `tests/visual/tooltips.spec.ts`에 4개 계약을 추가했다. pseudo computed style·방향별 hover pixel parity, content/hover/focus/disabled·multiline 동작, 전역·중첩 token scope, 후행 외부 override를 검증한다.
+3. `src/components/tooltips.css`를 legacy selector 순서 그대로 작성하고 `src/spectra.css`의 마지막 컴포넌트 위치(toasts 다음)로 import했다.
+4. `--spectra-color-tooltip: rgb(48 55 66 / 95%)`를 추가했다. `rgba($dark-color, .95)` 결과를 그대로 옮긴 값이다. font-size·spacing·control width·z-index·color·radius는 기존 토큰을 재사용했고 음수 offset은 `calc(var(--spectra-*) * -1)`로 보존했다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `tooltips.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify tooltips` 통과(누락 클래스·pseudo 속성·media query·표준 속성 없음).
+- 실패 우선: tooltips CSS가 없는 번들에서 12개 중 9개가 실패했고 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 423개 통과(기존 411 + tooltips 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고는 114건으로 변동 없다.
+- 일반 82,993바이트, 압축 71,368바이트, gzip 일반 12,678바이트(toasts 시점 81,192/69,786/12,447).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- pseudo-element 계약: `bottom: 100%`·`left: 50%`는 border가 아닌 client box 기준이므로 `clientWidth`/`clientHeight`와 비교한다. pseudo width는 shrink-to-fit이라 `width` computed 값을 기준으로 translate tx를 계산한다. focus/hover의 opacity·transform은 transition(.2s) 종료 후 읽는다. multiline은 실제 개행을 가진 `data-tooltip`으로 height 차이를 확인한다.
+
+## Phase 03 완료 (2026-10-24)
+
+기본 컴포넌트 20개(accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, toasts, tooltips)를 legacy import 순서대로 `src/components/*.css`로 전환했다. `src/spectra.css`는 기본 엔트리 전체가 평탄한 CSS import로 구성되고 `src/components/`의 28개 파일이 요소·컴포넌트를 담는다.
+
+최종 검증:
+
+- `pnpm test:visual` 세 브라우저 423개 통과. 각 컴포넌트는 computed style·pixel parity, 상태·pseudo-element 동작, 전역·중첩 token scope, 후행 외부 override 계약을 가진다.
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고 114건은 모두 레거시 selector 순서·의도된 `!important`에서 오는 기존 성질이다.
+- 기본 번들 일반 82,993바이트, 압축 71,368바이트, gzip 일반 12,678바이트.
+- `dist/spectre*.css`, `docs/dist/*`, Gulp/Sass, 패키지 metadata는 변경하지 않았고 dist SHA-256 `c7f773ca…fb924`가 유지됐다.
+- Phase 03에서 추가한 토큰: `--spectra-color-on-accent-soft`, `--spectra-avatar-size*`, `--spectra-control-width-*`, `--spectra-z-index-*`, `--spectra-color-text-emphasis`, `--spectra-shadow-{sm,lg,xl}`, `--spectra-color-backdrop`, `--spectra-color-toast-*`, `--spectra-color-tooltip`.
 
 ## 수용 조건
 
