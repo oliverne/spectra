@@ -103,6 +103,7 @@
   --spectra-border-radius: 0.1rem;
   --spectra-shadow-sm: 0 0.05rem 0.2rem rgb(48 55 66 / 30%);
   --spectra-shadow-lg: 0 0.1rem 0.3rem rgb(48 55 66 / 30%);
+  --spectra-shadow-xl: 0 0.2rem 0.5rem rgb(48 55 66 / 30%);
   --spectra-control-height: 1.8rem;
   --spectra-control-height-sm: 1.4rem;
   --spectra-control-height-lg: 2rem;

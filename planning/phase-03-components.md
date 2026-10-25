@@ -1,6 +1,6 @@
 # Phase 03 — 기본 컴포넌트
 
-상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus 완료, 2026-10-24). 다음은 tabs 패킷.
+상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이 완료, 2026-10-24). 다음은 tooltips 패킷.
 
 ## 목표
 
@@ -142,6 +142,60 @@ menus를 dropdowns보다 먼저, cards를 popovers보다 먼저 전환한다. ba
 - 일반 73,903바이트, 압축 63,449바이트, gzip 일반 11,382바이트(진행·탐색 시점 72,295/62,056/11,176).
 - `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
 - alpha 그림자는 computed style에서 `rgba(48, 55, 66, 0.3)`으로 직렬화되므로 계약은 불투명 `rgb()` 문자열이 아니라 채널 값으로 확인한다.
+
+## 완료한 패킷: 탭 (2026-10-24)
+
+1. `pnpm migrate:css inspect tabs`로 legacy 구간을 조사했다. media query··`!important`·Sass loop가 없고 상태는 `:focus`/`:hover`·`.active`다. `.badge`·`.btn-clear`를 companion으로 사용한다.
+2. `tests/visual/tabs.spec.ts`에 4개 계약을 추가했다. computed style·pixel parity, tab border·active(`.tab-item.active a`·`a.active`)·`tab-action`·`.btn-clear` 음수 margin·`tab-block` badge 위치·비-block badge padding, 전역·중첩 token scope, 후행 외부 override를 검증한다.
+3. `src/components/tabs.css`를 평탄한 CSS로 작성하고 `src/spectra.css`의 legacy 순서(steps, tabs, tiles)로 import했다.
+4. 새 토큰은 추가하지 않았다. 기존 `--spectra-color-border`, `--spectra-color-primary`, `--spectra-color-link`, `--spectra-border-width{,-lg}`, `--spectra-space-{half,1,2}`로 대응했고, legacy의 `$unit-1 - $border-width`·`$unit-2 - $border-width-lg`는 `calc()`로 보존했다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `tabs.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify tabs` 통과(`ok: true`, 누락 클래스·media query·표준 속성 없음).
+- 실패 우선: tabs CSS가 없는 번들에서 12개 중 9개가 실패했고, 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 351개 통과(기존 339 + tabs 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과(경고 108건 유지, 신규 CSS 경고 없음).
+- 일반 75,406바이트, 압축 64,758바이트, gzip 일반 11,581바이트(menus 시점 73,903/63,449/11,382).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- 브라우저 보고 차이로 contract 기대값을 조정한 항목: `flex: 1 0 0`의 computed `flex-basis`는 `0%`가 아니라 `0px`다. 비-block 탭의 `.badge`는 `padding-right: 0`이 적용되어 padding shorthand가 4값(`9px 0px 4px 7px`)으로 직렬화되므로 계약은 `.badge`가 아닌 일반 link에서 padding을 확인한다.
+
+## 완료한 패킷: 접기 (2026-10-24)
+
+1. `pnpm migrate:css inspect accordions`로 legacy 구간을 조사했다. media query··`!important`·Sass loop가 없고 상태는 `input:checked ~`와 `details[open]`이다.
+2. `tests/visual/accordions.spec.ts`에 4개 계약을 추가했다. computed style·pixel parity, radio/checkbox checked 전환·`details` open 전환·icon rotate(90deg)·body `max-height: 50rem`/0·transition, 전역·중첩 spacing scope, 후행 외부 override를 검증한다. icon은 Phase 04 범위이므로 fixture에서 `display: inline-block`·12px box만 부여해 transform을 실제로 적용했다.
+3. `src/components/accordions.css`를 legacy selector 순서 그대로 작성하고 `src/spectra.css`의 legacy 첫 컴포넌트 위치(accordions, avatars…)로 import했다.
+4. 새 토큰은 추가하지 않았다. header padding은 `--spectra-space-{1,2}`, body margin은 `--spectra-space-2`로 대응했고 `50rem`·`0.25s`·`rotate(90deg)`는 레거시 정적 값 그대로다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `accordions.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify accordions` 통과(`ok: true`, 누락 클래스·media query·표준 속성 없음). `summary.accordion-header::-webkit-details-marker` 제거도 정적으로 커버된다.
+- 실패 우선: accordions CSS가 없는 번들에서 12개 중 9개가 실패했고, 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 363개 통과(기존 351 + accordions 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고는 108→111건으로 늘었고, 증가분 3건은 legacy selector 순서(`input:checked ~` 규칙이 base `.accordion-body`보다 앞)에서 오는 `noDescendingSpecificity`다. 실제 명시도는 checked 규칙이 더 높아 cascade 결과는 레거시와 동일하다.
+- 일반 76,075바이트, 압축 65,345바이트, gzip 일반 11,724바이트(tabs 시점 75,406/64,758/11,581).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- 브라우저 차이: `details`를 다시 닫은 뒤 Firefox는 닫힌 하위 트리의 computed `max-height`를 `1000px`로, WebKit은 transition 중간값을 보고했다. 닫힘 상태는 `open` attribute 제거로 검증하고, closed `max-height: 0`은 초기 상태에서 검증한다. radio/checkbox의 uncheck 후 `max-height: 0`은 세 브라우저에서 안정적으로 통과한다.
+
+## 완료한 패킷: 오버레이 (2026-10-24)
+
+1. `pnpm migrate:css inspect dropdowns|popovers`로 legacy 구간을 조사했다. media query·`!important`·Sass loop가 없고, dropdowns는 `:focus`·`.active`·`:hover`, popovers는 4방향 `:hover`/`*:focus` 상태를 가진다. dropdowns는 `slide-down` keyframe을 이름으로 참조하고, popovers는 `.card`와 `shadow-variant(.2rem)`을 재사용한다.
+2. `tests/visual/dropdowns.spec.ts`·`popovers.spec.ts`에 각각 4개 계약을 추가했다. computed style·pixel parity, focus/active/hover/right/btn-group과 4방향 배치·transform·card shadow, 전역·중첩 token scope, 후행 외부 override를 검증한다. dropdown menu는 animation이 끝난 뒤 pixel을 비교하고, popover는 방향별 container를 hover 상태로 캡처한다.
+3. `src/components/dropdowns.css`·`popovers.css`를 legacy selector 순서 그대로 작성하고 `src/spectra.css`의 legacy 위치(chips 다음, panels 다음)로 import했다.
+4. `--spectra-shadow-xl: 0 0.2rem 0.5rem rgb(48 55 66 / 30%)`를 추가했다. popover `.card`의 `shadow-variant(.2rem)` 결과이고 modals도 같은 값을 재사용할 예정이다. width는 `--spectra-control-width-sm`, padding은 `--spectra-space-2`, z-index는 `--spectra-z-index-3`, btn-group radius는 `--spectra-border-radius`로 대응했다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 두 파일을 추가했다.
+
+결과 (2026-10-24):
+
+- `verify dropdowns|popovers` 통과(누락 클래스·keyframe·media query·표준 속성 없음). `slide-down` 참조는 Phase 02 animations에 이미 있다.
+- 실패 우선: 두 CSS가 없는 번들에서 24개 중 18개가 실패했고, 후행 외부 override 6개만 통과했다. 변환 후 세 브라우저 24개가 모두 통과했다.
+- `pnpm test:visual` 387개 통과(기존 363 + 오버레이 24).
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고는 111→113건으로 늘었고, 증가분 2건은 popovers의 legacy selector 순서(`:hover` 규칙 다음에 방향별 base 규칙)에서 오는 `noDescendingSpecificity`다. 상태·방향별 hover 규칙이 뒤에 와 실제 cascade 결과는 레거시와 동일하다.
+- 일반 77,973바이트, 압축 66,978바이트, gzip 일반 12,013바이트(accordions 시점 76,075/65,345/11,724).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- 브라우저/레이아웃 차이: grid item인 `.dropdown`·`.popover`는 `display: inline-block` 대신 `block`으로 계산되므로 display 단언을 두지 않는다. dropdown menu의 `top: 100%`는 computed style에서 `100%`로 남을 수 있어 `offsetTop`과 container 높이의 관계로 검증한다. `left: auto`는 사용값 px로 보고되므로 `right: 0`과 우측 정렬 관계로 확인한다. popover transform은 translate percentage가 px로 풀리므로 container offsetHeight와의 관계로 검증한다. `border: 0` 뒤 `border-top-width`만 외부에서 바꾸면 style이 `none`이라 0px이 되므로, 외부 override 계약은 `border-top` shorthand로 확인한다.
 
 ## 수용 조건
 
