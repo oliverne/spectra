@@ -28,6 +28,7 @@
   --spectra-color-text: #3b4351;
   --spectra-color-text-soft: #455060;
   --spectra-color-text-muted: #66758c;
+  --spectra-color-text-emphasis: #505c6e;
   --spectra-color-text-subtle: #bcc3ce;
   --spectra-color-dark: #303742;
   --spectra-color-border: #dadee4;
@@ -69,6 +70,7 @@
   --spectra-color-error-focus-ring: rgb(232 86 0 / 20%);
   --spectra-color-clear-hover: rgb(247 248 249 / 50%);
   --spectra-color-on-accent: #fff;
+  --spectra-color-on-accent-soft: rgb(255 255 255 / 85%);
   --spectra-space-half: 0.1rem;
   --spectra-space-1: 0.2rem;
   --spectra-space-2: 0.4rem;
@@ -99,6 +101,8 @@
   --spectra-border-width: 0.05rem;
   --spectra-border-width-lg: 0.1rem;
   --spectra-border-radius: 0.1rem;
+  --spectra-shadow-sm: 0 0.05rem 0.2rem rgb(48 55 66 / 30%);
+  --spectra-shadow-lg: 0 0.1rem 0.3rem rgb(48 55 66 / 30%);
   --spectra-control-height: 1.8rem;
   --spectra-control-height-sm: 1.4rem;
   --spectra-control-height-lg: 2rem;
@@ -109,5 +113,18 @@
   --spectra-control-padding-y: 0.25rem;
   --spectra-control-padding-y-sm: 0.05rem;
   --spectra-control-padding-y-lg: 0.35rem;
+  --spectra-control-width-xs: 180px;
+  --spectra-control-width-sm: 320px;
+  --spectra-control-width-md: 640px;
+  --spectra-control-width-lg: 960px;
+  --spectra-avatar-size: 1.6rem;
+  --spectra-avatar-size-xs: 0.8rem;
+  --spectra-avatar-size-sm: 1.2rem;
+  --spectra-avatar-size-lg: 2.4rem;
+  --spectra-avatar-size-xl: 3.2rem;
+  --spectra-z-index-1: 100;
+  --spectra-z-index-2: 200;
+  --spectra-z-index-3: 300;
+  --spectra-z-index-4: 400;
   --spectra-z-index-active: 1;
 }

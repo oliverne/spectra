@@ -1,0 +1,50 @@
+/* Badges */
+.badge {
+  position: relative;
+  white-space: nowrap;
+}
+
+.badge[data-badge]::after,
+.badge:not([data-badge])::after {
+  background: var(--spectra-badge-bg, var(--spectra-color-primary, #5755d9));
+  background-clip: padding-box;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 var(--spectra-border-width-lg, 0.1rem) var(--spectra-color-background, #fff);
+  color: var(--spectra-badge-color, var(--spectra-color-on-accent, #fff));
+  content: attr(data-badge);
+  display: inline-block;
+  transform: translate(-0.05rem, -0.5rem);
+}
+
+.badge[data-badge]::after {
+  font-size: var(--spectra-font-size-sm, 0.7rem);
+  height: 0.9rem;
+  line-height: 1;
+  min-width: 0.9rem;
+  padding: var(--spectra-space-half, 0.1rem) var(--spectra-space-1, 0.2rem);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.badge:not([data-badge])::after,
+.badge[data-badge=""]::after {
+  height: 6px;
+  min-width: 6px;
+  padding: 0;
+  width: 6px;
+}
+
+.badge.btn::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.badge.avatar::after {
+  position: absolute;
+  top: 14.64%;
+  right: 14.64%;
+  transform: translate(50%, -50%);
+  z-index: var(--spectra-z-index-1, 100);
+}

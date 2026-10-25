@@ -1,0 +1,68 @@
+/* Menus */
+.menu {
+  background: var(--spectra-color-background, #fff);
+  border-radius: var(--spectra-border-radius, 0.1rem);
+  box-shadow: var(--spectra-shadow-sm, 0 0.05rem 0.2rem rgb(48 55 66 / 30%));
+  list-style: none;
+  margin: 0;
+  min-width: var(--spectra-control-width-xs, 180px);
+  padding: var(--spectra-space-2, 0.4rem);
+  transform: translateY(var(--spectra-space-1, 0.2rem));
+  z-index: var(--spectra-z-index-3, 300);
+}
+
+.menu.menu-nav {
+  background: transparent;
+  box-shadow: none;
+}
+
+.menu .menu-item {
+  margin-top: 0;
+  padding: 0 var(--spectra-space-2, 0.4rem);
+  position: relative;
+  text-decoration: none;
+}
+
+.menu .menu-item > a {
+  border-radius: var(--spectra-border-radius, 0.1rem);
+  color: inherit;
+  display: block;
+  margin: 0 calc(-1 * var(--spectra-space-2, 0.4rem));
+  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  text-decoration: none;
+}
+
+.menu .menu-item > a:focus,
+.menu .menu-item > a:hover {
+  background: var(--spectra-color-secondary, #f1f1fc);
+  color: var(--spectra-color-primary, #5755d9);
+}
+
+.menu .menu-item > a:active,
+.menu .menu-item > a.active {
+  background: var(--spectra-color-secondary, #f1f1fc);
+  color: var(--spectra-color-primary, #5755d9);
+}
+
+.menu .menu-item .form-checkbox,
+.menu .menu-item .form-radio,
+.menu .menu-item .form-switch {
+  margin: var(--spectra-space-half, 0.1rem) 0;
+}
+
+.menu .menu-item + .menu-item {
+  margin-top: var(--spectra-space-1, 0.2rem);
+}
+
+.menu .menu-badge {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.menu .menu-badge .label {
+  margin-right: var(--spectra-space-2, 0.4rem);
+}

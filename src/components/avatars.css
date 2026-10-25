@@ -1,0 +1,90 @@
+/* Avatars */
+.avatar {
+  background: var(--spectra-avatar-bg, var(--spectra-color-primary, #5755d9));
+  border-radius: 50%;
+  color: var(--spectra-avatar-color, var(--spectra-color-on-accent-soft, rgb(255 255 255 / 85%)));
+  display: inline-block;
+  font-size: calc(var(--spectra-avatar-size, 1.6rem) / 2);
+  font-weight: 300;
+  height: var(--spectra-avatar-size, 1.6rem);
+  line-height: 1.25;
+  margin: 0;
+  position: relative;
+  vertical-align: middle;
+  width: var(--spectra-avatar-size, 1.6rem);
+}
+
+.avatar.avatar-xs {
+  font-size: calc(var(--spectra-avatar-size-xs, 0.8rem) / 2);
+  height: var(--spectra-avatar-size-xs, 0.8rem);
+  width: var(--spectra-avatar-size-xs, 0.8rem);
+}
+
+.avatar.avatar-sm {
+  font-size: calc(var(--spectra-avatar-size-sm, 1.2rem) / 2);
+  height: var(--spectra-avatar-size-sm, 1.2rem);
+  width: var(--spectra-avatar-size-sm, 1.2rem);
+}
+
+.avatar.avatar-lg {
+  font-size: calc(var(--spectra-avatar-size-lg, 2.4rem) / 2);
+  height: var(--spectra-avatar-size-lg, 2.4rem);
+  width: var(--spectra-avatar-size-lg, 2.4rem);
+}
+
+.avatar.avatar-xl {
+  font-size: calc(var(--spectra-avatar-size-xl, 3.2rem) / 2);
+  height: var(--spectra-avatar-size-xl, 3.2rem);
+  width: var(--spectra-avatar-size-xl, 3.2rem);
+}
+
+.avatar img {
+  border-radius: 50%;
+  height: 100%;
+  position: relative;
+  width: 100%;
+  z-index: var(--spectra-z-index-active, 1);
+}
+
+.avatar .avatar-icon,
+.avatar .avatar-presence {
+  background: var(--spectra-color-background, #fff);
+  bottom: 14.64%;
+  height: 50%;
+  padding: var(--spectra-border-width-lg, 0.1rem);
+  position: absolute;
+  right: 14.64%;
+  transform: translate(50%, 50%);
+  width: 50%;
+  z-index: calc(var(--spectra-z-index-active, 1) + 1);
+}
+
+.avatar .avatar-presence {
+  background: var(--spectra-avatar-presence-bg, var(--spectra-color-text-subtle, #bcc3ce));
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--spectra-border-width-lg, 0.1rem) var(--spectra-color-background, #fff);
+  height: 0.5em;
+  width: 0.5em;
+}
+
+.avatar .avatar-presence.online {
+  background: var(--spectra-color-success, #32b643);
+}
+
+.avatar .avatar-presence.busy {
+  background: var(--spectra-color-error, #e85600);
+}
+
+.avatar .avatar-presence.away {
+  background: var(--spectra-color-warning, #ffb700);
+}
+
+.avatar[data-initial]::before {
+  color: currentColor;
+  content: attr(data-initial);
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--spectra-z-index-active, 1);
+}

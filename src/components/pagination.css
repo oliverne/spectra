@@ -1,0 +1,57 @@
+/* Pagination */
+.pagination {
+  display: flex;
+  list-style: none;
+  margin: var(--spectra-space-1, 0.2rem) 0;
+  padding: var(--spectra-space-1, 0.2rem) 0;
+}
+
+.pagination .page-item {
+  margin: var(--spectra-space-1, 0.2rem) 0.05rem;
+}
+
+.pagination .page-item span {
+  display: inline-block;
+  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-1, 0.2rem);
+}
+
+.pagination .page-item a {
+  border-radius: var(--spectra-border-radius, 0.1rem);
+  display: inline-block;
+  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  text-decoration: none;
+}
+
+.pagination .page-item a:focus,
+.pagination .page-item a:hover {
+  color: var(--spectra-color-primary, #5755d9);
+}
+
+.pagination .page-item.disabled a {
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pagination .page-item.active a {
+  background: var(--spectra-color-primary, #5755d9);
+  color: var(--spectra-color-on-accent, #fff);
+}
+
+.pagination .page-item.page-prev,
+.pagination .page-item.page-next {
+  flex: 1 0 50%;
+}
+
+.pagination .page-item.page-next {
+  text-align: right;
+}
+
+.pagination .page-item .page-item-title {
+  margin: 0;
+}
+
+.pagination .page-item .page-item-subtitle {
+  margin: 0;
+  opacity: 0.5;
+}

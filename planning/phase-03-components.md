@@ -1,6 +1,6 @@
 # Phase 03 — 기본 컴포넌트
 
-상태: 진행 중 (도구 보완·정적 표면 완료, 2026-10-24). 다음은 표시 단위 패킷.
+상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus 완료, 2026-10-24). 다음은 tabs 패킷.
 
 ## 목표
 
@@ -88,6 +88,60 @@ menus를 dropdowns보다 먼저, cards를 popovers보다 먼저 전환한다. ba
 - 일반 62,052바이트, 압축 53,168바이트, gzip 일반 9,764바이트(animations/utilities 시점 58,672/50,214/9,337).
 - `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256이 유지됐다.
 - 브라우저 보고 차이로 contract 기대값을 조정한 항목: `margin: 0`은 `margin-right`가 별도로 적용되어 longhand로 확인, `margin: auto`는 사용값 0px, 마지막 자식 padding·tile content 우측 padding은 실제 계산값(0)을 사용했다. 높은 명시도(`:not(:first-child)`) 규칙을 덮는 외부 override는 같은 selector로 작성했다.
+
+## 완료한 패킷: 표시 단위 (2026-10-24)
+
+1. `pnpm migrate:css inspect avatars|badges|chips`로 legacy 구간을 조사했다. 세 컴포넌트 모두 media query·상태 pseudo-class·Sass loop가 없다. avatars의 `avatar-base` mixin은 크기 4종 + font-size(size/2)로 전개했고, chips는 `.btn-clear`·`.avatar`를 companion으로 사용한다.
+2. `tests/visual/{avatars,badges,chips}.spec.ts`에 각 4개씩 계약을 추가했다. computed style·pixel parity, 크기·presence·`data-initial`, badge dot/count/overlay, chip active/avatar/clear, 전역·중첩 token scope, 후행 외부 override를 검증한다.
+3. `src/components/{avatars,badges,chips}.css`를 평탄한 CSS로 작성하고 `src/spectra.css`의 legacy 순서(avatars, badges, breadcrumbs, cards, chips, empty, …)로 import했다.
+4. `src/tokens.css`에 14개 토큰을 추가했다: `--spectra-color-on-accent-soft`(avatar 전경 85%), `--spectra-avatar-size{,-xs,-sm,-lg,-xl}`(1.6/0.8/1.2/2.4/3.2rem), `--spectra-control-width-{xs,sm,md,lg}`(180/320/640/960px), `--spectra-z-index-{1,2,3,4}`(100/200/300/400). avatar font-size는 `calc(size / 2)`로 legacy `$size / 2`를 재현했다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 세 파일을 추가했다.
+
+결과 (2026-10-24):
+
+- 세 `verify` 모두 통과(`ok: true`, 누락 클래스·media query·표준 속성 없음). scaffold는 만들지 않고 `inspect`+`verify`로 검사했다.
+- 실패 우선: 세 CSS가 없는 번들에서 36개 중 27개가 실패했고, 후행 외부 override 9개만 통과했다. 변환 후 세 브라우저 36개가 모두 통과했다.
+- `pnpm test:visual` 279개 통과(기존 243 + 표시 단위 36).
+- `pnpm test` 14개, `pnpm check:phase1` 통과(경고 108건 유지, 신규 CSS 경고 없음).
+- 일반 67,055바이트, 압축 57,529바이트, gzip 일반 10,574바이트(정적 표면 시점 62,052/53,168/9,764).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- 브라우저 보고 차이로 contract 기대값을 조정한 항목: grid fixture의 item blockification 때문에 `display: inline-block`/`inline-flex`가 `block`/`flex`로 계산되어 display 단언을 제거했고, `top/right: 14.64%`는 layout unit(1/64px)으로 반올림되어(7.0272 → 7.01562) `toBeCloseTo` 허용 오차를 썼다. `.chip`의 `font-size: 90%`는 root가 아니라 상속된 body 0.8rem(16px) 기준이므로 14.4px다.
+
+## 완료한 패킷: 진행·탐색 (2026-10-24)
+
+1. `pnpm migrate:css inspect bars|steps|navs|pagination`으로 legacy 구간을 조사했다. 네 컴포넌트 모두 media query·`!important`·Sass loop가 없고, 상태는 `.active`·`.disabled`·`:hover`/`:focus`/`:active`·`~` 형제 선택자다.
+2. `tests/visual/{bars,steps,navs,pagination}.spec.ts`에 각 4개씩 계약을 추가했다. computed style·pixel parity, bar segment radius·`bar-sm`·slider `:active`, step connector·active marker·`~` 형제, nav active/hover/focus·중첩 margin, pagination active/disabled·prev/next를 검증한다.
+3. `src/components/{bars,steps,navs,pagination}.css`를 평탄한 CSS로 작성하고 `src/spectra.css`의 legacy 순서(… breadcrumbs, bars, cards, chips, empty, navs, pagination, panels, steps, tiles)로 import했다.
+4. `src/tokens.css`에 `--spectra-color-text-emphasis: #505c6e` 1개를 추가했다. legacy nav active의 `darken($gray-color-dark, 10%)` 계산 결과이며 `color-mix()`로 근사하지 않았다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 네 파일을 추가했다.
+
+결과 (2026-10-24):
+
+- 네 `verify` 모두 통과(`ok: true`, 누락 클래스·media query·표준 속성 없음).
+- 실패 우선: 네 CSS가 없는 번들에서 48개 중 36개가 실패했고, 후행 외부 override 12개만 통과했다. 변환 후 세 브라우저 48개가 모두 통과했다.
+- `pnpm test:visual` 327개 통과(기존 279 + 진행·탐색 48).
+- `pnpm test` 14개, `pnpm check:phase1` 통과(경고 108건 유지, 신규 CSS 경고 없음).
+- 일반 72,295바이트, 압축 62,056바이트, gzip 일반 11,176바이트(표시 단위 시점 67,055/57,529/10,574).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- 브라우저 보고 차이로 contract 기대값을 조정한 항목: `left/top/width`의 percentage는 세 브라우저 모두 used px로 반환되어(`50%` → `87px`, `100%` → `174px`, `top: 50%` → `1px`) 컨테이닝 박스와의 관계로 검증했다. `--spectra-space-1`은 20px root에서 4px이고, 같은 값의 `padding: 5px 5px`는 `5px`로 직렬화된다. slider z-index 계약은 `:not(:last-child):first-child` 때문에 bar-item을 2개 둔 fixture로 검증했다.
+
+## 완료한 패킷: 메뉴 (2026-10-24)
+
+1. `pnpm migrate:css inspect menus`로 legacy 구간을 조사했다. media query··`!important`·Sass loop가 없고 상태는 `:focus`/`:hover`/`:active`/`.active`다. `.menu`는 `.label`·`.form-checkbox`·`.divider`를 companion으로 사용한다.
+2. `tests/visual/menus.spec.ts`에 4개 계약을 추가했다. computed style·pixel parity, menu panel·`menu-nav`·item link 상태·form control·`menu-badge` 위치, 전역·중첩 token scope, 후행 외부 override를 검증한다.
+3. `src/components/menus.css`를 평탄한 CSS로 작성하고 `src/spectra.css`의 legacy 순서(empty, menus, modals…)로 import했다.
+4. `src/tokens.css`에 `--spectra-shadow-sm`(menus)과 `--spectra-shadow-lg`(modals/popovers 예정)를 추가했다. legacy `shadow-variant(.05rem)`의 alpha 결과 `rgb(48 55 66 / 30%)`를 그대로 옮겼다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `menus.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify menus` 통과(`ok: true`, 누락 클래스·media query·표준 속성 없음).
+- 실패 우선: menus CSS가 없는 번들에서 12개 중 9개가 실패했고, 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 339개 통과(기존 327 + menus 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과(경고 108건 유지, 신규 CSS 경고 없음).
+- 일반 73,903바이트, 압축 63,449바이트, gzip 일반 11,382바이트(진행·탐색 시점 72,295/62,056/11,176).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- alpha 그림자는 computed style에서 `rgba(48, 55, 66, 0.3)`으로 직렬화되므로 계약은 불투명 `rgb()` 문자열이 아니라 채널 값으로 확인한다.
 
 ## 수용 조건
 
