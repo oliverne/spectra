@@ -1,6 +1,6 @@
 # Phase 03 — 기본 컴포넌트
 
-상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이 완료, 2026-10-24). 다음은 tooltips 패킷.
+상태: 진행 중 (도구 보완·정적 표면·표시 단위·진행·탐색·menus·tabs·accordions·오버레이·modals 완료, 2026-10-24). 다음은 toasts 패킷.
 
 ## 목표
 
@@ -196,6 +196,24 @@ menus를 dropdowns보다 먼저, cards를 popovers보다 먼저 전환한다. ba
 - 일반 77,973바이트, 압축 66,978바이트, gzip 일반 12,013바이트(accordions 시점 76,075/65,345/11,724).
 - `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
 - 브라우저/레이아웃 차이: grid item인 `.dropdown`·`.popover`는 `display: inline-block` 대신 `block`으로 계산되므로 display 단언을 두지 않는다. dropdown menu의 `top: 100%`는 computed style에서 `100%`로 남을 수 있어 `offsetTop`과 container 높이의 관계로 검증한다. `left: auto`는 사용값 px로 보고되므로 `right: 0`과 우측 정렬 관계로 확인한다. popover transform은 translate percentage가 px로 풀리므로 container offsetHeight와의 관계로 검증한다. `border: 0` 뒤 `border-top-width`만 외부에서 바꾸면 style이 `none`이라 0px이 되므로, 외부 override 계약은 `border-top` shorthand로 확인한다.
+
+## 완료한 패킷: modals (2026-10-24)
+
+1. `pnpm migrate:css inspect modals`로 legacy 구간을 조사했다. `:target`/`.active` 표시, overlay·container·header/body/footer, `modal-sm`/`modal-lg`/`modal-fullheight` 변형이 있고 `slide-down` keyframe을 참조한다.
+2. `tests/visual/modals.spec.ts`에 4개 계약을 추가했다. hidden/active computed style·active viewport pixel parity, `:target`·`.active`·변형·fullheight 동작, 전역·중첩 token scope, 후행 외부 override를 검증한다. `:target`은 `about:blank#target-modal`로 이동한 뒤 `setContent`해 실제 URL fragment로 확인한다.
+3. `src/components/modals.css`를 legacy selector 순서 그대로 작성하고 `src/spectra.css`의 legacy 위치(menus 다음, navs 앞)로 import했다.
+4. `--spectra-color-backdrop: rgb(247 248 249 / 75%)`를 추가했다. `rgba($bg-color, .75)` 결과를 그대로 옮긴 값이다. backdrop·container 배경·header 색·spacing·control width·z-index·shadow는 기존 토큰을 재사용했고 `--spectra-shadow-xl`은 popovers와 공유한다.
+5. `tests/build/css-build.test.ts`의 source map 검사 목록에 `modals.css`를 추가했다.
+
+결과 (2026-10-24):
+
+- `verify modals` 통과(누락 클래스·keyframe·media query·표준 속성 없음).
+- 실패 우선: modals CSS가 없는 번들에서 12개 중 9개가 실패했고 후행 외부 override 3개만 통과했다. 변환 후 세 브라우저 12개가 모두 통과했다.
+- `pnpm test:visual` 399개 통과(기존 387 + modals 12).
+- `pnpm test` 14개, `pnpm check:phase1` 통과. 경고는 113→114건으로 늘었고, 증가분 1건은 `.modal-container` base 규칙이 변형·상태 규칙 뒤에 오는 legacy 순서에서 오는 `noDescendingSpecificity`다.
+- 일반 79,741바이트, 압축 68,503바이트, gzip 일반 12,261바이트(오버레이 시점 77,973/66,978/12,013).
+- `dist/spectre*.css`와 docs 사본은 변경하지 않았고 SHA-256 `c7f773ca…fb924`가 유지됐다.
+- `max-height: 100vh`는 computed style에서 viewport px(720px)로 보고되므로 `window.innerHeight`와 비교한다. 고정 modal은 viewport 전체를 덮으므로 parity pixel은 viewport screenshot으로 비교하고 animation(.2s) 종료 후 캡처한다.
 
 ## 수용 조건
 

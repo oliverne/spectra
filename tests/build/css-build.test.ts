@@ -40,6 +40,7 @@ describe("Phase 1 CSS build", () => {
       "src/components/dropdowns.css",
       "src/components/empty.css",
       "src/components/menus.css",
+      "src/components/modals.css",
       "src/components/navs.css",
       "src/components/pagination.css",
       "src/components/panels.css",

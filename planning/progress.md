@@ -4,14 +4,14 @@
 
 ## 현재
 
-- 요청 범위: [Phase 03](phase-03-components.md)의 오버레이(dropdowns, popovers) 패킷 완료. 다음은 tooltips.
+- 요청 범위: [Phase 03](phase-03-components.md)의 modals 패킷 완료. 다음은 toasts.
 - Phase 01 완료. Node.js 24.21.0, pnpm 12.5.1, lockfile, Lightning CSS 시험 빌드, Biome, Vitest, Playwright를 도입했다.
 - `layout` 패킷을 완료했다. `src/layout/layout.css`가 `.container`, grid 최대 폭, `.cols/.columns`, `.col-{1..12}`, `.col-auto`, `.col-*` responsive, `.show-*`/`.hide-*`를 `--spectra-space-2` gutter와 정적 480/600/840/960/1280px 경계로 옮겼다.
 - `hero`, `navbar` 패킷을 완료했다. `src/layout/hero.css`가 `.hero`/`.hero-sm`/`.hero-lg` padding과 `.hero-body`의 `--spectra-space-2`를, `src/layout/navbar.css`가 `.navbar`, `.navbar-section`, `.navbar-section:not(:first-child):last-child`, `.navbar-center`, `.navbar-brand`의 `--spectra-font-size-lg`를 평탄한 CSS로 옮겼다. 두 컴포넌트에는 media query와 상태 선택자가 없다.
 - `typography`, `asian`, `tables`, `media` 패킷을 완료했다. `src/components/typography.css`가 h1–h6/`.h1`–`.h6`, `p`, `abbr[title]`, `kbd`, `mark`, `blockquote`, 중첩 `ul`/`ol`, `dl`을 옮겼고, `src/components/asian.css`가 `html:lang(...)`/`.lang-*` CJK font-family와 ins/u·인접 del 규칙을 옮겼다. `src/components/tables.css`가 `.table` 상태 배경·테두리·스크롤을, `src/components/media.css`가 이미지·비디오 비율·figure를 옮겼다. 네 컴포넌트 모두 media query가 없다.
 - `forms` 패킷을 완료했다. `src/components/forms.css`가 `.form-group`, `fieldset`/`legend`, `.form-label` 변형, `.form-input`/`textarea`/`.form-select`의 기본·focus·placeholder·size·disabled/readonly, icon wrapper, checkbox/radio/switch의 checked/indeterminate/active/focus/error, input group, validation state, horizontal/inline을 옮겼다. media query는 없다. `src/tokens.css`에 `--spectra-color-text-subtle`, `--spectra-color-border-dark`, `--spectra-color-success-surface`, `--spectra-color-error-surface`, `--spectra-control-icon-size`, `--spectra-control-padding-{x,y}{,-sm,-lg}`를 추가했다.
 - `labels`, `codes` 패킷을 완료했다. `src/components/labels.css`가 `.label` 기본(배경·`--spectra-color-text-soft`·radius·padding·`inline-block`)과 `.label-rounded`, `primary`/`secondary`/`success`/`warning`/`error` 변형을 옮겼다. `src/components/codes.css`가 `code` 요소의 `font-size: 85%`, `.code`의 `position: relative`, `.code::before`의 `attr(data-lang)` 라벨, `.code code`의 block·스크롤·`--spectra-space-5` padding을 옮겼다. 두 컴포넌트 모두 media query·상태 선택자가 없다. `src/tokens.css`에 `--spectra-color-text-soft`, `--spectra-color-warning`, `--spectra-color-code`, `--spectra-color-code-surface`를 추가했다.
-- `src/spectra.css`는 tokens, normalize/base, typography, asian, tables, buttons, forms, labels, codes, media, layout, hero, navbar, accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, navs, pagination, panels, popovers, steps, tabs, tiles, animations, utilities 순서로 조립한다. `package.json`의 `check:phase1`은 `src/components`와 `src/utilities`를 포함한다.
+- `src/spectra.css`는 tokens, normalize/base, typography, asian, tables, buttons, forms, labels, codes, media, layout, hero, navbar, accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, animations, utilities 순서로 조립한다. `package.json`의 `check:phase1`은 `src/components`와 `src/utilities`를 포함한다.
 - `animations`, `utilities` 패킷을 완료했다. `src/utilities/animations.css`가 `loading`·`slide-down` keyframes를, `src/utilities/{colors,cursors,display,divider,loading,position,shapes,text}.css`가 `.text-*`/`.bg-*`, cursor, display·assistive, divider, loading, clearfix·float·position·spacing, shape, text 유틸리티를 평탄한 CSS로 옮겼다. legacy `!important` 의미를 유지했고 media query는 없다. `src/tokens.css`에 `--spectra-color-border-light`와 `--spectra-color-text-{primary,secondary,gray,light,dark,success,warning,error}{,-hover,-visited}` 24개를 추가했다.
 - 마이그레이션 도구를 확장했다. `verify`가 `--legacy-start`/`--legacy-end`로 명시 구간을 검사하고 `--target` 반복으로 분할 파일을 합산하며 `@keyframes` 이름 누락을 보고한다. selector 경계가 없는 animations·utilities를 정적 검사할 수 있다.
 - Phase 03 정적 표면 패킷을 완료했다. `src/components/{breadcrumbs,cards,empty,panels,tiles}.css`가 breadcrumb separator·link 색, card section·image corner, empty spacing, panel flex·scroll, tile spacing·centered ellipsis를 옮겼다. 다섯 컴포넌트 모두 media query·상태 선택자가 없고 신규 토큰도 없다. `src/spectra.css`에 legacy 순서(breadcrumbs, cards, empty, panels, tiles)로 import했다.
@@ -21,6 +21,7 @@
 - Phase 03 tabs 패킷을 완료했다. `src/components/tabs.css`가 탭 하단 border·active(`.tab-item.active a`·`a.active`)·`tab-action`·`.btn-clear` 음수 margin·`tab-block` badge 위치·비-block badge `padding-right: 0`을 옮겼다. media query·`!important` 없이 기존 색·spacing·border 토큰만 사용했고, `$unit-1 - $border-width`·`$unit-2 - $border-width-lg`는 `calc()`로 보존했다. `src/spectra.css`의 legacy 순서(steps, tabs, tiles)를 유지했다.
 - Phase 03 accordions 패킷을 완료했다. `src/components/accordions.css`가 `input:checked ~`·`details[open]`의 icon rotate(90deg)·body `max-height: 50rem`, 기본 `max-height: 0`·overflow hidden·transition `.25s`, `summary.accordion-header::-webkit-details-marker` 제거를 옮겼다. media query·`!important`가 없고 신규 토큰 없이 `--spectra-space-{1,2}`만 썰다. `src/spectra.css`의 legacy 첫 컴포넌트 위치(accordions, avatars…)를 유지했고 selector 순서를 그대로 보존해 `noDescendingSpecificity` 경고 3건이 추가됐다.
 - Phase 03 오버레이 패킷(dropdowns, popovers)을 완료했다. `dropdowns.css`는 `.menu`의 animation·display·left/top·max-height·overflow, `.active`/`:focus`/`:hover` 표시, `dropdown-right`, btn-group 우측 radius를 옮겼고, `popovers.css`는 4방향 container 위치·transform·opacity·transition, `control-width-sm`·`z-index-3`, `.card`의 `shadow-variant(.2rem)`을 옮겼다. `--spectra-shadow-xl`을 추가했고 legacy selector 순서를 보존해 `noDescendingSpecificity` 경고가 2건 늘었다.
+- Phase 03 modals 패킷을 완료했다. `modals.css`가 `:target`/`.active`의 display·opacity·z-index, overlay 배경·inset, container의 flex·shadow·max-width·padding, header/body/footer, `modal-sm`/`modal-lg`/`modal-fullheight`를 옮겼다. `--spectra-color-backdrop`을 추가했고 `--spectra-shadow-xl`을 popovers와 공유한다. legacy selector 순서 보존으로 경고 1건이 늘었다.
 - Phase 03 도구 보완을 완료했다. `legacySlice`가 selector 없는 다음 컴포넌트의 첫 `@keyframes`를 경계로 사용해 `inspect tooltips`가 utilities를 삼키지 않는다(classes 5개, scaffold 70줄). `pnpm test` 14개 통과, `pnpm check:phase1` 경고 108건 유지.
 - 도구 경계 버그를 고쳤다. legacy 구간이 다음 컴포넌트의 부분 selector에서 끝날 때 그 클래스가 새던 문제를 `scripts/css-migration.mts`의 `legacySlice`가 마지막 완전한 규칙까지만 남기도록 수정했고, `tests/build/css-migration.test.ts`에 회귀 테스트를 추가했다.
 - Lightning CSS가 `position: absolute`의 `top/right/bottom/left`를 `inset`으로 접어 정적 검사가 누락으로 오인했다. `inset`을 해당 longhand의 커버리지로 계산하도록 도구를 확장하고 `media` 회귀 테스트를 추가했다.
@@ -49,14 +50,15 @@
 - `pnpm migrate:css verify tabs --target src/components/tabs.css`: 통과.
 - `pnpm migrate:css verify accordions --target src/components/accordions.css`: 통과.
 - `pnpm migrate:css verify dropdowns|popovers --target src/components/<component>.css`: 모두 통과.
+- `pnpm migrate:css verify modals --target src/components/modals.css`: 통과.
 - `pnpm migrate:css verify animations --target src/utilities/animations.css --legacy-start "@keyframes loading" --legacy-end ".text-primary"`: 통과.
 - `pnpm migrate:css verify utilities --target src/utilities/{colors,cursors,display,divider,loading,position,shapes,text}.css --legacy-start ".text-primary"`: 통과(8개 target 합산).
 - `pnpm migrate:css verify <component> --target src/_<component>.scss`: layout/hero/navbar/typography/asian/tables/media/forms/labels/codes 모두 의도대로 실패(잔존 Sass·breakpoint 누락 보고, 종료 코드 1).
-- `pnpm check:phase1`: 통과. 경고 113건(레거시 `.show-*`/`.hide-*`의 의도된 `!important` 12건, typography 중첩 목록의 하위 명시도 선언 2건, forms 17건, utilities의 레거시 `!important` 77건, accordions 3건, popovers 2건).
-- `pnpm build:phase1`: 통과. 일반 77,973바이트, 압축 66,978바이트, gzip 일반 12,013바이트. accordions 시점은 76,075/65,345/11,724바이트다.
+- `pnpm check:phase1`: 통과. 경고 114건(레거시 `.show-*`/`.hide-*`의 의도된 `!important` 12건, typography 중첩 목록의 하위 명시도 선언 2건, forms 17건, utilities의 레거시 `!important` 77건, accordions 3건, popovers 2건, modals 1건).
+- `pnpm build:phase1`: 통과. 일반 79,741바이트, 압축 68,503바이트, gzip 일반 12,261바이트. 오버레이 시점은 77,973/66,978/12,013바이트다.
 - `pnpm test`: 2개 파일 14개 통과. source map의 `src/components/{typography,asian,tables,buttons,forms,labels,codes,media,avatars,badges,breadcrumbs,cards,chips,empty,panels,tiles}.css`, `src/layout/*.css`, `src/utilities/*.css` 포함 검사를 추가했다. range verify·keyframe 누락·다중 target·잘못된 start selector 회귀 검사를 추가했다.
-- `pnpm test:visual`: 세 브라우저 387개 통과(기존 363 + 오버레이 24).
-- 실패 우선: labels/codes 두 spec 24개 중 18개, animations/utilities 두 spec 36개 중 33개, 정적 표면 5개 spec 60개 중 47개, 표시 단위 3개 spec 36개 중 27개, 진행·탐색 4개 spec 48개 중 36개, menus 12개 중 9개, tabs 12개 중 9개, accordions 12개 중 9개, dropdowns/popovers 24개 중 18개가 실패했다(각각 외부 override만 통과). 변환 후 387개가 모두 통과했다.
+- `pnpm test:visual`: 세 브라우저 399개 통과(기존 387 + modals 12).
+- 실패 우선: labels/codes 두 spec 24개 중 18개, animations/utilities 두 spec 36개 중 33개, 정적 표면 5개 spec 60개 중 47개, 표시 단위 3개 spec 36개 중 27개, 진행·탐색 4개 spec 48개 중 36개, menus 12개 중 9개, tabs 12개 중 9개, accordions 12개 중 9개, dropdowns/popovers 24개 중 18개, modals 12개 중 9개가 실패했다(각각 외부 override만 통과). 변환 후 399개가 모두 통과했다.
 - `git diff --check`: 통과.
 - Playwright Chromium/Firefox/WebKit 바이너리는 이전 세션에 설치했다.
 - Safari/iOS Safari 16.4 실기기 검증은 미수행이다. Playwright WebKit 결과로 대체하지 않는다.
@@ -73,6 +75,7 @@
 - tabs 계약에서 `flex: 1 0 0`의 computed `flex-basis`는 `0%`가 아니라 `0px`다. 비-block 탭의 `.badge`는 `padding-right: 0`이 적용되어 padding shorthand가 4값으로 직렬화되므로, padding 계약은 `.badge`가 아닌 일반 link에서 확인한다.
 - `details`를 다시 닫은 뒤 Firefox는 닫힌 하위 트리의 computed `max-height`를 `1000px`로, WebKit은 transition 중간값을 보고한다. accordions 계약은 닫힘을 `open` attribute 제거로 검증하고, closed `max-height: 0`은 초기 상태에서 확인한다. radio/checkbox uncheck 후 0은 세 브라우저에서 안정적이다.
 - accordions는 legacy selector 순서(`input:checked ~` 규칙이 base `.accordion-body`보다 앞)를 보존해 `noDescendingSpecificity` 경고 3건이 추가됐다(경고 총 111건). 실제 명시도는 checked 규칙이 더 높아 cascade 결과는 레거시와 같다.
+- modals 계약에서 `:target`은 `about:blank#target-modal`로 이동한 뒤 `setContent`해 URL fragment를 유지한다. `max-height: 100vh`는 computed style에서 viewport px로 보고되므로 `window.innerHeight`와 비교한다. `.modal-container` base 규칙이 변형·상태 규칙 뒤에 오는 legacy 순서로 `noDescendingSpecificity` 경고가 1건 늘었다.
 - 오버레이 계약에서 grid item인 `.dropdown`·`.popover`는 `display: inline-block` 대신 `block`으로 계산되므로 display 단언을 두지 않는다. dropdown menu의 `top: 100%`는 computed style에 `100%`로 남고, `left: auto`는 사용값 px로 보고되므로 `offsetTop`·우측 정렬 관계로 검증한다. popover transform은 translate percentage가 px로 풀리고 `offsetHeight` 기준이므로 방향별 tx/ty를 container 높이와의 관계로 확인한다. `border: 0` 뒤 `border-top-width`만 바꾸면 style이 `none`이라 0px이 되므로 외부 override는 `border-top` shorthand를 쓴다.
 - npm 식별자는 미확정이다. `spectra.css`는 후보이며 사용 가능 여부와 소유권은 Phase 06에서 확인한다.
 - `pnpm-workspace.yaml`의 `allowBuilds`는 이번 세션에 생겼다. `node-sass` 거부는 이 환경 제약에 근거하며, Phase 06의 frozen clean install 전에 최종 allow/deny로 재검토한다.
@@ -80,4 +83,4 @@
 
 ## 다음 단계
 
-[phase-03-components.md](phase-03-components.md)의 tooltips 패킷을 테스트 우선으로 진행한다. `.tooltip`/`.tooltip-top`/`.tooltip-bottom`의 `::after` content·위치·transform, `[data-tooltip]` 표시, `.tooltip:focus`·`:hover` 동작을 검증한다.
+[phase-03-components.md](phase-03-components.md)의 toasts 패킷을 테스트 우선으로 진행한다. `.toast` base·primary/success/warning/error variant·`.toast-icon`·`.toast` 내부 요소와 token scope·외부 override를 검증한다. 이후 tooltips로 Phase 03을 마무리한다.
