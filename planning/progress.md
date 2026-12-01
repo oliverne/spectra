@@ -1,10 +1,13 @@
 # 진행 상태
 
-갱신일: 2026-10-24
+갱신일: 2026-10-25
 
 ## 현재
 
-- 요청 범위: [Phase 03](phase-03-components.md)을 완료했다. 기본 컴포넌트 20개 전환과 최종 검증을 마쳤다. 다음은 Phase 04 실행 문서 작성.
+- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. 구현은 아직 시작하지 않았다(다음은 패킷 0).
+- 실행 문서 리뷰를 마쳤고 문서만 수정했다(2026-10-25): 패킷 0 착수 전 planning 커밋 요구를 진입 조건에 명시, 결정 9의 근거 문구를 "minify 시 긴 percentage 리터럴 절단"으로 교정(`calc()` 폴딩 표현 제거), 패킷 5에 toggle 오프셋 토큰 `--spectra-space-2` 명시. 패킷 8의 `left: auto`·`10rem(200px)` 등 핵심 주장은 저장소 실측과 일치 확인.
+- Phase 04 계약을 실측으로 고정했다. experimentals 12개는 1,078줄·Sass loop 3곳(carousel 8×2, filter 9+8, viewer 36)·`@extend` 4곳이며, icons는 클래스 48개(`.icon` + 크기 3 + 글리프 39 + 컴포넌트 5)다. RTL 차이는 `docs/dist/spectre-rtl.css` 기준 정확히 3개 규칙군(tables `text-align`, off-canvas toggle/sidebar의 좌우·`translateX` 부호)이다. `dist/spectre-exp.css` 27,587바이트·클래스 69·media 1, `dist/spectre-icons.css` 10,616바이트·media/keyframe 0.
+- Phase 03을 다시 확인한 결과: `pnpm test` 14개, `pnpm test:visual` 423개, `pnpm check:phase1` 경고 114건, `pnpm build:phase1` 82,993/71,368/12,678바이트, `dist/spectre.css` SHA-256 `c7f773ca…fb924` 유지. Phase 03 커밋은 `9cf9df3`이고 작업 트리는 clean이다(`master`가 `origin/master`보다 5커밋 앞섬).
 - Phase 01 완료. Node.js 24.21.0, pnpm 12.5.1, lockfile, Lightning CSS 시험 빌드, Biome, Vitest, Playwright를 도입했다.
 - `layout` 패킷을 완료했다. `src/layout/layout.css`가 `.container`, grid 최대 폭, `.cols/.columns`, `.col-{1..12}`, `.col-auto`, `.col-*` responsive, `.show-*`/`.hide-*`를 `--spectra-space-2` gutter와 정적 480/600/840/960/1280px 경계로 옮겼다.
 - `hero`, `navbar` 패킷을 완료했다. `src/layout/hero.css`가 `.hero`/`.hero-sm`/`.hero-lg` padding과 `.hero-body`의 `--spectra-space-2`를, `src/layout/navbar.css`가 `.navbar`, `.navbar-section`, `.navbar-section:not(:first-child):last-child`, `.navbar-center`, `.navbar-brand`의 `--spectra-font-size-lg`를 평탄한 CSS로 옮겼다. 두 컴포넌트에는 media query와 상태 선택자가 없다.
@@ -86,7 +89,8 @@
 - npm 식별자는 미확정이다. `spectra.css`는 후보이며 사용 가능 여부와 소유권은 Phase 06에서 확인한다.
 - `pnpm-workspace.yaml`의 `allowBuilds`는 이번 세션에 생겼다. `node-sass` 거부는 이 환경 제약에 근거하며, Phase 06의 frozen clean install 전에 최종 allow/deny로 재검토한다.
 - Pug 필터 대체 조합과 문서 빌드 전환은 Phase 05 범위다. 전체 문서 사이트가 새 빌드로 생성된 뒤 Phase 06에서 Gulp/Sass 제거 여부를 확정한다.
+- Phase 04 결정 18개를 [실행 문서](phase-04-experimentals-icons-rtl.md)에 고정했다. 핵심은 exp 번들의 토큰 비재선언(`var(--spectra-*, fallback)`), icons 단독 사용(base 불필요), RTL 별도 합본 + 3개 override(`left: auto` 필수), 반복 선택자의 확장 CSS 체크인, 산출물 경로 `build/phase-01/` 유지, `docs/src/css/spectra-rtl.css` 배치, UA pseudo-element의 pixel-only 예외, `animations: "disabled"` 캡처 정책이다. 신규 토큰은 `--spectra-color-indicator{,-soft}`, `--spectra-color-backdrop-dark{,-soft}`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl` 7개로 제한한다.
 
 ## 다음 단계
 
-Phase 04(experimentals·icons·RTL)는 착수 전에 `planning/phase-04-*.md` 실행 문서를 작성하고 진입 조건·쓰기 범위·검증 계약을 확정한다. 실행 문서 없이 Phase 04 구현을 시작하지 않는다.
+[Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)가 확정됐다. 다음은 패킷 0(도구·엔트리)이며, `scripts/build-css.mts` 다중 엔트리·`scripts/css-migration.mts` `--bundle`/interpolation 확장·세 엔트리 생성·`check:phase1` 경로·build 계약 테스트를 먼저 처리한다. 패킷 0 이전에는 `src/` 소스 CSS와 `scripts/`를 변경하지 않는다. 확정된 결정과 패킷 순서는 실행 문서를 따르고, 임의로 다음 phase로 전환하지 않는다.

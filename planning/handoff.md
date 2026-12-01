@@ -1,8 +1,8 @@
 # 작업 인계
 
-갱신일: 2026-10-24
+갱신일: 2026-10-25
 
-이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 03 문서](phase-03-components.md)이고, 다음은 Phase 04다. Phase 03은 2026-10-24에 완료됐다. Phase 04(experimentals·icons·RTL)는 착수 전에 `planning/phase-04-*.md` 실행 문서를 작성하고 진입 조건·쓰기 범위·검증 계약을 확정해야 한다.
+이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 03 문서](phase-03-components.md)이고, 다음은 Phase 04다. Phase 03은 2026-10-24에 완료됐다. Phase 04(experimentals·icons·RTL) 실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했으며, 구현은 아직 시작하지 않았다(다음은 패킷 0).
 
 ## 새 컨텍스트 시작 순서
 
@@ -17,6 +17,7 @@
 ## 현재 체크포인트
 
 - Phase 01과 Phase 02가 완료됐다. Phase 02는 마이그레이션 도구와 `layout`, `hero`, `navbar`, `typography`, `asian`, `tables`, `media`, `forms`, `labels`, `codes`, `animations`, `utilities` 패킷을 완료했다. Phase 03 실행 문서, tooltips legacy 경계 도구 보완, 정적 표면 5개, 표시 단위 3개, 진행·탐색 4개, menus, tabs, accordions, 오버레이(dropdowns, popovers), modals, toasts, tooltips를 완료했다. Phase 03은 2026-10-24에 완료됐다.
+- Phase 04 실행 문서를 2026-10-25에 확정했다. 구현 착수 전이며, 구현된 파일은 없다. 계약 요지: exp 12개는 `src/experimentals/*.css`로 전환하고 번들은 토큰을 재선언하지 않으며(`var(--spectra-*, fallback)`), icons는 `src/icons/{core,navigation,action,object}.css`로 base 없이 단독 렌더링되고, RTL은 `docs/src/css/spectra-rtl.css` 합본에 override 3개(`left: auto` 포함)만 둔다. 반복 선택자는 carousel 8×2, filter 9+8, viewer 36을 확장 CSS로 체크인한다. 산출물은 `build/phase-01/spectra{,-exp,-icons,-rtl}.css{,.map,.min.css}`이고 `dist/`·`docs/dist/`는 건드리지 않는다. 신규 토큰 7개, `build:phase1`/`check:phase1` 이름 유지, UA pseudo-element는 pixel-only 예외다.
 - `src/spectra.css`는 tokens, normalize/base, typography, asian, tables, buttons, forms, labels, codes, media, layout, hero, navbar, accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, toasts, tooltips, animations, utilities 순서로 조립한다. `src/components/*.css`, `src/layout/*.css`, `src/utilities/*.css`가 레거시 평탄 CSS를 담는다. Sass partial은 Phase 06까지 남겨둔다.
 - `pnpm migrate:css inspect|scaffold|verify`가 SCSS 조사, 체크인된 기존 CSS 구간 추출, 후보의 정적 범위 검사를 제공한다. `legacySlice`는 마지막 완전한 규칙까지만 남겨 다음 컴포넌트의 부분 selector 클래스가 새지 않는다. `verify`는 Lightning CSS가 `top/right/bottom/left`를 접은 `inset` 축약을 물리 longhand 커버리지로 인정한다. selector 경계가 없는 구간은 `--legacy-start`/`--legacy-end`, 분할 파일은 `--target` 반복으로 검사하며 `@keyframes` 이름 누락을 실패로 계산한다.
 - `layout`, `hero`, `navbar`, `typography`, `asian`, `tables`, `media`, `forms`, `labels`, `codes` 작업 패킷은 무시되는 `build/migration/<component>/`에 있다. `animations`와 `utilities`는 `legacy: null`이라 scaffold를 만들지 않았고 range verify로 정적 검사를 대신했다. 같은 workspace에서 파일이 존재하면 `scaffold`를 다시 실행하지 않는다(기존 패킷을 덮어쓰지 않고 실패한다). 새 checkout처럼 파일이 없으면 명령으로 재생성한다.
@@ -111,9 +112,9 @@ build/migration/{layout,hero,navbar,typography,asian,tables,media,forms,labels,c
 
 ## 즉시 재개할 작업
 
-Phase 03이 2026-10-24에 완료됐다. 기본 컴포넌트 20개가 전부 `src/components/*.css`로 전환됐고 기본 번들은 pure CSS다. 다음은 Phase 04(experimentals·icons·RTL)이며, 착수 전에 `planning/phase-04-*.md` 실행 문서를 작성해 진입 조건·쓰기 범위·검증 계약을 확정한다. 실행 문서 없이 Phase 04 구현을 시작하지 않는다.
+Phase 04 패킷 0(도구·엔트리)부터 시작한다. 실행 계약은 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)에 있고, 패킷 0은 `scripts/build-css.mts` 다중 엔트리(`buildAll`, 파생 파일명), `scripts/css-migration.mts` `--bundle base|exp|icons`·`--entry`/`--legacy`·문자열 변수 interpolation 확장, `src/spectra-exp.css`·`src/spectra-icons.css`·`docs/src/css/spectra-rtl.css` 생성, `check:phase1` 경로 추가, `tests/build/*` 계약으로 구성된다. 패킷 0 완료 후에도 base 번들은 82,993바이트로 동일해야 하고 기존 visual 423개가 유지돼야 한다.
 
-Phase 02의 나머지 패킷 순서와 수용 조건·검증 명령은 Phase 02 문서를 따른다. Phase 03–06의 범위와 단계 전환 규칙은 [plan.md의 `이후 단계 실행 로드맵`](plan.md)을 따른다. 현재 패킷이나 phase가 완료되기 전 다음 범위로 자동 전환하지 않는다.
+Phase 04의 나머지 패킷 순서와 수용 조건은 실행 문서를 따른다: 1 autocomplete·calendars, 2 carousels·filters, 3 comparison-sliders·viewer-360, 4 meters·progress·sliders, 5 off-canvas·parallax·timelines, 6 icons core·navigation, 7 icons action·object, 8 RTL. Phase 05–06의 범위와 단계 전환 규칙은 [plan.md의 `이후 단계 실행 로드맵`](plan.md)을 따른다. 현재 패킷이나 phase가 완료되기 전 다음 범위로 자동 전환하지 않는다.
 
 ## 다음 인계 때 갱신할 내용
 
