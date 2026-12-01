@@ -1,6 +1,6 @@
 # Phase 04 — experimentals·icons·RTL
 
-상태: 확정 (2026-10-25), 패킷 0(도구·엔트리) 완료(2026-12-01), 패킷 1 대기. Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다. 실행 문서 없이 구현을 시작하지 않는다.
+상태: 확정 (2026-10-25), 패킷 0(도구·엔트리)·패킷 1(autocomplete·calendars) 완료(2026-12-01), 패킷 2 대기. Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다. 실행 문서 없이 구현을 시작하지 않는다.
 
 ## 목표
 
@@ -248,7 +248,7 @@ Loop가 만드는 실제 선택자 수:
 - `check:phase1`에는 `src/spectra-exp.css`, `src/spectra-icons.css`, `src/icons`, `docs/src/css`를 추가했다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다(Biome은 존재하지 않는 경로에서 실패한다).
 - 패킷 0 시점 산출물: base 82,993바이트(Phase 03과 동일), exp 167, icons 161, rtl 83,447. `tests/build` 계약은 23개다.
 
-### 패킷 1 — 폼 연동: autocomplete, calendars (다음 작업)
+### 패킷 1 — 폼 연동: autocomplete, calendars (완료 2026-12-01)
 
 - `src/experimentals/autocomplete.css`, `calendars.css`를 평탄한 CSS로 작성하고 엔트리에 추가한다.
 - `control-shadow`는 `box-shadow: 0 0 0 0.1rem var(--spectra-color-focus-ring, …)`로 전개한다.
@@ -256,7 +256,18 @@ Loop가 만드는 실제 선택자 수:
 - `tests/visual/{autocomplete,calendars}.spec.ts` 각 5개 계약: base+exp parity, exp 단독 parity, 상태·구조(autocomplete `.is-focused`/oneline, calendars 7열·range·today·prev/next month·badge/calendar-lg), 전역·중첩 token scope, 후행 외부 override.
 - `verify` → `pnpm test:visual` → 3 브라우저 통과. 신규 토큰 없음.
 
-### 패킷 2 — 반복 선택자: carousels, filters
+구현 메모(2026-12-01):
+
+- 두 컴포넌트 모두 신규 토큰 없이 기존 토큰만 사용했다. `--spectra-space-half`·`--spectra-space-1`·`--spectra-space-2`·`--spectra-space-4`·`--spectra-space-5`, `--spectra-color-primary{,-dark,-darker}`, `--spectra-color-secondary`, `--spectra-color-background-subtle`, `--spectra-color-text-{subtle,muted,secondary}`, `--spectra-color-border`, `--spectra-border-*`, `--spectra-font-size-{sm,lg}`를 쓴다.
+- `$secondary-color-dark`(`#e5e5f9`)는 정확히 일치하는 기존 토큰이 `--spectra-color-text-secondary`뿐이라 border-color에 그대로 매핑했다(forms의 `--spectra-color-text-subtle` 배경 사용과 같은 관례).
+- `$secondary-color-light`(`#fefeff`, hover 배경)는 대응 토큰이 없어 리터럴로 두고 주석으로 legacy 변수명을 남겼다. 토큰 예산 7개를 넘기지 않기 위한 결정이며, 후속 token audit에서 정리 대상이다.
+- 토큰이 없는 rem 값(`1.6rem`·`1.2rem`·`1.4rem`)과 px 값(`280px`·`5.5rem`·`19px`·`3px`·`4px`)은 리터럴로 보존했다.
+- `verify`가 주석 안의 `$variable`을 미해결 Sass로 오인하던 문제를 고쳐 `unresolvedSassConstructs`가 `stripComments`를 거친 소스를 검사한다. 회귀 테스트를 추가했다.
+- 계약에서 확인한 브라우저 차이: autocomplete 입력은 flex item이라 `display: inline-block`이 `block`으로 계산되고(blockification), Firefox는 `<input>`의 `line-height`를 다르게 보고하며, `margin: … auto`는 Chromium이 `2px 0px`로, Firefox가 `2px auto`로 직렬화한다. 계약은 display·line-height·auto margin 대신 parity와 계산된 기하 관계로 검증한다.
+- `pnpm check:phase1` 경고가 114 → 118건으로 늘었다. calendars의 legacy selector 순서(`.calendar .calendar-date`가 3-class 규칙 뒤, `.calendar-range`가 상태 규칙 뒤, `.calendar.calendar-lg`가 4-class 규칙 뒤)를 보존한 결과다.
+- 패킷 1 시점 산출물: base 82,993바이트(불변), exp 6,637(압축 5,822), icons 161, rtl 89,917.
+
+### 패킷 2 — 반복 선택자: carousels, filters (다음 작업)
 
 - `carousels.css`에 `@extend`·loop 결과를 전개한다: `:checked` 16개 규칙, `carousel-slidein`/`carousel-slideout` keyframe 2개, `carousel-item`/`carousel-nav` 상태.
 - `filters.css`에 `#tag-0..8` nav 9개, `#tag-1..8` body 8개를 전개한다.

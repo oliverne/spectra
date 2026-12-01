@@ -254,4 +254,20 @@ describe("CSS migration helper bundles", () => {
       "Invalid bundle",
     );
   });
+
+  test("ignores legacy Sass names quoted in comments", async () => {
+    const directory = await mkdtemp(path.join(tmpdir(), "spectra-migration-comment-"));
+    const scaffold = await scaffoldComponent("autocomplete", directory, { bundle: "exp" });
+    const commentedTarget = path.join(directory, "commented.css");
+    const candidate = await readFile(scaffold.candidatePath, "utf8");
+    await writeFile(
+      commentedTarget,
+      `/* the legacy $unit-8 value and #{$name} interpolation are documented here */\n${candidate}`,
+    );
+
+    const report = await verifyComponent("autocomplete", commentedTarget, { bundle: "exp" });
+
+    expect(report.unresolvedSass).toEqual([]);
+    expect(report.ok).toBe(true);
+  });
 });

@@ -4,7 +4,11 @@
 
 ## 현재
 
-- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. Phase 04 패킷 0(도구·엔트리)을 2026-12-01에 완료했고, 다음은 패킷 1(autocomplete·calendars)이다.
+- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. Phase 04 패킷 0(도구·엔트리)과 패킷 1(autocomplete·calendars)을 2026-12-01에 완료했고, 다음은 패킷 2(carousels·filters)이다.
+- Phase 04 패킷 1을 완료했다(2026-12-01). `src/experimentals/autocomplete.css`가 `.is-focused` control shadow·입력 flex 배치·`.menu` 오버레이·oneline 줄바꿈을, `src/experimentals/calendars.css`가 7열 grid(14.28%)·nav/header·date-item 상태(today/focus/hover/active/badge/disabled/prev·next month)·range 3종(`::before` 50% 분할)·`calendar-lg`(5.5rem 셀, 7n 우측 테두리 제거, 마지막 행 하단 제거, 19px range 보정)을 평탄한 CSS로 옮겼다. 두 파일 모두 신규 토큰 없이 기존 토큰만 쓰고, `$secondary-color-light`(`#fefeff` hover 배경)만 대응 토큰이 없어 리터럴 + 주석으로 남겼다.
+- `spec` 2개를 실패 우선으로 추가했다. 실패 우선 기록: 두 spec 30개 중 27개가 실패했고(외부 override 3건은 CSS 없이도 통과), 구현 후 30개가 모두 통과했다. 계약 5개씩: base+exp parity, exp 단독 parity, 상태·구조, 전역·중첩 token scope, 후행 외부 override.
+- `verify`의 `unresolvedSassConstructs`가 주석 안의 `$variable`을 미해결 Sass로 오인했다. 주석을 제거한 소스를 검사하도록 고치고 회귀 테스트를 추가했다(calendars의 legacy 변수명 주석 때문).
+- 패킷 1 시점 산출물: base 82,993바이트(불변), exp 6,637(압축 5,822), icons 161, rtl 89,917(압축 77,356). `pnpm check:phase1` 경고는 118건으로 늘었다(calendars의 legacy selector 순서 보존 4건).
 - Phase 04 패킷 0을 완료했다(2026-12-01). `scripts/build-css.mts`가 엔트리 basename에서 출력 파일명을 유도하고 `buildAll()`로 base→exp→icons→rtl 4개 엔트리를 빌드한다. `scripts/css-migration.mts`에 `--bundle base|exp|icons`(기본 base)·`--entry`/`--legacy` override·문자열 변수 interpolation 치환을 추가했고, `%placeholder` 블록을 selector 경계 후보에서 제외해 carousels/filters가 `.carousel`/`.filter`에서 시작한다. `src/spectra-exp.css`·`src/spectra-icons.css`(banner만)·`docs/src/css/spectra-rtl.css`(base+exp import + override 3개)를 만들었고, `check:phase1`에 `src/spectra-exp.css`, `src/spectra-icons.css`, `src/icons`, `docs/src/css`를 추가했다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다.
 - 패킷 0 시점 산출물: base 82,993바이트(Phase 03과 byte-identical), exp 167, icons 161, rtl 83,447(압축 71,655). RTL 번들의 `:root` 블록과 `--spectra-color-primary:` 선언은 각각 1개다.
 - `inspect`로 exp 12개·icons 4개 경계를 확인했다: exp는 `.form-autocomplete`→`.calendar`→`.carousel`→`.comparison-slider`→`.filter`→`.meter`→`.off-canvas`→`.parallax`→`.progress`→`.slider`→`.timeline`→`.viewer-360`(nextComponent `null`), icons는 `.icon`(classes에 `icon`, `icon-2x`, `btn-lg`, `accordion`, `menu`, `toast`)→`.icon-arrow-down`→`.icon-resize-horiz`→`.icon-time`(nextComponent `null`)다.
@@ -41,6 +45,11 @@
 
 ## 검증
 
+- `pnpm test`: 2개 파일 24개 통과(패킷 0 계약 9개 + 패킷 1 회귀 1개 추가).
+- `pnpm test:visual`: 세 브라우저 453개 통과(Phase 03의 423개 + 신규 30개). 신규 30개는 autocomplete·calendars 각 15개다.
+- `pnpm migrate:css verify autocomplete|calendars --bundle exp --target src/experimentals/<component>.css`: 모두 통과. 누락 클래스·keyframe·media query·표준 속성이 없다.
+- `pnpm migrate:css inspect autocomplete|calendars --bundle exp`: `legacy.path`가 `dist/spectre-exp.css`, `nextComponent`가 각각 `calendars`·`carousels`다.
+- `pnpm check:phase1`: 통과. 경고 118건(Phase 03의 114건 + calendars의 legacy selector 순서 4건).
 - `pnpm test`: 2개 파일 23개 통과(Phase 03의 14개 + Phase 04 패킷 0 계약 9개). 실패 우선으로 8개가 실패했고(빌드 4·마이그레이션 4), 구현 후 23개가 모두 통과했다.
 - `pnpm test:visual`: 세 브라우저 423개 통과(Phase 03과 동일, 회귀 없음).
 - `pnpm check:phase1`: 통과. 경고 114건 유지(신규 경고 없음).
@@ -99,6 +108,9 @@
 - npm 식별자는 미확정이다. `spectra.css`는 후보이며 사용 가능 여부와 소유권은 Phase 06에서 확인한다.
 - `pnpm-workspace.yaml`의 `allowBuilds`는 이번 세션에 생겼다. `node-sass` 거부는 이 환경 제약에 근거하며, Phase 06의 frozen clean install 전에 최종 allow/deny로 재검토한다.
 - Pug 필터 대체 조합과 문서 빌드 전환은 Phase 05 범위다. 전체 문서 사이트가 새 빌드로 생성된 뒤 Phase 06에서 Gulp/Sass 제거 여부를 확정한다.
+- autocomplete 입력은 `.form-autocomplete-input`이 flex container라 flex item이 되어 `display: inline-block`이 `block`으로 계산된다. 계약은 display 단언 대신 `flex`·기하 관계로 검증한다. Firefox는 `<input>`의 `line-height`를, Chromium/Firefox는 `margin: … auto`의 computed shorthand를 서로 다르게 보고하므로 두 속성은 단언하지 않는다.
+- calendars의 range `::before`는 절대 위치 요소라 `left: 50%`나 `left: auto`가 사용값 px로 보고된다. `calendar-lg`는 셀에 1px 테두리가 있어 padding box 기준 오프셋이 border box 폭보다 1~2px 작다. 계약은 픽셀 상수 대신 컨테이너 폭과의 관계(±2px)로 검증한다.
+- `$secondary-color-dark`(`#e5e5f9`)는 `--spectra-color-text-secondary`로, `$secondary-color-light`(`#fefeff`)는 대응 토큰이 없어 리터럴 + 주석으로 남겼다. 토큰 예산(7개)을 넘기지 않기 위한 결정이며 후속 audit 대상이다.
 - 마이그레이션 도구의 selector 경계 탐지는 `%placeholder` 블록을 후보에서 제외한다(Sass는 `@extend`로만 출력하므로 legacy 번들에 존재하지 않는다). `@mixin`/`@function` 정의는 원래대로 건너뛰고, 어떤 후보도 찾지 못하면 slice를 만들지 않고 이유를 보고한다.
 - `src/spectre-icons.scss`는 `icons/icons-core`를 import한다. 도구는 `icons/core`와 `icons/icons-core`를 같은 컴포넌트로 해소하고(`src/icons/_icons-core.scss`), `nextComponent`는 짧은 이름(`icons/navigation`)으로 보고한다.
 - `check:phase1`에 없는 경로를 넣으면 Biome이 "no files were processed"류 오류로 실패한다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다.
@@ -106,4 +118,4 @@
 
 ## 다음 단계
 
-패킷 0이 완료됐다. 다음은 패킷 1(autocomplete·calendars)이다. `src/experimentals/autocomplete.css`·`calendars.css`를 작성하고 `src/spectra-exp.css` import에 추가하며, `tests/visual/{autocomplete,calendars}.spec.ts` 각 5개 계약을 실패 우선으로 작성한다. 패킷 0 완료로 Phase 04를 완료 처리하지 않고, 확정된 결정과 패킷 순서는 실행 문서를 따르며 임의로 다음 phase로 전환하지 않는다.
+패킷 0·1이 완료됐다. 다음은 패킷 2(carousels·filters)다. carousel 8×2·filter 9+8 반복 선택자를 확장 CSS로 체크인하고 `src/experimentals/{carousels,filters}.css`를 작성하며, `tests/visual/{carousels,filters}.spec.ts` 각 5개 계약을 실패 우선으로 작성한다. 한 패킷 완료로 Phase 04를 완료 처리하지 않고, 확정된 결정과 패킷 순서는 실행 문서를 따르며 임의로 다음 phase로 전환하지 않는다.

@@ -527,7 +527,10 @@ export async function scaffoldComponent(
   return { candidatePath, directory, inspectionPath, legacyPath };
 }
 
-function unresolvedSassConstructs(source: string) {
+function unresolvedSassConstructs(rawSource: string) {
+  // Comments often quote legacy Sass (for example a `$variable` name), which is not a construct to
+  // resolve. Match the same comment handling the class and property extractors use.
+  const source = stripComments(rawSource);
   const constructs = new Set<string>();
   if (/\$[A-Za-z_][\w-]*/.test(source)) constructs.add("variable");
   if (/@include\b/.test(source)) constructs.add("include");
