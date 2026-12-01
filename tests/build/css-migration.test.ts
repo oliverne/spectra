@@ -179,3 +179,79 @@ describe("CSS migration helper", () => {
     await expect(inspectComponent("../package")).rejects.toThrow("Invalid component name");
   });
 });
+
+describe("CSS migration helper bundles", () => {
+  test("inspects the icons bundle with interpolated prefixes", async () => {
+    const navigation = await inspectComponent("icons/navigation", { bundle: "icons" });
+
+    expect(navigation.source.path).toBe("src/icons/_icons-navigation.scss");
+    expect(navigation.legacy?.path).toBe("dist/spectre-icons.css");
+    expect(navigation.legacy?.startSelector).toBe(".icon-arrow-down");
+    expect(navigation.legacy?.nextComponent).toBe("icons/action");
+
+    const core = await inspectComponent("icons/core", { bundle: "icons" });
+    expect(core.legacy?.startSelector).toBe(".icon");
+    expect(core.legacy?.classes).toEqual(expect.arrayContaining(["icon", "icon-2x", "btn-lg"]));
+    expect(core.legacy?.classes).not.toContain("icon-arrow-down");
+
+    const object = await inspectComponent("icons/object", { bundle: "icons" });
+    expect(object.legacy?.nextComponent).toBeNull();
+    expect(object.legacy?.classes).toEqual(expect.arrayContaining(["icon-mail", "icon-photo"]));
+  });
+
+  test("inspects the experimentals bundle boundaries", async () => {
+    const carousels = await inspectComponent("carousels", { bundle: "exp" });
+
+    expect(carousels.legacy?.path).toBe("dist/spectre-exp.css");
+    expect(carousels.legacy?.startSelector).toBe(".carousel");
+    expect(carousels.legacy?.nextComponent).toBe("comparison-sliders");
+    expect(carousels.legacy?.keyframes).toEqual(
+      expect.arrayContaining(["carousel-slidein", "carousel-slideout"]),
+    );
+
+    const viewer = await inspectComponent("viewer-360", { bundle: "exp" });
+    expect(viewer.legacy?.startSelector).toBe(".viewer-360");
+    expect(viewer.legacy?.nextComponent).toBeNull();
+    expect(viewer.legacy?.classes).toEqual(
+      expect.arrayContaining(["viewer-slider", "viewer-image"]),
+    );
+  });
+
+  test("covers every component of both auxiliary bundles", async () => {
+    const experimentals = [
+      "autocomplete",
+      "calendars",
+      "carousels",
+      "comparison-sliders",
+      "filters",
+      "meters",
+      "off-canvas",
+      "parallax",
+      "progress",
+      "sliders",
+      "timelines",
+      "viewer-360",
+    ];
+    const icons = ["icons/core", "icons/navigation", "icons/action", "icons/object"];
+
+    for (const [index, component] of experimentals.entries()) {
+      const inspection = await inspectComponent(component, { bundle: "exp" });
+      expect(inspection.legacy, component).not.toBeNull();
+      expect(inspection.legacy?.classes.length, component).toBeGreaterThan(0);
+      expect(inspection.legacy?.nextComponent, component).toBe(experimentals[index + 1] ?? null);
+    }
+
+    for (const [index, component] of icons.entries()) {
+      const inspection = await inspectComponent(component, { bundle: "icons" });
+      expect(inspection.legacy, component).not.toBeNull();
+      expect(inspection.legacy?.classes.length, component).toBeGreaterThan(0);
+      expect(inspection.legacy?.nextComponent, component).toBe(icons[index + 1] ?? null);
+    }
+  });
+
+  test("rejects an unknown bundle name", async () => {
+    await expect(inspectComponent("carousels", { bundle: "unknown" as "exp" })).rejects.toThrow(
+      "Invalid bundle",
+    );
+  });
+});

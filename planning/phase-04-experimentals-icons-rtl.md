@@ -1,6 +1,6 @@
 # Phase 04 — experimentals·icons·RTL
 
-상태: 확정 (2026-10-25), 구현 착수 전. Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다. 실행 문서 없이 구현을 시작하지 않는다.
+상태: 확정 (2026-10-25), 패킷 0(도구·엔트리) 완료(2026-12-01), 패킷 1 대기. Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다. 실행 문서 없이 구현을 시작하지 않는다.
 
 ## 목표
 
@@ -223,7 +223,7 @@ Loop가 만드는 실제 선택자 수:
 
 각 패킷은 같은 순서를 따른다: 실패하는 계약(visual/unit) → 평탄한 CSS → token·cascade 검토 → `pnpm migrate:css verify` → 세 브라우저 검증 → `pnpm check:phase1`·`pnpm test`·`pnpm build:phase1` → `progress.md` 기록. 한 패킷 완료로 Phase 04를 완료 처리하지 않는다.
 
-### 패킷 0 — 도구·엔트리 (다음 작업)
+### 패킷 0 — 도구·엔트리 (완료 2026-12-01)
 
 범위:
 
@@ -240,7 +240,15 @@ Loop가 만드는 실제 선택자 수:
 - `pnpm test`·`pnpm check:phase1`·`pnpm build:phase1` 통과, 기존 visual 423개 유지.
 - `inspect`에서 exp 12개·icons 4개 모두 `legacy`가 비어 있지 않고 `nextComponent`가 레거시 import 순서와 일치한다(각 번들의 마지막 컴포넌트는 `null`).
 
-### 패킷 1 — 폼 연동: autocomplete, calendars
+구현 메모:
+
+- 파일명은 엔트리 basename에서 유도한다(`spectra.css` → `spectra{,.map,.min.css}`, `docs/src/css/spectra-rtl.css` → `spectra-rtl{,.map,.min.css}`).
+- `icon`/`filter`/`carousel` 경계를 찾으려면 두 가지가 필요했다. (1) `%placeholder` 블록을 selector 후보에서 제외한다(Sass는 `@extend`로만 출력하므로 legacy 번들에 존재하지 않는다). (2) 문자열 변수 `$name: "literal";`의 `#{$name}`을 치환한다(`icons/core`의 `.icon`).
+- `src/spectre-icons.scss`는 `icons/icons-core`를 import하므로 도구는 `icons/core`·`icons/icons-core`를 같은 컴포넌트로 취급하고 `nextComponent`는 짧은 이름으로 보고한다.
+- `check:phase1`에는 `src/spectra-exp.css`, `src/spectra-icons.css`, `src/icons`, `docs/src/css`를 추가했다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다(Biome은 존재하지 않는 경로에서 실패한다).
+- 패킷 0 시점 산출물: base 82,993바이트(Phase 03과 동일), exp 167, icons 161, rtl 83,447. `tests/build` 계약은 23개다.
+
+### 패킷 1 — 폼 연동: autocomplete, calendars (다음 작업)
 
 - `src/experimentals/autocomplete.css`, `calendars.css`를 평탄한 CSS로 작성하고 엔트리에 추가한다.
 - `control-shadow`는 `box-shadow: 0 0 0 0.1rem var(--spectra-color-focus-ring, …)`로 전개한다.

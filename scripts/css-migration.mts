@@ -5,8 +5,43 @@ import { transform } from "lightningcss";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = path.join(repositoryRoot, "src");
-const legacyBundlePath = path.join(repositoryRoot, "dist/spectre.css");
-const baseEntryPath = path.join(sourceRoot, "spectre.scss");
+
+type BundleName = "base" | "exp" | "icons";
+
+type BundlePreset = { entry: string; legacy: string };
+
+const bundlePresets: Record<BundleName, BundlePreset> = {
+  base: { entry: "src/spectre.scss", legacy: "dist/spectre.css" },
+  exp: { entry: "src/spectre-exp.scss", legacy: "dist/spectre-exp.css" },
+  icons: { entry: "src/spectre-icons.scss", legacy: "dist/spectre-icons.css" },
+};
+
+export type BundleOptions = {
+  bundle?: BundleName;
+  entry?: string;
+  legacy?: string;
+};
+
+type BundleContext = {
+  entryPath: string;
+  legacyPath: string;
+  name: BundleName;
+};
+
+function resolveBundle(options: BundleOptions = {}): BundleContext {
+  const name = options.bundle ?? "base";
+  if (!Object.hasOwn(bundlePresets, name)) {
+    throw new Error(
+      `Invalid bundle: ${String(name)}. Expected one of ${Object.keys(bundlePresets).join(", ")}.`,
+    );
+  }
+  const preset = bundlePresets[name];
+  return {
+    entryPath: path.resolve(repositoryRoot, options.entry ?? preset.entry),
+    legacyPath: path.resolve(repositoryRoot, options.legacy ?? preset.legacy),
+    name,
+  };
+}
 
 type ConstructCounts = {
   colorFunctions: number;
@@ -146,6 +181,9 @@ function firstSelector(source: string) {
           if (!/^@(?:function|mixin)\b/.test(prelude)) {
             return null;
           }
+        } else if (prelude.startsWith("%")) {
+          // Placeholder selectors only emit through `@extend`, so they never start a slice in the
+          // compiled bundle. Skip the block and keep scanning for the first emitted selector.
         } else if (prelude) {
           return prelude.split(",", 1)[0].trim();
         }
@@ -191,9 +229,18 @@ async function resolveSourcePath(component: string) {
     throw new Error(`Invalid component name: ${component}`);
   }
   const directory = path.join(sourceRoot, ...parts);
+  const parentDirectory = parts.at(-1) ?? null;
   const candidates = [
     path.join(directory, `_${basename}.scss`),
     path.join(directory, `${basename}.scss`),
+    // `icons/core` resolves to `src/icons/_icons-core.scss`, the directory-prefixed partial that
+    // `src/spectre-icons.scss` imports as `icons/icons-core`.
+    ...(parentDirectory === null
+      ? []
+      : [
+          path.join(directory, `_${parentDirectory}-${basename}.scss`),
+          path.join(directory, `${parentDirectory}-${basename}.scss`),
+        ]),
   ];
 
   for (const candidate of candidates) {
@@ -210,19 +257,31 @@ async function resolveSourcePath(component: string) {
   throw new Error(`Sass source not found for component: ${component}`);
 }
 
-async function entryImports() {
-  const entry = await readFile(baseEntryPath, "utf8");
+async function entryImports(context: BundleContext) {
+  const entry = await readFile(context.entryPath, "utf8");
   return [...entry.matchAll(/@import\s+["']([^"']+)["']\s*;/g)].map((match) => match[1]);
 }
 
-async function legacySlice(component: string) {
-  const imports = await entryImports();
-  const componentIndex = imports.indexOf(component);
+// `src/spectre-icons.scss` imports `icons/icons-core`, whose source is `src/icons/_icons-core.scss`.
+// Report and resolve the directory-prefixed partial as `icons/core` so component names stay short.
+function shortComponentName(component: string) {
+  const parts = component.split("/");
+  if (parts.length < 2) return component;
+  const directory = parts.at(-2) ?? "";
+  const basename = parts.at(-1) ?? "";
+  const prefix = `${directory}-`;
+  if (!basename.startsWith(prefix)) return component;
+  return [...parts.slice(0, -2), `${directory}/${basename.slice(prefix.length)}`].join("/");
+}
+
+async function legacySlice(component: string, context: BundleContext) {
+  const imports = await entryImports(context);
+  const componentIndex = imports.map(shortComponentName).indexOf(shortComponentName(component));
   if (componentIndex === -1) {
     return null;
   }
 
-  const legacyBundle = await readFile(legacyBundlePath, "utf8");
+  const legacyBundle = await readFile(context.legacyPath, "utf8");
   let cursor = 0;
   let start = -1;
   let startSelector: string | null = null;
@@ -230,7 +289,7 @@ async function legacySlice(component: string) {
   let nextComponent: string | null = null;
   for (const [index, candidate] of imports.entries()) {
     const candidatePath = await resolveSourcePath(candidate);
-    const candidateSource = await readFile(candidatePath, "utf8");
+    const candidateSource = expandStringInterpolations(await readFile(candidatePath, "utf8"));
     const candidateSelector = firstSelector(candidateSource);
     if (index === componentIndex) {
       if (!candidateSelector) continue;
@@ -260,7 +319,7 @@ async function legacySlice(component: string) {
     if (boundaryOffset === -1) continue;
     cursor = boundaryOffset + 1;
     end = boundaryOffset;
-    nextComponent = candidate;
+    nextComponent = shortComponentName(candidate);
     break;
   }
 
@@ -283,8 +342,12 @@ async function legacySlice(component: string) {
   };
 }
 
-async function legacyRangeSlice(startSelector: string, endSelector?: string) {
-  const legacyBundle = await readFile(legacyBundlePath, "utf8");
+async function legacyRangeSlice(
+  startSelector: string,
+  endSelector: string | undefined,
+  context: BundleContext,
+) {
+  const legacyBundle = await readFile(context.legacyPath, "utf8");
   const start = selectorOffset(legacyBundle, startSelector);
   if (start === -1) {
     throw new Error(`Legacy start selector not found: ${startSelector}`);
@@ -308,17 +371,20 @@ async function legacyRangeSlice(startSelector: string, endSelector?: string) {
   };
 }
 
-function describeLegacy(legacy: {
-  css: string;
-  nextComponent: string | null;
-  startSelector: string;
-}): LegacyInspection {
+function describeLegacy(
+  legacy: {
+    css: string;
+    nextComponent: string | null;
+    startSelector: string;
+  },
+  context: BundleContext,
+): LegacyInspection {
   return {
     classes: extractClasses(legacy.css),
     keyframes: extractKeyframes(legacy.css),
     mediaQueries: extractMediaQueries(legacy.css),
     nextComponent: legacy.nextComponent,
-    path: relativeToRepository(legacyBundlePath),
+    path: relativeToRepository(context.legacyPath),
     properties: extractProperties(legacy.css),
     startSelector: legacy.startSelector,
   };
@@ -359,21 +425,41 @@ function manualReviewFor(counts: ConstructCounts) {
   return review;
 }
 
-export async function inspectComponent(component: string): Promise<ComponentInspection> {
+// Sass interpolations such as `.#{$icon-prefix}` only resolve to a searchable selector when the
+// string variable is declared in the same file. Non-literal values (mixin parameters, arithmetic)
+// stay expanded so the caller reports a missing boundary instead of guessing.
+function expandStringInterpolations(source: string) {
+  const variables = new Map<string, string>();
+  for (const match of source.matchAll(/^\s*\$([A-Za-z_][\w-]*)\s*:\s*"([^"]*)"\s*;/gm)) {
+    variables.set(match[1], match[2]);
+  }
+  if (variables.size === 0) return source;
+  return source.replace(
+    /#\{\s*\$([A-Za-z_][\w-]*)\s*\}/g,
+    (whole, name: string) => variables.get(name) ?? whole,
+  );
+}
+
+export async function inspectComponent(
+  component: string,
+  options: BundleOptions = {},
+): Promise<ComponentInspection> {
+  const context = resolveBundle(options);
   const sourcePath = await resolveSourcePath(component);
   const source = await readFile(sourcePath, "utf8");
   const counts = inspectCounts(source);
-  const legacy = await legacySlice(component);
-  const imports = await entryImports();
+  const legacy = await legacySlice(component, context);
+  const imports = (await entryImports(context)).map(shortComponentName);
+  const entryPath = relativeToRepository(context.entryPath);
   const legacyUnavailableReason = legacy
     ? null
-    : imports.includes(component)
+    : imports.includes(shortComponentName(component))
       ? "No unambiguous selector boundary is available; inspect this emitted at-rule or empty slice manually."
-      : "The source is not a direct component import in src/spectre.scss.";
+      : `The source is not a direct component import in ${entryPath}.`;
 
   return {
     component,
-    legacy: legacy ? describeLegacy(legacy) : null,
+    legacy: legacy ? describeLegacy(legacy, context) : null,
     legacyUnavailableReason,
     manualReview: manualReviewFor(counts),
     schemaVersion: 1,
@@ -394,19 +480,24 @@ export async function inspectComponent(component: string): Promise<ComponentInsp
   };
 }
 
-async function readLegacyComponentCss(component: string) {
-  const legacy = await legacySlice(component);
+async function readLegacyComponentCss(component: string, context: BundleContext) {
+  const legacy = await legacySlice(component, context);
   if (!legacy) {
     throw new Error(
-      `Cannot scaffold ${component}: it is not a direct component slice in src/spectre.scss`,
+      `Cannot scaffold ${component}: it is not a direct component slice in ${relativeToRepository(context.entryPath)}`,
     );
   }
   return legacy.css;
 }
 
-export async function scaffoldComponent(component: string, outputDirectory?: string) {
-  const inspection = await inspectComponent(component);
-  const legacyCss = await readLegacyComponentCss(component);
+export async function scaffoldComponent(
+  component: string,
+  outputDirectory?: string,
+  options: BundleOptions = {},
+) {
+  const context = resolveBundle(options);
+  const inspection = await inspectComponent(component, options);
+  const legacyCss = await readLegacyComponentCss(component, context);
   const directory = path.resolve(
     repositoryRoot,
     outputDirectory ?? path.join("build/migration", component),
@@ -466,15 +557,19 @@ function expandInsetShorthand(source: string, properties: string[]) {
 export async function verifyComponent(
   component: string,
   targetPaths: string | string[],
-  options: { legacyStart?: string; legacyEnd?: string } = {},
+  options: BundleOptions & { legacyStart?: string; legacyEnd?: string } = {},
 ): Promise<VerificationReport> {
-  const inspection = await inspectComponent(component);
+  const context = resolveBundle(options);
+  const inspection = await inspectComponent(component, options);
   const legacy = options.legacyStart
-    ? describeLegacy(await legacyRangeSlice(options.legacyStart, options.legacyEnd))
+    ? describeLegacy(
+        await legacyRangeSlice(options.legacyStart, options.legacyEnd, context),
+        context,
+      )
     : inspection.legacy;
   if (!legacy) {
     throw new Error(
-      `Cannot verify ${component}: it is not a direct component slice in src/spectre.scss. Pass --legacy-start (and optionally --legacy-end) to verify an explicit region.`,
+      `Cannot verify ${component}: it is not a direct component slice in ${relativeToRepository(context.entryPath)}. Pass --legacy-start (and optionally --legacy-end) to verify an explicit region.`,
     );
   }
 
@@ -557,10 +652,22 @@ function optionValue(args: string[], option: string) {
 function usage() {
   return [
     "Usage:",
-    "  pnpm migrate:css inspect <component>",
-    "  pnpm migrate:css scaffold <component> [--output <directory>]",
-    "  pnpm migrate:css verify <component> --target <css-file> [--target <css-file>...] [--legacy-start <selector>] [--legacy-end <selector>]",
+    "  pnpm migrate:css inspect <component> [--bundle base|exp|icons] [--entry <scss>] [--legacy <css>]",
+    "  pnpm migrate:css scaffold <component> [--output <directory>] [--bundle base|exp|icons] [--entry <scss>] [--legacy <css>]",
+    "  pnpm migrate:css verify <component> --target <css-file> [--target <css-file>...] [--legacy-start <selector>] [--legacy-end <selector>] [--bundle base|exp|icons] [--entry <scss>] [--legacy <css>]",
   ].join("\n");
+}
+
+function bundleOptions(args: string[]): BundleOptions {
+  const bundle = optionValue(args, "--bundle");
+  const entry = optionValue(args, "--entry");
+  const legacy = optionValue(args, "--legacy");
+  if (bundle !== undefined && !Object.hasOwn(bundlePresets, bundle)) {
+    throw new Error(
+      `Invalid bundle: ${bundle}. Expected one of ${Object.keys(bundlePresets).join(", ")}.`,
+    );
+  }
+  return { bundle, entry, legacy } as BundleOptions;
 }
 
 async function runCli() {
@@ -570,11 +677,17 @@ async function runCli() {
   }
 
   if (command === "inspect") {
-    process.stdout.write(`${JSON.stringify(await inspectComponent(component), null, 2)}\n`);
+    process.stdout.write(
+      `${JSON.stringify(await inspectComponent(component, bundleOptions(args)), null, 2)}\n`,
+    );
     return;
   }
   if (command === "scaffold") {
-    const result = await scaffoldComponent(component, optionValue(args, "--output"));
+    const result = await scaffoldComponent(
+      component,
+      optionValue(args, "--output"),
+      bundleOptions(args),
+    );
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     return;
   }
@@ -588,7 +701,11 @@ async function runCli() {
     if (legacyEnd && !legacyStart) {
       throw new Error(`--legacy-end requires --legacy-start\n${usage()}`);
     }
-    const report = await verifyComponent(component, targets, { legacyStart, legacyEnd });
+    const report = await verifyComponent(component, targets, {
+      ...bundleOptions(args),
+      legacyStart,
+      legacyEnd,
+    });
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     if (!report.ok) process.exitCode = 1;
     return;

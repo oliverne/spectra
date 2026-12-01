@@ -1,10 +1,13 @@
 # 진행 상태
 
-갱신일: 2026-10-25
+갱신일: 2026-12-01
 
 ## 현재
 
-- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. 구현은 아직 시작하지 않았다(다음은 패킷 0).
+- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. Phase 04 패킷 0(도구·엔트리)을 2026-12-01에 완료했고, 다음은 패킷 1(autocomplete·calendars)이다.
+- Phase 04 패킷 0을 완료했다(2026-12-01). `scripts/build-css.mts`가 엔트리 basename에서 출력 파일명을 유도하고 `buildAll()`로 base→exp→icons→rtl 4개 엔트리를 빌드한다. `scripts/css-migration.mts`에 `--bundle base|exp|icons`(기본 base)·`--entry`/`--legacy` override·문자열 변수 interpolation 치환을 추가했고, `%placeholder` 블록을 selector 경계 후보에서 제외해 carousels/filters가 `.carousel`/`.filter`에서 시작한다. `src/spectra-exp.css`·`src/spectra-icons.css`(banner만)·`docs/src/css/spectra-rtl.css`(base+exp import + override 3개)를 만들었고, `check:phase1`에 `src/spectra-exp.css`, `src/spectra-icons.css`, `src/icons`, `docs/src/css`를 추가했다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다.
+- 패킷 0 시점 산출물: base 82,993바이트(Phase 03과 byte-identical), exp 167, icons 161, rtl 83,447(압축 71,655). RTL 번들의 `:root` 블록과 `--spectra-color-primary:` 선언은 각각 1개다.
+- `inspect`로 exp 12개·icons 4개 경계를 확인했다: exp는 `.form-autocomplete`→`.calendar`→`.carousel`→`.comparison-slider`→`.filter`→`.meter`→`.off-canvas`→`.parallax`→`.progress`→`.slider`→`.timeline`→`.viewer-360`(nextComponent `null`), icons는 `.icon`(classes에 `icon`, `icon-2x`, `btn-lg`, `accordion`, `menu`, `toast`)→`.icon-arrow-down`→`.icon-resize-horiz`→`.icon-time`(nextComponent `null`)다.
 - 실행 문서 리뷰를 마쳤고 문서만 수정했다(2026-10-25): 패킷 0 착수 전 planning 커밋 요구를 진입 조건에 명시, 결정 9의 근거 문구를 "minify 시 긴 percentage 리터럴 절단"으로 교정(`calc()` 폴딩 표현 제거), 패킷 5에 toggle 오프셋 토큰 `--spectra-space-2` 명시. 패킷 8의 `left: auto`·`10rem(200px)` 등 핵심 주장은 저장소 실측과 일치 확인.
 - Phase 04 계약을 실측으로 고정했다. experimentals 12개는 1,078줄·Sass loop 3곳(carousel 8×2, filter 9+8, viewer 36)·`@extend` 4곳이며, icons는 클래스 48개(`.icon` + 크기 3 + 글리프 39 + 컴포넌트 5)다. RTL 차이는 `docs/dist/spectre-rtl.css` 기준 정확히 3개 규칙군(tables `text-align`, off-canvas toggle/sidebar의 좌우·`translateX` 부호)이다. `dist/spectre-exp.css` 27,587바이트·클래스 69·media 1, `dist/spectre-icons.css` 10,616바이트·media/keyframe 0.
 - Phase 03을 다시 확인한 결과: `pnpm test` 14개, `pnpm test:visual` 423개, `pnpm check:phase1` 경고 114건, `pnpm build:phase1` 82,993/71,368/12,678바이트, `dist/spectre.css` SHA-256 `c7f773ca…fb924` 유지. Phase 03 커밋은 `9cf9df3`이고 작업 트리는 clean이다(`master`가 `origin/master`보다 5커밋 앞섬).
@@ -38,6 +41,13 @@
 
 ## 검증
 
+- `pnpm test`: 2개 파일 23개 통과(Phase 03의 14개 + Phase 04 패킷 0 계약 9개). 실패 우선으로 8개가 실패했고(빌드 4·마이그레이션 4), 구현 후 23개가 모두 통과했다.
+- `pnpm test:visual`: 세 브라우저 423개 통과(Phase 03과 동일, 회귀 없음).
+- `pnpm check:phase1`: 통과. 경고 114건 유지(신규 경고 없음).
+- `pnpm build:phase1`: 4개 엔트리 빌드. base 82,993/71,368바이트, exp 167/121, icons 161/113, rtl 83,447/71,655. 같은 입력으로 재빌드해도 4개 모두 byte-identical이다.
+- `pnpm migrate:css inspect <component> --bundle exp|icons`: exp 12개·icons 4개 모두 `legacy`가 비어 있지 않고 `nextComponent`가 레거시 import 순서와 일치한다(각 번들의 마지막은 `null`). 반복 실행도 같은 결과다.
+- `node scripts/css-migration.mts inspect carousels --bundle unknown`: `Invalid bundle: unknown. Expected one of base, exp, icons.`로 종료 코드 1.
+- `git diff --check`: 통과. `dist/spectre*.css`와 `docs/dist/spectre-rtl.css` SHA-256은 기준선(`c7f773ca…`, `5bcabb6c…`, `d72b236a…`, `3be6f9f2…`)과 동일하다.
 - `pnpm migrate:css verify layout --target src/layout/layout.css`: 통과.
 - `pnpm migrate:css verify hero --target src/layout/hero.css`: 통과.
 - `pnpm migrate:css verify navbar --target src/layout/navbar.css`: 통과.
@@ -89,8 +99,11 @@
 - npm 식별자는 미확정이다. `spectra.css`는 후보이며 사용 가능 여부와 소유권은 Phase 06에서 확인한다.
 - `pnpm-workspace.yaml`의 `allowBuilds`는 이번 세션에 생겼다. `node-sass` 거부는 이 환경 제약에 근거하며, Phase 06의 frozen clean install 전에 최종 allow/deny로 재검토한다.
 - Pug 필터 대체 조합과 문서 빌드 전환은 Phase 05 범위다. 전체 문서 사이트가 새 빌드로 생성된 뒤 Phase 06에서 Gulp/Sass 제거 여부를 확정한다.
+- 마이그레이션 도구의 selector 경계 탐지는 `%placeholder` 블록을 후보에서 제외한다(Sass는 `@extend`로만 출력하므로 legacy 번들에 존재하지 않는다). `@mixin`/`@function` 정의는 원래대로 건너뛰고, 어떤 후보도 찾지 못하면 slice를 만들지 않고 이유를 보고한다.
+- `src/spectre-icons.scss`는 `icons/icons-core`를 import한다. 도구는 `icons/core`와 `icons/icons-core`를 같은 컴포넌트로 해소하고(`src/icons/_icons-core.scss`), `nextComponent`는 짧은 이름(`icons/navigation`)으로 보고한다.
+- `check:phase1`에 없는 경로를 넣으면 Biome이 "no files were processed"류 오류로 실패한다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다.
 - Phase 04 결정 18개를 [실행 문서](phase-04-experimentals-icons-rtl.md)에 고정했다. 핵심은 exp 번들의 토큰 비재선언(`var(--spectra-*, fallback)`), icons 단독 사용(base 불필요), RTL 별도 합본 + 3개 override(`left: auto` 필수), 반복 선택자의 확장 CSS 체크인, 산출물 경로 `build/phase-01/` 유지, `docs/src/css/spectra-rtl.css` 배치, UA pseudo-element의 pixel-only 예외, `animations: "disabled"` 캡처 정책이다. 신규 토큰은 `--spectra-color-indicator{,-soft}`, `--spectra-color-backdrop-dark{,-soft}`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl` 7개로 제한한다.
 
 ## 다음 단계
 
-[Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)가 확정됐다. 다음은 패킷 0(도구·엔트리)이며, `scripts/build-css.mts` 다중 엔트리·`scripts/css-migration.mts` `--bundle`/interpolation 확장·세 엔트리 생성·`check:phase1` 경로·build 계약 테스트를 먼저 처리한다. 패킷 0 이전에는 `src/` 소스 CSS와 `scripts/`를 변경하지 않는다. 확정된 결정과 패킷 순서는 실행 문서를 따르고, 임의로 다음 phase로 전환하지 않는다.
+패킷 0이 완료됐다. 다음은 패킷 1(autocomplete·calendars)이다. `src/experimentals/autocomplete.css`·`calendars.css`를 작성하고 `src/spectra-exp.css` import에 추가하며, `tests/visual/{autocomplete,calendars}.spec.ts` 각 5개 계약을 실패 우선으로 작성한다. 패킷 0 완료로 Phase 04를 완료 처리하지 않고, 확정된 결정과 패킷 순서는 실행 문서를 따르며 임의로 다음 phase로 전환하지 않는다.

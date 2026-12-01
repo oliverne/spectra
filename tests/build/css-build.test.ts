@@ -1,8 +1,27 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { access, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { buildCss, buildEntry } from "../../scripts/build-css.mts";
+import { buildAll, buildCss, buildEntry } from "../../scripts/build-css.mts";
+
+const phaseOneEntries = [
+  "src/spectra.css",
+  "src/spectra-exp.css",
+  "src/spectra-icons.css",
+  "docs/src/css/spectra-rtl.css",
+];
+
+function mappedSources(result: { map: Buffer }) {
+  const map = JSON.parse(result.map.toString()) as {
+    sections: Array<{ map: { sources: string[] } }>;
+  };
+  return map.sections.flatMap((section) => section.map.sources ?? []);
+}
+
+function covers(result: { map: Buffer }, sourceFile: string) {
+  return mappedSources(result).some((source) => source.endsWith(sourceFile));
+}
 
 describe("Phase 1 CSS build", () => {
   test("bundles imports, preserves licenses, and maps to component sources", async () => {
@@ -102,5 +121,94 @@ describe("Phase 1 CSS build", () => {
 
     expect(documentationCopy).toEqual(distribution);
     expect(distribution.byteLength).toBe(62_359);
+  });
+
+  test("keeps the legacy experimental and RTL baselines unchanged", async () => {
+    const baselines = [
+      {
+        path: "dist/spectre-exp.css",
+        bytes: 27_587,
+        sha256: "5bcabb6c9a379b041f31091a22a565b1a4ae532c3406c37e971d8b49ade1abcd",
+      },
+      {
+        path: "dist/spectre-icons.css",
+        bytes: 10_616,
+        sha256: "d72b236a82ad3e67585136a922eff2e1fdb83d4e78ae9e1c9b5e6f545a817cad",
+      },
+      {
+        path: "docs/dist/spectre-rtl.css",
+        bytes: 90_020,
+        sha256: "3be6f9f256981af42270ebe142ce3af5816b7114e7125c1ca123fbacfedd6a0e",
+      },
+    ];
+
+    for (const baseline of baselines) {
+      const contents = await readFile(baseline.path);
+      expect(contents.byteLength, baseline.path).toBe(baseline.bytes);
+      expect(createHash("sha256").update(contents).digest("hex"), baseline.path).toBe(
+        baseline.sha256,
+      );
+    }
+  });
+});
+
+describe("Phase 4 CSS entries", () => {
+  test("builds every entry with file names derived from the entry basename", async () => {
+    const results = await buildAll();
+
+    expect(results.map((result) => result.entry)).toEqual(phaseOneEntries);
+    const [base, experimentals, icons, rtl] = results;
+
+    expect(covers(base, "src/tokens.css")).toBe(true);
+    expect(covers(base, "src/components/tooltips.css")).toBe(true);
+    expect(covers(experimentals, "src/spectra-exp.css")).toBe(true);
+    expect(covers(icons, "src/spectra-icons.css")).toBe(true);
+    expect(covers(rtl, "docs/src/css/spectra-rtl.css")).toBe(true);
+    expect(covers(rtl, "src/tokens.css")).toBe(true);
+
+    expect(experimentals.css.toString()).toContain("/*# sourceMappingURL=spectra-exp.css.map */");
+    expect(rtl.css.toString()).toContain("/*# sourceMappingURL=spectra-rtl.css.map */");
+
+    for (const name of ["spectra", "spectra-exp", "spectra-icons", "spectra-rtl"]) {
+      for (const suffix of [".css", ".css.map", ".min.css"]) {
+        await expect(access(`build/phase-01/${name}${suffix}`)).resolves.toBeUndefined();
+      }
+    }
+  });
+
+  test("keeps the experimentals and icons bundles free of token declarations", async () => {
+    const [, experimentals, icons] = await buildAll();
+    const declarationPattern = /(?:^|[\s{;])--spectra-[\w-]+\s*:/;
+
+    for (const bundle of [experimentals, icons]) {
+      const css = bundle.css.toString();
+      expect(css).not.toContain(":root");
+      expect(declarationPattern.test(css)).toBe(false);
+      expect(css).toContain("Derived from Spectre.css v0.5.9");
+    }
+  });
+
+  test("emits one token block and the three RTL overrides in the RTL bundle", async () => {
+    const [, , , rtl] = await buildAll();
+    const css = rtl.css.toString();
+
+    expect(css.match(/:root\s*\{/g)).toHaveLength(1);
+    expect(css.match(/--spectra-color-primary:/g)).toHaveLength(1);
+    expect(css).toContain("text-align: right");
+    expect(css).toContain("left: auto");
+    expect(css).toContain("translateX(100%)");
+    expect(css).not.toContain(".icon-arrow-up");
+    expect(css).toContain("Spectra RTL v0.1.0-dev");
+  });
+
+  test("builds every entry byte-identically from the same input", async () => {
+    const first = await buildAll();
+    const second = await buildAll();
+
+    for (const [index, result] of first.entries()) {
+      expect(second[index].css).toEqual(result.css);
+      expect(second[index].map).toEqual(result.map);
+      expect(second[index].minifiedCss).toEqual(result.minifiedCss);
+    }
   });
 });

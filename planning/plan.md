@@ -1,6 +1,6 @@
 # Spectra — Pure CSS 전환 계획
 
-상태: Phase 01·02·03 완료, Phase 04 실행 문서 확정(구현 착수 전) · 갱신일: 2026-10-25
+상태: Phase 01·02·03 완료, Phase 04 패킷 0(도구·엔트리) 완료 · 갱신일: 2026-12-01
 
 ## 목표와 범위
 
@@ -149,7 +149,7 @@ Phase 02 완료 후 실행 문서를 작성한다. accordions, avatars, badges, 
 
 Phase 03 완료 후 실행 문서를 작성한다. experimentals는 autocomplete, calendars, carousels, comparison-sliders, filters, meters, off-canvas, parallax, progress, sliders, timelines, viewer-360 순서를 보존한다. icons는 core, navigation, action, object의 단독 사용 계약을 유지한다. RTL은 기본+experimental 합본, tables/off-canvas 방향 분기, transform 방향과 물리 방향 utility 의미를 검증한다. 반복 범위, icon standalone, RTL 동작이 세 브라우저에서 확인돼야 완료다.
 
-실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했다. 결정 요지: 실험 번들은 `tokens.css`를 재선언하지 않고 `var(--spectra-*, fallback)`을 쓰며, icons는 base 없이 단독 렌더링되고, RTL은 `docs/src/css/spectra-rtl.css` 합본에 최소 override 3개(tables `text-align`, off-canvas toggle/sidebar의 `left: auto`·`right`·`translateX` 부호)만 둔다. 반복 선택자는 carousel 8×2, filter 9+8, viewer 36을 확장 CSS로 체크인하고, 마이그레이션 도구는 `--bundle base|exp|icons`와 interpolation 확장을 얻는다. 산출물은 `build/phase-01/spectra{,-exp,-icons,-rtl}.css{,.map,.min.css}`이며 Phase 06 전까지 `dist/`·`docs/dist/`를 건드리지 않는다. 다음은 패킷 0(도구·엔트리)이다.
+실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했다. 결정 요지: 실험 번들은 `tokens.css`를 재선언하지 않고 `var(--spectra-*, fallback)`을 쓰며, icons는 base 없이 단독 렌더링되고, RTL은 `docs/src/css/spectra-rtl.css` 합본에 최소 override 3개(tables `text-align`, off-canvas toggle/sidebar의 `left: auto`·`right`·`translateX` 부호)만 둔다. 반복 선택자는 carousel 8×2, filter 9+8, viewer 36을 확장 CSS로 체크인하고, 마이그레이션 도구는 `--bundle base|exp|icons`와 interpolation 확장을 얻는다. 산출물은 `build/phase-01/spectra{,-exp,-icons,-rtl}.css{,.map,.min.css}`이며 Phase 06 전까지 `dist/`·`docs/dist/`를 건드리지 않는다. 패킷 0(도구·엔트리)은 2026-12-01에 완료했고, 다음은 패킷 1(autocomplete·calendars)이다.
 
 ### Phase 05 — 문서 빌드와 사용 안내
 

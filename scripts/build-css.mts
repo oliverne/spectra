@@ -11,6 +11,26 @@ export type BuildOptions = {
   outputDirectory?: string;
 };
 
+export type EntryBuild = {
+  css: Buffer;
+  entry: string;
+  map: Buffer;
+  minifiedCss: Buffer;
+};
+
+// Build order is fixed: every entry resolves its imports from source, so the bundles never
+// consume each other's output.
+export const phaseOneEntries = [
+  "src/spectra.css",
+  "src/spectra-exp.css",
+  "src/spectra-icons.css",
+  "docs/src/css/spectra-rtl.css",
+] as const;
+
+function relativeToRepository(filename: string) {
+  return path.relative(repositoryRoot, filename).split(path.sep).join("/");
+}
+
 type SourceUnit = {
   code: Buffer;
   filename: string;
@@ -53,9 +73,10 @@ async function collectSourceUnits(
   return units;
 }
 
-export async function buildCss(options: BuildOptions = {}) {
+export async function buildCss(options: BuildOptions = {}): Promise<EntryBuild> {
   const entry = path.resolve(repositoryRoot, options.entry ?? "src/spectra.css");
   const outputDirectory = path.resolve(repositoryRoot, options.outputDirectory ?? "build/phase-01");
+  const outputName = path.basename(entry, ".css");
   const targets = browserslistToTargets(browserslist(undefined, { path: repositoryRoot }));
 
   await mkdir(outputDirectory, { recursive: true });
@@ -93,20 +114,21 @@ export async function buildCss(options: BuildOptions = {}) {
   });
   const sourceMap = Buffer.from(JSON.stringify({ version: 3, sections }));
 
-  const sourceMapName = "spectra.css.map";
+  const sourceMapName = `${outputName}.css.map`;
   const regularCss = Buffer.concat([
     bundledCss,
     Buffer.from(`\n/*# sourceMappingURL=${sourceMapName} */\n`),
   ]);
 
   await Promise.all([
-    writeFile(path.join(outputDirectory, "spectra.css"), regularCss),
+    writeFile(path.join(outputDirectory, `${outputName}.css`), regularCss),
     writeFile(path.join(outputDirectory, sourceMapName), sourceMap),
-    writeFile(path.join(outputDirectory, "spectra.min.css"), minified.code),
+    writeFile(path.join(outputDirectory, `${outputName}.min.css`), minified.code),
   ]);
 
   return {
     css: regularCss,
+    entry: relativeToRepository(entry),
     map: sourceMap,
     minifiedCss: minified.code,
   };
@@ -116,9 +138,19 @@ export async function buildEntry(entry: string, outputDirectory: string) {
   return buildCss({ entry, outputDirectory });
 }
 
+export async function buildAll(options: { outputDirectory?: string } = {}) {
+  const results: EntryBuild[] = [];
+  for (const entry of phaseOneEntries) {
+    results.push(await buildCss({ entry, outputDirectory: options.outputDirectory }));
+  }
+  return results;
+}
+
 const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : undefined;
 if (invokedPath === import.meta.url) {
-  await buildCss();
-  const output = await readFile(path.join(repositoryRoot, "build/phase-01/spectra.css"));
-  process.stdout.write(`Built build/phase-01/spectra.css (${output.byteLength} bytes)\n`);
+  for (const result of await buildAll()) {
+    process.stdout.write(
+      `Built build/phase-01/${path.basename(result.entry)} (${result.css.byteLength} bytes, minified ${result.minifiedCss.byteLength} bytes)\n`,
+    );
+  }
 }
