@@ -1,6 +1,6 @@
 # Phase 04 — experimentals·icons·RTL
 
-상태: 확정 (2026-10-25), 패킷 0(도구·엔트리)·패킷 1(autocomplete·calendars) 완료(2026-12-01), 패킷 2 대기. Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다. 실행 문서 없이 구현을 시작하지 않는다.
+상태: 완료 (2026-12-02) · 확정 (2026-10-25), 패킷 0·1 완료(2026-12-01), 패킷 2–8 완료(2026-12-02). Phase 03(기본 컴포넌트 20개) 완료 후의 실행 계약이며, 승인된 결정을 그대로 고정한다.
 
 ## 목표
 
@@ -267,7 +267,7 @@ Loop가 만드는 실제 선택자 수:
 - `pnpm check:phase1` 경고가 114 → 118건으로 늘었다. calendars의 legacy selector 순서(`.calendar .calendar-date`가 3-class 규칙 뒤, `.calendar-range`가 상태 규칙 뒤, `.calendar.calendar-lg`가 4-class 규칙 뒤)를 보존한 결과다.
 - 패킷 1 시점 산출물: base 82,993바이트(불변), exp 6,637(압축 5,822), icons 161, rtl 89,917.
 
-### 패킷 2 — 반복 선택자: carousels, filters (다음 작업)
+### 패킷 2 — 반복 선택자: carousels, filters (완료 2026-12-02)
 
 - `carousels.css`에 `@extend`·loop 결과를 전개한다: `:checked` 16개 규칙, `carousel-slidein`/`carousel-slideout` keyframe 2개, `carousel-item`/`carousel-nav` 상태.
 - `filters.css`에 `#tag-0..8` nav 9개, `#tag-1..8` body 8개를 전개한다.
@@ -275,31 +275,35 @@ Loop가 만드는 실제 선택자 수:
 - `tests/visual/{carousels,filters}.spec.ts` 각 5개: 8개 locator 전환, filter tag 0·1·중간·8, keyframe 이름·timing, token scope, 외부 override.
 - keyframe·animation이 있는 픽셀 비교는 `animations: "disabled"`를 쓴다(결정 14).
 - 신규 토큰 2개(`--spectra-color-indicator*`)를 이 패킷에서 추가한다.
+- 구현 메모(2026-12-02): 실패 우선 30개 중 24개 실패·6개 통과(외부 override), 구현 후 30개 전부 통과. `<input hidden>` 대신 label 클릭으로 상태를 전환하고, `carouselStyles`에서 `document.getAnimations()`를 finish한 뒤 스타일을 비교한다. `verify` 통과.
 
-### 패킷 3 — 미디어 뷰어: comparison-sliders, viewer-360
+### 패킷 3 — 미디어 뷰어: comparison-sliders, viewer-360 (완료 2026-12-02)
 
 - `comparison-sliders.css`: `first-run` keyframe, resizer, 4방향 label, `rgba($dark-color, .5)` → `--spectra-color-backdrop-dark`.
 - `viewer-360.css`: 36개 `[max="36"][value="N"]` 규칙과 35개 `background-position-y` percentage를 체크인한다. 값은 레거시 10자리 대신 Lightning CSS가 보존하는 6자리로 두고, 차이는 주석 없이 그대로 둔다(정밀도 계약).
 - `tests/visual/{comparison-sliders,viewer-360}.spec.ts` 각 5개: value=1·2·18·35·36의 `background-position-y`가 `(value-1)/35` 관계를 만족, `max` 불일치 시 미적용, resizer 초기 애니메이션 종료 후 크기, label 위치, token scope, 외부 override.
 - 신규 토큰 1개(`--spectra-color-backdrop-dark`).
+- 구현 메모(2026-12-02): 실패 우선 30개 중 26개 실패·4개 통과, 구현 후 30개 전부 통과. WebKit은 `<textarea>` resizer computed width를 `18px`(border 포함)로, `80%` width를 `300.796875px`로 보고하므로 허용 범위로 검증한다. `verify` 통과.
 
-### 패킷 4 — 네이티브 요소: meters, progress, sliders
+### 패킷 4 — 네이티브 요소: meters, progress, sliders (완료 2026-12-02)
 
 - `meters.css`: `::-webkit-meter-*`, `:-moz-meter-*` 규칙을 그대로 옮긴다.
 - `progress.css`: `::-webkit-progress-*`, `::-moz-progress-bar`, `:indeterminate`와 `progress-indeterminate` keyframe.
 - `sliders.css`: `::-webkit-slider-thumb`/`::-moz-range-thumb`/`::-ms-thumb`, focus·active·disabled, `.tooltip` 보조.
 - `tests/visual/{meters,progress,sliders}.spec.ts` 각 5개: UA pseudo는 pixel 중심(결정 13), `animationName`이 `progress-indeterminate`인지, `:indeterminate`·`disabled` 속성 동작, focus ring, token scope, 외부 override(불가능한 pseudo는 제외 사유 기록).
 - `::-ms-thumb` 규칙은 Chromium/Firefox/WebKit에서 매치되지 않으므로 `verify`의 정적 검사로만 확인한다.
+- 구현 메모(2026-12-02): 실패 우선 45개 중 37개 실패·8개 통과, 구현 후 45개 전부 통과. `verify` 3개 통과.
 
-### 패킷 5 — 레이아웃·모션: off-canvas, parallax, timelines
+### 패킷 5 — 레이아웃·모션: off-canvas, parallax, timelines (완료 2026-12-02)
 
 - `off-canvas.css`: RTL 분기를 제외한 LTR 규칙, `min-width: 960px` media query, overlay alpha. toggle 오프셋은 `var(--spectra-space-2, 0.4rem)`로 둔다(패킷 8의 RTL override가 이 토큰을 참조한다).
 - `parallax.css`: `shadow-variant(1rem)` → `--spectra-shadow-xxl`, 4방향 `parallax-dir` 전개, fade hover/focus, `--spectra-color-on-accent-faint`·`--spectra-color-text-shadow`.
 - `timelines.css`: connector `left: 11px`, `.icon-lg` 변형.
 - `tests/visual/{off-canvas,parallax,timelines}.spec.ts` 각 5개: `:target`/`.active` 열림·닫힘, 960px 분기, 4방향 hover/focus transform, transition(.4s) 종료 후 캡처, connector 위치, token scope, 외부 override.
 - 이 패킷이 끝나면 12개 experimentals가 모두 전환된다. 신규 토큰 4개(`--spectra-color-backdrop-dark-soft`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl`)를 추가한다.
+- 구현 메모(2026-12-02): 실패 우선 45개 중 36개 실패·9개 통과, 구현 후 45개 전부 통과. `src/spectra-exp.css` import 순서를 레거시 12개 순서로 확정했다. `verify` 3개 통과.
 
-### 패킷 6 — icons core·navigation
+### 패킷 6 — icons core·navigation (완료 2026-12-02)
 
 - `src/icons/core.css`·`navigation.css`를 작성하고 `src/spectra-icons.css`에 import한다.
 - core: `.icon` 베이스, `::before/::after`, 크기 3종, 컴포넌트 통합 5개 규칙. border 두께는 `var(--spectra-border-width-lg, 0.1rem)`.
@@ -307,14 +311,16 @@ Loop가 만드는 실제 선택자 수:
 - `tests/visual/icons.spec.ts` 생성, 이 시점에는 core·navigation 계약만:
   - base+icons parity, icons 단독 parity(베이스 없이), 크기 2x/3x/4x, 컴포넌트 통합, 외부 override.
 - 5개 계약 × 3 브라우저 통과. icons 번들에 `:root`가 없고 `--spectra-` 사용이 `--spectra-border-width-lg` 하나뿐인지 확인한다.
+- 구현 메모(2026-12-02): 실패 우선 15개 중 12개 실패·3개 통과, 구현 후 15개 전부 통과. `verify` 2개 통과.
 
-### 패킷 7 — icons action·object
+### 패킷 7 — icons action·object (완료 2026-12-02)
 
 - `src/icons/action.css`(글리프 20개)·`object.css`(8개)를 작성하고 import한다.
 - `tests/visual/icons.spec.ts`를 43개 클래스 전체 계약으로 확장한다: 모든 `.icon-*`가 pixel parity를 만족하고, 글리프별 pseudo 규칙(border/background/box-shadow/transform/border-radius)이 legacy와 같은 방향·크기를 만든다.
 - `verify` 4개 통과: `icons/icons-core`→`src/icons/core.css`, `icons/icons-navigation`→`navigation.css`, `icons/icons-action`→`action.css`, `icons/icons-object`→`object.css`(모두 `--bundle icons`).
+- 구현 메모(2026-12-02): 실패 우선 15개 중 6개 실패·9개 통과, 구현 후 15개 전부 통과. Lightning CSS가 `border` + `border-left-color` + `border-top-color`를 `border-color` shorthand로 접는 현상을 `scripts/css-migration.mts`의 `expandInsetShorthand`에 반영해 `verify` 4개가 모두 통과했다.
 
-### 패킷 8 — RTL
+### 패킷 8 — RTL (완료 2026-12-02)
 
 - `docs/src/css/spectra-rtl.css`의 base/exp import 뒤에 override 3개 규칙군을 추가한다.
 - `tests/visual/rtl.spec.ts` 5개 계약:
@@ -324,6 +330,21 @@ Loop가 만드는 실제 선택자 수:
   4. 물리 utility 불변: `.text-left`, `.float-left`, `.ml-*`, `.mr-*`, `.pl-*`, `.pr-*`가 RTL에서도 좌/우 의미를 유지.
   5. 비목표 확인: `.timeline-item::before`의 `left: 11px`가 RTL에서도 유지되고, RTL 번들에 icons 클래스가 없다.
 - 실패 우선: override를 넣기 전(import만 있는 상태) 계약 2·3이 실패하고 4·5는 통과하는 것을 먼저 기록한다.
+- 구현 메모(2026-12-02): 패킷 0에서 작성한 override 3개를 임시 주석 처리해 실패 우선 15개 중 9개 실패(계약 1·2·3)·6개 통과(계약 4·5)를 확인한 뒤 복원했다. 복원 후 `rtl.spec.ts` 15개 통과. toggle의 `left: auto`는 절대 위치 요소에서 사용값 px로 보고되므로 `getBoundingClientRect().right`와 컨테이너 우측 간격으로 검증했다.
+
+## 최종 완료 기록 (2026-12-02)
+
+- `pnpm migrate:css verify` 16개(exp 12 + icons 4): 전부 `ok: true`.
+- `pnpm check:phase1`: 통과, 경고 125건(Phase 03 114건 + calendars 4 + carousels 4 + comparison-sliders 1 + off-canvas `!important` 1 + 기타 legacy 순서 1).
+- `pnpm test`: 2개 파일 25개 통과(source map 전수, carousel `:first-of-type`/`:nth-of-type(2..8)`·filter 9+8·viewer 36 확장, icons `--spectra-border-width-lg` 단독 참조 검증 포함).
+- `pnpm build:phase1`:
+  - `spectra.css`: 83,308B (압축 71,655B, gzip 12,731B / 압축 gzip 12,043B)
+  - `spectra-exp.css`: 31,531B (압축 27,609B, gzip 4,467B / 압축 gzip 4,251B)
+  - `spectra-icons.css`: 12,080B (압축 10,201B, gzip 1,830B / 압축 gzip 1,722B)
+  - `spectra-rtl.css`: 115,126B (압축 99,430B, gzip 16,515B / 압축 gzip 15,507B)
+- `pnpm test:visual`: 세 브라우저 633개 전부 통과.
+- `git diff --check`: 통과. `dist/*`, `docs/dist/*`, `docs/rtl.html`, `src/**/*.scss`, `package.json` 메타데이터, `pnpm-lock.yaml` 불변.
+- Safari/iOS Safari 16.4 실기기 검증은 미수행(Playwright WebKit으로 대체하지 않음).
 
 ## 검증 계약
 

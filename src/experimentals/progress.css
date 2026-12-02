@@ -1,0 +1,51 @@
+/* Progress */
+.progress {
+  appearance: none;
+  background: var(--spectra-color-background-muted, #eef0f3);
+  border: 0;
+  border-radius: var(--spectra-border-radius, 0.1rem);
+  color: var(--spectra-color-primary, #5755d9);
+  height: var(--spectra-space-1, 0.2rem);
+  position: relative;
+  width: 100%;
+}
+
+.progress::-webkit-progress-bar {
+  background: transparent;
+  border-radius: var(--spectra-border-radius, 0.1rem);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--spectra-color-primary, #5755d9);
+  border-radius: var(--spectra-border-radius, 0.1rem);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--spectra-color-primary, #5755d9);
+  border-radius: var(--spectra-border-radius, 0.1rem);
+}
+
+.progress:indeterminate {
+  animation: progress-indeterminate 1.5s linear infinite;
+  background:
+    var(--spectra-color-background-muted, #eef0f3)
+    linear-gradient(
+      to right,
+      var(--spectra-color-primary, #5755d9) 30%,
+      var(--spectra-color-background-muted, #eef0f3) 30%
+    )
+    top left / 150% 150% no-repeat;
+}
+
+.progress:indeterminate::-moz-progress-bar {
+  background: transparent;
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

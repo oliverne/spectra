@@ -549,10 +549,17 @@ function difference(expected: string[], actual: string[]) {
 
 function expandInsetShorthand(source: string, properties: string[]) {
   const expanded = new Set(properties);
+  const stripped = stripComments(source);
   // Lightning CSS collapses the physical top/right/bottom/left longhands into the `inset`
   // shorthand. `inset` always resets all four sides, so it covers each physical longhand.
-  if (/(?:^|[;{])\s*inset\s*:/.test(stripComments(source))) {
+  if (/(?:^|[;{])\s*inset\s*:/.test(stripped)) {
     for (const side of ["top", "right", "bottom", "left"]) expanded.add(side);
+  }
+  // Lightning CSS also collapses border-*-color longhands into `border-color`.
+  if (/(?:^|[;{])\s*border-color\s*:/.test(stripped)) {
+    for (const side of ["top", "right", "bottom", "left"]) {
+      expanded.add(`border-${side}-color`);
+    }
   }
   return [...expanded];
 }

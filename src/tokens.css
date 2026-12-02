@@ -76,8 +76,14 @@
   --spectra-color-toast-warning: rgb(255 183 0 / 95%);
   --spectra-color-toast-error: rgb(232 86 0 / 95%);
   --spectra-color-tooltip: rgb(48 55 66 / 95%);
+  --spectra-color-indicator: rgb(247 248 249 / 50%);
+  --spectra-color-indicator-soft: rgb(247 248 249 / 25%);
+  --spectra-color-backdrop-dark: rgb(48 55 66 / 50%);
+  --spectra-color-backdrop-dark-soft: rgb(48 55 66 / 10%);
+  --spectra-color-text-shadow: rgb(48 55 66 / 75%);
   --spectra-color-on-accent: #fff;
   --spectra-color-on-accent-soft: rgb(255 255 255 / 85%);
+  --spectra-color-on-accent-faint: rgb(255 255 255 / 35%);
   --spectra-space-half: 0.1rem;
   --spectra-space-1: 0.2rem;
   --spectra-space-2: 0.4rem;
@@ -111,6 +117,7 @@
   --spectra-shadow-sm: 0 0.05rem 0.2rem rgb(48 55 66 / 30%);
   --spectra-shadow-lg: 0 0.1rem 0.3rem rgb(48 55 66 / 30%);
   --spectra-shadow-xl: 0 0.2rem 0.5rem rgb(48 55 66 / 30%);
+  --spectra-shadow-xxl: 0 1rem 2.1rem rgb(48 55 66 / 30%);
   --spectra-control-height: 1.8rem;
   --spectra-control-height-sm: 1.4rem;
   --spectra-control-height-lg: 2rem;

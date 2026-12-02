@@ -1,1 +1,5 @@
 /*! Spectra Icons v0.1.0-dev | Derived from Spectre.css v0.5.9 | MIT License | github.com/picturepan2/spectre */
+@import "./icons/core.css";
+@import "./icons/navigation.css";
+@import "./icons/action.css";
+@import "./icons/object.css";

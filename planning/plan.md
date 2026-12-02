@@ -1,6 +1,6 @@
 # Spectra — Pure CSS 전환 계획
 
-상태: Phase 01·02·03 완료, Phase 04 패킷 0·1(도구·엔트리, autocomplete·calendars) 완료 · 갱신일: 2026-12-01
+상태: Phase 01·02·03·04 완료 · 갱신일: 2026-12-02
 
 ## 목표와 범위
 
@@ -135,8 +135,8 @@ watch는 CSS import 의존 파일과 Pug include 변경을 반영해야 한다. 
 | 01 (완료) | 기준선·새 빌드·tokens/base/buttons 세로 단위 | 별도 출력 경로에서 import 번들링, 기본/상태/부분 테마 및 오류 처리 검증 |
 | 02 (완료) | 기본 요소·forms·layout·utilities 전환 | 기존 클래스와 responsive 경계 유지, 토큰 변경의 실제 반영 검증 |
 | 03 (완료) | 나머지 기본 컴포넌트 전환 | 기본 번들 전체 pure CSS 전환, 상태별 시각 회귀 확인 |
-| 04 (다음) | experimentals·icons·RTL 전환 | 반복 선택자 범위, 아이콘 단독 사용, RTL 합본·동작 검증 |
-| 05 | 문서 CSS·Pug 빌드·watch·사용 안내 교체 | 문서 사이트 전체 재생성 가능, Spectra 명칭·출처·새 CSS 경로 및 Sass/Gulp 대체 안내 반영 |
+| 04 (완료) | experimentals·icons·RTL 전환 | 반복 선택자 범위, 아이콘 단독 사용, RTL 합본·동작 검증 |
+| 05 (다음) | 문서 CSS·Pug 빌드·watch·사용 안내 교체 | 문서 사이트 전체 재생성 가능, Spectra 명칭·출처·새 CSS 경로 및 Sass/Gulp 대체 안내 반영 |
 | 06 | 구 도구 제거·CI·배포물 계약 확정 | npm 식별자·main·메타데이터 정비, Gulp/Sass 및 구 산출물 제거, clean install/build/check/test 및 pack 검증 |
 
 ## 이후 단계 실행 로드맵
@@ -149,7 +149,7 @@ Phase 02 완료 후 실행 문서를 작성한다. accordions, avatars, badges, 
 
 Phase 03 완료 후 실행 문서를 작성한다. experimentals는 autocomplete, calendars, carousels, comparison-sliders, filters, meters, off-canvas, parallax, progress, sliders, timelines, viewer-360 순서를 보존한다. icons는 core, navigation, action, object의 단독 사용 계약을 유지한다. RTL은 기본+experimental 합본, tables/off-canvas 방향 분기, transform 방향과 물리 방향 utility 의미를 검증한다. 반복 범위, icon standalone, RTL 동작이 세 브라우저에서 확인돼야 완료다.
 
-실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했다. 결정 요지: 실험 번들은 `tokens.css`를 재선언하지 않고 `var(--spectra-*, fallback)`을 쓰며, icons는 base 없이 단독 렌더링되고, RTL은 `docs/src/css/spectra-rtl.css` 합본에 최소 override 3개(tables `text-align`, off-canvas toggle/sidebar의 `left: auto`·`right`·`translateX` 부호)만 둔다. 반복 선택자는 carousel 8×2, filter 9+8, viewer 36을 확장 CSS로 체크인하고, 마이그레이션 도구는 `--bundle base|exp|icons`와 interpolation 확장을 얻는다. 산출물은 `build/phase-01/spectra{,-exp,-icons,-rtl}.css{,.map,.min.css}`이며 Phase 06 전까지 `dist/`·`docs/dist/`를 건드리지 않는다. 패킷 0(도구·엔트리)과 패킷 1(autocomplete·calendars)은 2026-12-01에 완료했고, 다음은 패킷 2(carousels·filters)이다.
+실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했고, 2026-12-02에 패킷 0–8을 모두 완료했다. experimental 12개, icons 4개 모듈(43개 클래스), RTL 합본(`docs/src/css/spectra-rtl.css`)이 전환됐고, `pnpm test` 25개·`pnpm test:visual` 633개·`pnpm check:phase1`·`verify` 16개가 모두 통과했다. 다음은 Phase 05 실행 문서 작성이다.
 
 ### Phase 05 — 문서 빌드와 사용 안내
 

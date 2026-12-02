@@ -1,10 +1,17 @@
 # 진행 상태
 
-갱신일: 2026-12-01
+갱신일: 2026-12-02
 
 ## 현재
 
-- 요청 범위: Phase 03을 완료했고, [Phase 04 실행 문서](phase-04-experimentals-icons-rtl.md)를 2026-10-25에 확정했다. Phase 04 패킷 0(도구·엔트리)과 패킷 1(autocomplete·calendars)을 2026-12-01에 완료했고, 다음은 패킷 2(carousels·filters)이다.
+- 요청 범위: Phase 04(experimentals·icons·RTL)를 완료했다(2026-12-02). 패킷 0–8이 모두 완료됐고, 다음은 Phase 05(문서 빌드와 사용 안내) 실행 문서 작성이다.
+- Phase 04 패킷 2(carousels·filters)를 완료했다(2026-12-02). `src/tokens.css`에 `--spectra-color-indicator`, `--spectra-color-indicator-soft` 2개를 추가했고, `src/experimentals/carousels.css`(8×2 `:checked` 확장·`carousel-slidein`/`carousel-slideout`)·`filters.css`(#tag-0..8 nav 9 + #tag-1..8 body 8)를 작성했다. 실패 우선 30개 중 24개 실패·6개 통과, 구현 후 30개 통과.
+- Phase 04 패킷 3(comparison-sliders·viewer-360)을 완료했다(2026-12-02). `src/tokens.css`에 `--spectra-color-backdrop-dark`를 추가했고, `src/experimentals/comparison-sliders.css`(`first-run`·resizer·4방향 label)·`viewer-360.css`(36개 `[max="36"][value="1..36"]` 규칙, Lightning CSS 6자리 % 절단 수용)를 작성했다. 실패 우선 30개 중 26개 실패·4개 통과, 구현 후 30개 통과. WebKit에서 `<textarea>` resizer computed width(18px)·`80%` width(`300.796875px`) 반올림을 허용 범위로 검증했다.
+- Phase 04 패킷 4(meters·progress·sliders)를 완료했다(2026-12-02). `src/experimentals/{meters,progress,sliders}.css`를 작성했다. 결정 13에 따라 UA pseudo-element(`::-webkit-meter-*`, `:-moz-meter-*`, `::-webkit-progress-*`, `::-moz-progress-bar`, `::-webkit-slider-thumb`, `::-moz-range-thumb`, `::-ms-thumb`)의 computed style 조회는 제외하고 pixel parity + 규칙 존재 + 호스트 요소 computed style로 검증했다(`::-ms-thumb`는 `verify` 정적 검사로만 확인). 실패 우선 45개 중 37개 실패·8개 통과, 구현 후 45개 통과.
+- Phase 04 패킷 5(off-canvas·parallax·timelines)를 완료했다(2026-12-02). `src/tokens.css`에 `--spectra-color-backdrop-dark-soft`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl` 4개를 추가해 Phase 04 신규 토큰 7개를 모두 반영했다. `src/spectra-exp.css` import 순서를 레거시 12개 순서로 확정했다. 실패 우선 45개 중 36개 실패·9개 통과, 구현 후 45개 통과.
+- Phase 04 패킷 6–7(icons core·navigation·action·object)을 완료했다(2026-12-02). `src/icons/{core,navigation,action,object}.css`가 색 토큰 없이 `--spectra-border-width-lg`만 참조해 base 번들 없이 단독 렌더링된다. 패킷 6 실패 우선 15개 중 12개 실패·3개 통과 → 15개 통과. 패킷 7 실패 우선(43개 클래스 확장) 15개 중 6개 실패·9개 통과 → 15개 통과. `scripts/css-migration.mts`의 `expandInsetShorthand`에 `border-color` shorthand 확장을 추가해 Lightning CSS가 `border-left-color`를 접을 때도 `verify`가 커버리지를 인정한다.
+- Phase 04 패킷 8(RTL)을 완료했다(2026-12-02). `tests/visual/rtl.spec.ts` 5개 계약으로 `docs/dist/spectre-rtl.css` 대비 parity, `.table` 우측 정렬, off-canvas toggle/sidebar 우측 배치(sidebar 200px 유지)·닫힘/열림 위치, 물리 utility 불변, 비목표(timeline `left: 11px`, icons 미포함)를 검증했다. override 3개를 임시 주석 처리한 실패 우선에서 15개 중 9개 실패·6개 통과, 복원 후 15개 통과.
+- `tests/build/css-build.test.ts`에 exp 12개·icons 4개·RTL source map 커버리지, carousel(`:first-of-type`/`:nth-of-type(2..8)`)·filter(9+8)·viewer-360(36) 루프 확장, icons `--spectra-border-width-lg` 단독 참조 검사를 추가했다.
 - Phase 04 패킷 1을 완료했다(2026-12-01). `src/experimentals/autocomplete.css`가 `.is-focused` control shadow·입력 flex 배치·`.menu` 오버레이·oneline 줄바꿈을, `src/experimentals/calendars.css`가 7열 grid(14.28%)·nav/header·date-item 상태(today/focus/hover/active/badge/disabled/prev·next month)·range 3종(`::before` 50% 분할)·`calendar-lg`(5.5rem 셀, 7n 우측 테두리 제거, 마지막 행 하단 제거, 19px range 보정)을 평탄한 CSS로 옮겼다. 두 파일 모두 신규 토큰 없이 기존 토큰만 쓰고, `$secondary-color-light`(`#fefeff` hover 배경)만 대응 토큰이 없어 리터럴 + 주석으로 남겼다.
 - `spec` 2개를 실패 우선으로 추가했다. 실패 우선 기록: 두 spec 30개 중 27개가 실패했고(외부 override 3건은 CSS 없이도 통과), 구현 후 30개가 모두 통과했다. 계약 5개씩: base+exp parity, exp 단독 parity, 상태·구조, 전역·중첩 token scope, 후행 외부 override.
 - `verify`의 `unresolvedSassConstructs`가 주석 안의 `$variable`을 미해결 Sass로 오인했다. 주석을 제거한 소스를 검사하도록 고치고 회귀 테스트를 추가했다(calendars의 legacy 변수명 주석 때문).
@@ -44,6 +51,20 @@
 - `pnpm approve-builds`가 비대화형 셸에서 `IO error: not a terminal`로 실패하면서 `pnpm-workspace.yaml`이 생성됐다. `allowBuilds`에서 `node-sass`는 `false`, 나머지(`core-js`, `es5-ext`, `fsevents`, `highlight.js`)는 `true`로 두어 install이 통과한다. node-sass는 darwin-arm64 바이너리 404와 python2 부재로 빌드할 수 없다.
 
 ## 검증
+
+- `pnpm migrate:css verify` 16개(exp 12 + icons 4): 전부 `ok: true`.
+- `pnpm check:phase1`: 통과. 경고 125건(Phase 03 114건 + calendars 4 + carousels 4 + comparison-sliders 1 + off-canvas `!important` 1 + 기타 legacy 순서 1).
+- `pnpm test`: 2개 파일 25개 통과(`css-migration.test.ts` 14개 + `css-build.test.ts` 11개).
+- `pnpm build:phase1`: 4개 엔트리 빌드 통과.
+  - `spectra.css`: 83,308B (min 71,655B, gzip 12,731B, min gzip 12,043B)
+  - `spectra-exp.css`: 31,531B (min 27,609B, gzip 4,467B, min gzip 4,251B)
+  - `spectra-icons.css`: 12,080B (min 10,201B, gzip 1,830B, min gzip 1,722B)
+  - `spectra-rtl.css`: 115,126B (min 99,430B, gzip 16,515B, min gzip 15,507B)
+- `pnpm test:visual`: 세 브라우저(Chromium/Firefox/WebKit) 633개 전부 통과.
+- `git diff --check`: 통과. `dist/*`, `docs/dist/*`, `docs/rtl.html`, `src/**/*.scss`, `package.json` 메타데이터, `pnpm-lock.yaml` 불변.
+- Safari/iOS Safari 16.4 실기기 검증은 미수행(Playwright WebKit 결과로 대체하지 않음).
+
+### 이전 검증 이력 (패킷 0–1 / Phase 03)
 
 - `pnpm test`: 2개 파일 24개 통과(패킷 0 계약 9개 + 패킷 1 회귀 1개 추가).
 - `pnpm test:visual`: 세 브라우저 453개 통과(Phase 03의 423개 + 신규 30개). 신규 30개는 autocomplete·calendars 각 15개다.
@@ -118,4 +139,4 @@
 
 ## 다음 단계
 
-패킷 0·1이 완료됐다. 다음은 패킷 2(carousels·filters)다. carousel 8×2·filter 9+8 반복 선택자를 확장 CSS로 체크인하고 `src/experimentals/{carousels,filters}.css`를 작성하며, `tests/visual/{carousels,filters}.spec.ts` 각 5개 계약을 실패 우선으로 작성한다. 한 패킷 완료로 Phase 04를 완료 처리하지 않고, 확정된 결정과 패킷 순서는 실행 문서를 따르며 임의로 다음 phase로 전환하지 않는다.
+Phase 04가 완료됐다. 다음은 Phase 05(문서 CSS·Pug 빌드·watch·사용 안내 교체)의 실행 문서(`planning/phase-05-docs-build.md`) 작성이다. 한 번에 다음 phase 구현으로 자동 전환하지 않고 실행 문서 확정 후 진행한다.

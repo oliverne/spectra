@@ -162,7 +162,32 @@ describe("Phase 4 CSS entries", () => {
     expect(covers(base, "src/tokens.css")).toBe(true);
     expect(covers(base, "src/components/tooltips.css")).toBe(true);
     expect(covers(experimentals, "src/spectra-exp.css")).toBe(true);
+    for (const expFile of [
+      "src/experimentals/autocomplete.css",
+      "src/experimentals/calendars.css",
+      "src/experimentals/carousels.css",
+      "src/experimentals/comparison-sliders.css",
+      "src/experimentals/filters.css",
+      "src/experimentals/meters.css",
+      "src/experimentals/off-canvas.css",
+      "src/experimentals/parallax.css",
+      "src/experimentals/progress.css",
+      "src/experimentals/sliders.css",
+      "src/experimentals/timelines.css",
+      "src/experimentals/viewer-360.css",
+    ]) {
+      expect(covers(experimentals, expFile), `exp source map covers ${expFile}`).toBe(true);
+      expect(covers(rtl, expFile), `rtl source map covers ${expFile}`).toBe(true);
+    }
     expect(covers(icons, "src/spectra-icons.css")).toBe(true);
+    for (const iconFile of [
+      "src/icons/core.css",
+      "src/icons/navigation.css",
+      "src/icons/action.css",
+      "src/icons/object.css",
+    ]) {
+      expect(covers(icons, iconFile), `icons source map covers ${iconFile}`).toBe(true);
+    }
     expect(covers(rtl, "docs/src/css/spectra-rtl.css")).toBe(true);
     expect(covers(rtl, "src/tokens.css")).toBe(true);
 
@@ -210,5 +235,41 @@ describe("Phase 4 CSS entries", () => {
       expect(second[index].map).toEqual(result.map);
       expect(second[index].minifiedCss).toEqual(result.minifiedCss);
     }
+  });
+
+  test("expands carousel, filter, and viewer-360 loops and limits icon token references", async () => {
+    const [, experimentals, icons] = await buildAll();
+    const expCss = experimentals.css.toString();
+    const iconsCss = icons.css.toString();
+
+    for (let i = 1; i <= 8; i += 1) {
+      const nth = i === 1 ? ":first-of-type" : `:nth-of-type(${i})`;
+      expect(expCss).toContain(
+        `.carousel .carousel-locator${nth}:checked ~ .carousel-container .carousel-item${nth}`,
+      );
+      expect(expCss).toContain(
+        `.carousel .carousel-locator${nth}:checked ~ .carousel-nav .nav-item${nth}`,
+      );
+    }
+
+    for (let i = 0; i <= 8; i += 1) {
+      expect(expCss).toContain(
+        `.filter .filter-tag#tag-${i}:checked ~ .filter-nav .chip[for="tag-${i}"]`,
+      );
+    }
+    for (let i = 1; i <= 8; i += 1) {
+      expect(expCss).toContain(
+        `.filter .filter-tag#tag-${i}:checked ~ .filter-body .filter-item:not([data-tag~="tag-${i}"])`,
+      );
+    }
+
+    for (let i = 1; i <= 36; i += 1) {
+      expect(expCss).toContain(
+        `.viewer-360 .viewer-slider[max="36"][value="${i}"] + .viewer-image`,
+      );
+    }
+
+    const iconTokens = new Set(iconsCss.match(/--spectra-[\w-]+/g) ?? []);
+    expect([...iconTokens]).toEqual(["--spectra-border-width-lg"]);
   });
 });

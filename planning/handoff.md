@@ -1,8 +1,8 @@
 # 작업 인계
 
-갱신일: 2026-12-01
+갱신일: 2026-12-02
 
-이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 03 문서](phase-03-components.md)이고, 다음은 Phase 04다. Phase 03은 2026-10-24에 완료됐다. Phase 04(experimentals·icons·RTL) 실행 문서는 2026-10-25에 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)로 확정했고, 패킷 0(도구·엔트리)·패킷 1(autocomplete·calendars)을 2026-12-01에 완료했다(다음은 패킷 2).
+이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 04 문서](phase-04-experimentals-icons-rtl.md)이고, 다음은 Phase 05(문서 빌드와 사용 안내)다. Phase 04(experimentals·icons·RTL, 패킷 0–8)는 2026-12-02에 완료됐다.
 
 ## 새 컨텍스트 시작 순서
 
@@ -16,10 +16,9 @@
 
 ## 현재 체크포인트
 
-- Phase 01과 Phase 02가 완료됐다. Phase 02는 마이그레이션 도구와 `layout`, `hero`, `navbar`, `typography`, `asian`, `tables`, `media`, `forms`, `labels`, `codes`, `animations`, `utilities` 패킷을 완료했다. Phase 03 실행 문서, tooltips legacy 경계 도구 보완, 정적 표면 5개, 표시 단위 3개, 진행·탐색 4개, menus, tabs, accordions, 오버레이(dropdowns, popovers), modals, toasts, tooltips를 완료했다. Phase 03은 2026-10-24에 완료됐다.
-- Phase 04 패킷 1(autocomplete·calendars)을 완료했다. `src/experimentals/autocomplete.css`·`calendars.css`가 신규 토큰 없이 기존 토큰만 사용한다(예외: `$secondary-color-light` `#fefeff` hover 배경은 리터럴 + 주석). exp 번들은 6,637바이트(압축 5,822)이고 RTL은 89,917바이트다. base는 82,993바이트로 불변이다. visual 453개(신규 30개), `pnpm test` 24개, `check:phase1` 경고 118건(calendars selector 순서 4건 추가).
-- Phase 04 패킷 0(도구·엔트리)을 완료했다. `scripts/build-css.mts`는 엔트리 basename에서 출력 파일명을 유도하고 `buildAll()`로 base→exp→icons→rtl을 빌드한다. `scripts/css-migration.mts`는 `--bundle base|exp|icons`(기본 base)·`--entry`/`--legacy` override·문자열 변수 interpolation을 지원하고, `%placeholder`를 selector 후보에서 제외한다. `src/spectra-exp.css`·`src/spectra-icons.css`는 banner만, `docs/src/css/spectra-rtl.css`는 base+exp import와 override 3개를 담는다. 산출물은 base 82,993, exp 167, icons 161, rtl 83,447바이트다. `src/experimentals`는 패킷 1에서 `check:phase1`에 추가한다.
-- Phase 04 실행 문서를 2026-10-25에 확정했다. 계약 요지: exp 12개는 `src/experimentals/*.css`로 전환하고 번들은 토큰을 재선언하지 않으며(`var(--spectra-*, fallback)`), icons는 `src/icons/{core,navigation,action,object}.css`로 base 없이 단독 렌더링되고, RTL은 `docs/src/css/spectra-rtl.css` 합본에 override 3개(`left: auto` 포함)만 둔다. 반복 선택자는 carousel 8×2, filter 9+8, viewer 36을 확장 CSS로 체크인한다. 산출물은 `build/phase-01/spectra{,-exp,-icons,-rtl}.css{,.map,.min.css}`이고 `dist/`·`docs/dist/`는 건드리지 않는다. 신규 토큰 7개, `build:phase1`/`check:phase1` 이름 유지, UA pseudo-element는 pixel-only 예외다.
+- Phase 01–04가 모두 완료됐다(2026-12-02). Phase 04에서 experimental 12개(`src/experimentals/*.css`), icons 4개 모듈(`src/icons/{core,navigation,action,object}.css`), RTL 합본(`docs/src/css/spectra-rtl.css`), Phase 04 신규 토큰 7개(`src/tokens.css`), 빌드·시각 계약 테스트(`tests/build/css-build.test.ts`·`tests/visual/*.spec.ts` 14개 신규)를 완료했다.
+- Phase 04 최종 검증(2026-12-02): `pnpm migrate:css verify` 16개 전부 `ok: true`, `pnpm check:phase1` 통과(경고 125건), `pnpm test` 25개 통과, `pnpm test:visual` 세 브라우저 633개 통과, `pnpm build:phase1` 산출물: `spectra.css` 83,308B(min 71,655, gzip 12,731), `spectra-exp.css` 31,531B(min 27,609, gzip 4,467), `spectra-icons.css` 12,080B(min 10,201, gzip 1,830), `spectra-rtl.css` 115,126B(min 99,430, gzip 16,515). `git diff --check` 통과, `dist/*`·`docs/dist/*`·`src/**/*.scss`·`pnpm-lock.yaml` 불변.
+- `scripts/css-migration.mts`의 `expandInsetShorthand`에 `border-color` shorthand 확장을 추가해 Lightning CSS의 `border-left-color` 폴딩을 정적 검사에서 인식하도록 했다. Lightning CSS는 `:nth-of-type(1)`을 `:first-of-type`으로 정규화한다.
 - `src/spectra.css`는 tokens, normalize/base, typography, asian, tables, buttons, forms, labels, codes, media, layout, hero, navbar, accordions, avatars, badges, breadcrumbs, bars, cards, chips, dropdowns, empty, menus, modals, navs, pagination, panels, popovers, steps, tabs, tiles, toasts, tooltips, animations, utilities 순서로 조립한다. `src/components/*.css`, `src/layout/*.css`, `src/utilities/*.css`가 레거시 평탄 CSS를 담는다. Sass partial은 Phase 06까지 남겨둔다.
 - `pnpm migrate:css inspect|scaffold|verify`가 SCSS 조사, 체크인된 기존 CSS 구간 추출, 후보의 정적 범위 검사를 제공한다. `legacySlice`는 마지막 완전한 규칙까지만 남겨 다음 컴포넌트의 부분 selector 클래스가 새지 않는다. `verify`는 Lightning CSS가 `top/right/bottom/left`를 접은 `inset` 축약을 물리 longhand 커버리지로 인정한다. selector 경계가 없는 구간은 `--legacy-start`/`--legacy-end`, 분할 파일은 `--target` 반복으로 검사하며 `@keyframes` 이름 누락을 실패로 계산한다.
 - `layout`, `hero`, `navbar`, `typography`, `asian`, `tables`, `media`, `forms`, `labels`, `codes` 작업 패킷은 무시되는 `build/migration/<component>/`에 있다. `animations`와 `utilities`는 `legacy: null`이라 scaffold를 만들지 않았고 range verify로 정적 검사를 대신했다. 같은 workspace에서 파일이 존재하면 `scaffold`를 다시 실행하지 않는다(기존 패킷을 덮어쓰지 않고 실패한다). 새 checkout처럼 파일이 없으면 명령으로 재생성한다.
@@ -126,9 +125,7 @@ build/migration/{layout,hero,navbar,typography,asian,tables,media,forms,labels,c
 
 ## 즉시 재개할 작업
 
-Phase 04 패킷 2(carousels·filters)부터 시작한다. 실행 계약은 [phase-04-experimentals-icons-rtl.md](phase-04-experimentals-icons-rtl.md)에 있고, 패킷 2는 carousel 8×2(`.carousel-locator:nth-of-type(1..8):checked`)·filter 9+8(`#tag-0..8`, `1..8`) 반복 선택자를 확장 CSS로 체크인하고 `src/experimentals/{carousels,filters}.css`를 작성하며, `tests/visual/{carousels,filters}.spec.ts` 각 5개 계약(실패 우선)을 추가한다. carousel은 `@keyframes carousel-slidein`·`carousel-slideout`과 `.75s`/`1s` 애니메이션을 쓰므로 스크린샷은 `animations: "disabled"`로 캡처한다(결정 14). filter는 `@extend`로만 출력되는 `%filter-checked-nav`·`%filter-checked-body` 결과를 명시 규칙으로 펼친다.
-
-Phase 04의 나머지 패킷 순서와 수용 조건은 실행 문서를 따른다: 1 autocomplete·calendars, 2 carousels·filters, 3 comparison-sliders·viewer-360, 4 meters·progress·sliders, 5 off-canvas·parallax·timelines, 6 icons core·navigation, 7 icons action·object, 8 RTL. Phase 05–06의 범위와 단계 전환 규칙은 [plan.md의 `이후 단계 실행 로드맵`](plan.md)을 따른다. 현재 패킷이나 phase가 완료되기 전 다음 범위로 자동 전환하지 않는다.
+Phase 04가 완료됐다. 다음은 Phase 05(문서 CSS·Pug 빌드·watch·사용 안내 교체)의 실행 문서(`planning/phase-05-docs-build.md`)를 작성하고 진입 조건·쓰기 범위·테스트·완료 조건을 확정한 뒤 구현에 착수하는 것이다. Phase 05–06의 범위와 단계 전환 규칙은 [plan.md의 `이후 단계 실행 로드맵`](plan.md)을 따른다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.
 
 ## 다음 인계 때 갱신할 내용
 

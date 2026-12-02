@@ -1,0 +1,118 @@
+/* Image comparison slider */
+.comparison-slider {
+  height: 50vh;
+  overflow: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  width: 100%;
+}
+
+.comparison-slider .comparison-before,
+.comparison-slider .comparison-after {
+  height: 100%;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+}
+
+.comparison-slider .comparison-before img,
+.comparison-slider .comparison-after img {
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  position: absolute;
+  width: 100%;
+}
+
+.comparison-slider .comparison-before {
+  width: 100%;
+  z-index: var(--spectra-z-index-active, 1);
+}
+
+.comparison-slider .comparison-before .comparison-label {
+  right: var(--spectra-space-4, 0.8rem);
+}
+
+.comparison-slider .comparison-after {
+  max-width: 100%;
+  min-width: 0;
+  z-index: 2;
+}
+
+.comparison-slider .comparison-after::before {
+  background: transparent;
+  content: "";
+  cursor: default;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  right: var(--spectra-space-4, 0.8rem);
+  top: 0;
+  z-index: var(--spectra-z-index-active, 1);
+}
+
+.comparison-slider .comparison-after::after {
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow:
+    0 -5px,
+    0 5px;
+  color: var(--spectra-color-on-accent, #fff);
+  content: "";
+  height: 3px;
+  pointer-events: none;
+  position: absolute;
+  right: var(--spectra-space-2, 0.4rem);
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 3px;
+}
+
+.comparison-slider .comparison-after .comparison-label {
+  left: var(--spectra-space-4, 0.8rem);
+}
+
+.comparison-slider .comparison-resizer {
+  animation: first-run 1.5s 1 ease-in-out;
+  cursor: ew-resize;
+  height: var(--spectra-space-4, 0.8rem);
+  left: 0;
+  max-width: 100%;
+  min-width: var(--spectra-space-4, 0.8rem);
+  opacity: 0;
+  outline: none;
+  position: relative;
+  resize: horizontal;
+  top: 50%;
+  transform: translateY(-50%) scaleY(30);
+  width: 0;
+}
+
+.comparison-slider .comparison-label {
+  background: var(--spectra-color-backdrop-dark, rgb(48 55 66 / 50%));
+  bottom: var(--spectra-space-4, 0.8rem);
+  color: var(--spectra-color-on-accent, #fff);
+  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  position: absolute;
+  user-select: none;
+}
+
+@keyframes first-run {
+  0% {
+    width: 0;
+  }
+  25% {
+    width: 2.4rem;
+  }
+  50% {
+    width: 0.8rem;
+  }
+  75% {
+    width: 1.2rem;
+  }
+  100% {
+    width: 0;
+  }
+}
