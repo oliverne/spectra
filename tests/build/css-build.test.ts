@@ -9,7 +9,7 @@ const phaseOneEntries = [
   "src/spectra.css",
   "src/spectra-exp.css",
   "src/spectra-icons.css",
-  "docs/src/css/spectra-rtl.css",
+  "src/spectra-rtl.css",
 ];
 
 function mappedSources(result: { map: Buffer }) {
@@ -114,13 +114,12 @@ describe("Phase 1 CSS build", () => {
   });
 
   test("keeps the legacy distribution baseline unchanged", async () => {
-    const [distribution, documentationCopy] = await Promise.all([
-      readFile("dist/spectre.css"),
-      readFile("docs/dist/spectre.css"),
-    ]);
+    const distribution = await readFile("dist/spectre.css");
 
-    expect(documentationCopy).toEqual(distribution);
     expect(distribution.byteLength).toBe(62_359);
+    expect(createHash("sha256").update(distribution).digest("hex")).toBe(
+      "c7f773ca3363bc5bd54b2849c0e37435c9e1afbb353fc1d79e16d422907fb924",
+    );
   });
 
   test("keeps the legacy experimental and RTL baselines unchanged", async () => {
@@ -136,7 +135,7 @@ describe("Phase 1 CSS build", () => {
         sha256: "d72b236a82ad3e67585136a922eff2e1fdb83d4e78ae9e1c9b5e6f545a817cad",
       },
       {
-        path: "docs/dist/spectre-rtl.css",
+        path: "tests/fixtures/legacy/spectre-rtl.css",
         bytes: 90_020,
         sha256: "3be6f9f256981af42270ebe142ce3af5816b7114e7125c1ca123fbacfedd6a0e",
       },
@@ -188,7 +187,7 @@ describe("Phase 4 CSS entries", () => {
     ]) {
       expect(covers(icons, iconFile), `icons source map covers ${iconFile}`).toBe(true);
     }
-    expect(covers(rtl, "docs/src/css/spectra-rtl.css")).toBe(true);
+    expect(covers(rtl, "src/spectra-rtl.css")).toBe(true);
     expect(covers(rtl, "src/tokens.css")).toBe(true);
 
     expect(experimentals.css.toString()).toContain("/*# sourceMappingURL=spectra-exp.css.map */");

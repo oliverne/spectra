@@ -1,0 +1,165 @@
+---
+import PreviewFrame from "../components/PreviewFrame.astro";
+import ThemeBar from "../components/ThemeBar.astro";
+import type { Locale } from "../i18n/ui";
+import { localizePath } from "../i18n/utils";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isKo = lang === "ko";
+
+const blocks = [
+  {
+    title: isKo ? "인증 및 워크스페이스 폼" : "Sign-in & Workspace Form",
+    href: localizePath("/docs/elements/forms/", lang),
+    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    minHeight: 330,
+    html: `<div class="card">
+  <div class="card-header">
+    <div class="card-title h5">Create workspace</div>
+    <div class="card-subtitle text-gray">Pure CSS form controls & input groups</div>
+  </div>
+  <div class="card-body">
+    <div class="form-group">
+      <label class="form-label">Team Name</label>
+      <input class="form-input" type="text" placeholder="Spectra Studio" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Domain</label>
+      <div class="input-group">
+        <input class="form-input" type="text" value="studio" />
+        <span class="input-group-addon">.spectra.css</span>
+      </div>
+    </div>
+    <label class="form-switch">
+      <input type="checkbox" checked /><i class="form-icon"></i> Public component registry
+    </label>
+  </div>
+  <div class="card-footer">
+    <button class="btn btn-primary btn-block">Continue</button>
+  </div>
+</div>`,
+  },
+  {
+    title: isKo ? "팀 로스터 및 배지" : "Team Roster & Presence",
+    href: localizePath("/docs/components/tiles/", lang),
+    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    minHeight: 330,
+    html: `<div class="panel" style="height:290px;">
+  <div class="panel-header"><div class="panel-title h6">Contributors</div></div>
+  <div class="panel-body">
+    <div class="tile tile-centered" style="margin:.6rem 0;">
+      <div class="tile-icon"><figure class="avatar" data-initial="YZ"><i class="avatar-presence online"></i></figure></div>
+      <div class="tile-content"><div class="tile-title">Yan Zhu</div><small class="text-gray">Spectre.css Creator</small></div>
+      <div class="tile-action"><span class="label label-primary">Origin</span></div>
+    </div>
+    <div class="tile tile-centered" style="margin:.6rem 0;">
+      <div class="tile-icon"><figure class="avatar" data-initial="SP"><i class="avatar-presence online"></i></figure></div>
+      <div class="tile-content"><div class="tile-title">Spectra Core</div><small class="text-gray">Pure CSS & Tokens</small></div>
+      <div class="tile-action"><span class="label label-success">Active</span></div>
+    </div>
+    <div class="tile tile-centered" style="margin:.6rem 0;">
+      <div class="tile-icon"><figure class="avatar" data-initial="RT"><i class="avatar-presence away"></i></figure></div>
+      <div class="tile-content"><div class="tile-title">RTL Engine</div><small class="text-gray">Directional overrides</small></div>
+      <div class="tile-action"><button class="btn btn-sm">View</button></div>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <button class="btn btn-primary btn-sm btn-block">Invite Member</button>
+  </div>
+</div>`,
+  },
+  {
+    title: isKo ? "배포 상태 및 메트릭" : "Deployment Metrics & Toasts",
+    href: localizePath("/docs/components/toasts/", lang),
+    bundles: ["base", "exp"] as ("base" | "exp" | "icons")[],
+    minHeight: 310,
+    html: `<div style="display:grid;gap:.85rem;">
+  <div class="toast toast-success"><button class="btn btn-clear float-right"></button>All 633 visual parity tests passed.</div>
+  <div class="card" style="padding:.85rem;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:.35rem;">
+      <strong>Core Bundle Budget</strong><span class="text-gray">12.0 / 15 kB</span>
+    </div>
+    <div class="bar bar-sm" style="margin-bottom:.75rem;"><div class="bar-item" style="width:80%;"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:.35rem;">
+      <strong>Range Slider</strong><span class="text-gray">65%</span>
+    </div>
+    <input class="slider" type="range" min="0" max="100" value="65" />
+  </div>
+</div>`,
+  },
+  {
+    title: isKo ? "워크플로우 스텝 & 아코디언" : "Workflow Steps & Accordions",
+    href: localizePath("/docs/components/accordions/", lang),
+    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    minHeight: 310,
+    html: `<div style="display:grid;gap:1rem;">
+  <ul class="step">
+    <li class="step-item"><a href="#1">Install</a></li>
+    <li class="step-item active"><a href="#2">Theme</a></li>
+    <li class="step-item"><a href="#3">Ship</a></li>
+  </ul>
+  <details class="accordion" open>
+    <summary class="accordion-header"><i class="icon icon-arrow-right mr-1"></i> Zero JS Interactions</summary>
+    <div class="accordion-body"><p>Tabs, accordions, modals, and filters work with pure CSS.</p></div>
+  </details>
+  <details class="accordion">
+    <summary class="accordion-header"><i class="icon icon-arrow-right mr-1"></i> Token Overrides</summary>
+    <div class="accordion-body"><p>Switch presets above to see every widget update instantly.</p></div>
+  </details>
+</div>`,
+  },
+];
+---
+
+<BaseLayout
+  title={isKo ? "컴포넌트 갤러리 — Spectra" : "Component Gallery — Spectra"}
+  lang={lang}
+>
+  <section class="section-block" style="border-bottom:0;">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <span class="shell-badge shell-badge-brand">Showcase</span>
+          <h1 class="docs-title" style="margin-top:0.5rem;">
+            {isKo ? "컴포넌트 갤러리" : "Component Gallery"}
+          </h1>
+          <p class="section-subtitle">
+            {
+              isKo
+                ? "실제 spectra.css 번들로 렌더링되는 조합 예제입니다. 아래 테마 프리셋을 눌러 모든 카드의 토큰 변화를 실시간으로 확인하세요."
+                : "Composite UI blocks rendered with real spectra.css bundles. Click any theme preset to update --spectra-* tokens across every preview."
+            }
+          </p>
+        </div>
+        <ThemeBar lang={lang} />
+      </div>
+
+      <div class="gallery-grid">
+        {
+          blocks.map((block) => (
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem;">
+                <strong style="font-size:0.95rem;">{block.title}</strong>
+                <a class="shell-badge" href={block.href}>
+                  {isKo ? "문서 보기 →" : "Docs →"}
+                </a>
+              </div>
+              <PreviewFrame
+                title={block.title}
+                html={block.html}
+                bundles={block.bundles}
+                minHeight={block.minHeight}
+                lang={lang}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

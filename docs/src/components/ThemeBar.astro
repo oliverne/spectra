@@ -1,0 +1,59 @@
+---
+import { type Locale, type ThemePresetKey, themePresets, ui } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const presetEntries = Object.entries(themePresets) as [
+  ThemePresetKey,
+  (typeof themePresets)[ThemePresetKey],
+][];
+---
+
+<div class="theme-bar" data-theme-bar aria-label={t.preview.themeLabel}>
+  {
+    presetEntries.map(([key, preset]) => (
+      <button
+        type="button"
+        class="theme-pill"
+        data-theme-preset={key}
+        data-theme-vars={JSON.stringify(preset.vars)}
+        aria-pressed={key === "default" ? "true" : "false"}
+      >
+        <span class="theme-swatch" style={`background:${preset.swatch}`} />
+        <span>{preset.label[lang]}</span>
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  function initThemeBars() {
+    const bars = document.querySelectorAll("[data-theme-bar]");
+    for (const bar of bars) {
+      if (bar.getAttribute("data-bound") === "true") continue;
+      bar.setAttribute("data-bound", "true");
+
+      bar.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-theme-preset]");
+        if (!button) return;
+
+        const preset = button.dataset.themePreset || "default";
+        const vars = JSON.parse(button.dataset.themeVars || "{}") as Record<string, string>;
+
+        for (const sibling of document.querySelectorAll<HTMLButtonElement>("[data-theme-preset]")) {
+          sibling.setAttribute("aria-pressed", sibling.dataset.themePreset === preset ? "true" : "false");
+        }
+
+        window.dispatchEvent(
+          new CustomEvent("spectra-theme", { detail: { preset, vars } }),
+        );
+      });
+    }
+  }
+
+  initThemeBars();
+</script>

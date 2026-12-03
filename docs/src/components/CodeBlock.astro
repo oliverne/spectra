@@ -1,0 +1,31 @@
+---
+import { Code } from "astro:components";
+import { type Locale, ui } from "../i18n/ui";
+
+interface Props {
+  code: string;
+  lang?: "html" | "css" | "bash" | "sh" | "json" | "ts" | "js";
+  filename?: string;
+  locale?: Locale;
+}
+
+const { code, lang = "bash", filename, locale = "en" } = Astro.props;
+const t = ui[locale];
+---
+
+<div class="shell-code-block">
+  <div class="shell-code-header">
+    <span>{filename || lang}</span>
+    <button
+      type="button"
+      class="shell-icon-btn"
+      style="height:1.5rem;font-size:0.72rem;"
+      data-copy-code={code}
+      data-copy-label={t.preview.copy}
+      data-copied-label={t.preview.copied}
+    >
+      {t.preview.copy}
+    </button>
+  </div>
+  <Code code={code.trim()} lang={lang} themes={{ light: "github-light", dark: "github-dark" }} />
+</div>

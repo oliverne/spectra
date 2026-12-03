@@ -1,8 +1,8 @@
 # 작업 인계
 
-갱신일: 2026-12-02
+갱신일: 2026-12-03
 
-이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 04 문서](phase-04-experimentals-icons-rtl.md)이고, 다음은 Phase 05(문서 빌드와 사용 안내)다. Phase 04(experimentals·icons·RTL, 패킷 0–8)는 2026-12-02에 완료됐다.
+이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 05 문서](phase-05-docs-build.md)이고, 다음은 Phase 06(구 도구 제거·CI·배포물 계약 확정)다. Phase 05(Astro 문서 사이트 + `README.md`)는 2026-12-03에 완료됐다.
 
 ## 새 컨텍스트 시작 순서
 
@@ -125,7 +125,7 @@ build/migration/{layout,hero,navbar,typography,asian,tables,media,forms,labels,c
 
 ## 즉시 재개할 작업
 
-Phase 04가 완료됐다. 다음은 Phase 05(문서 CSS·Pug 빌드·watch·사용 안내 교체)의 실행 문서(`planning/phase-05-docs-build.md`)를 작성하고 진입 조건·쓰기 범위·테스트·완료 조건을 확정한 뒤 구현에 착수하는 것이다. Phase 05–06의 범위와 단계 전환 규칙은 [plan.md의 `이후 단계 실행 로드맵`](plan.md)을 따른다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.
+Phase 05가 완료됐다. 다음은 Phase 06(구 Gulp/Sass 도구 제거·CI·npm 식별자 및 `package.json` `main` 확정·clean install/pack 검증)의 실행 문서(`planning/phase-06-cleanup-release.md`)를 작성하고 진입 조건·쓰기 범위·완료 조건을 확정한 뒤 착수하는 것이다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.
 
 ## 다음 인계 때 갱신할 내용
 

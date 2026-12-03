@@ -1,0 +1,91 @@
+---
+import { getSearchItems } from "../data/navigation";
+import { type Locale, ui } from "../i18n/ui";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const items = getSearchItems(lang);
+---
+
+<div class="search-backdrop" data-search-modal data-open="false" role="dialog" aria-modal="true">
+  <div class="search-dialog">
+    <div class="search-input-row">
+      <input
+        type="search"
+        class="search-input"
+        placeholder={t.nav.searchPlaceholder}
+        data-search-input
+        autocomplete="off"
+      />
+      <button type="button" class="shell-kbd" data-search-close>ESC</button>
+    </div>
+    <div class="search-results" data-search-results data-empty-label={t.docs.noResults}></div>
+  </div>
+</div>
+
+<script define:vars={{ items }}>
+  (function () {
+    const modal = document.querySelector("[data-search-modal]");
+    const input = document.querySelector("[data-search-input]");
+    const results = document.querySelector("[data-search-results]");
+    if (!modal || !input || !results) return;
+
+    function render(query) {
+      const q = (query || "").trim().toLowerCase();
+      const filtered = q
+        ? items.filter(
+            (item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q) ||
+              (item.keywords || "").toLowerCase().includes(q),
+          )
+        : items.slice(0, 12);
+
+      if (filtered.length === 0) {
+        results.innerHTML = `<div style="padding:1rem;text-align:center;color:var(--shell-muted);font-size:0.875rem;">${results.getAttribute("data-empty-label") || "No results"}</div>`;
+        return;
+      }
+
+      results.innerHTML = filtered
+        .slice(0, 16)
+        .map(
+          (item) =>
+            `<a class="search-item" href="${item.href}"><span>${item.title}</span><span class="shell-badge">${item.category}</span></a>`,
+        )
+        .join("");
+    }
+
+    function openModal() {
+      modal.setAttribute("data-open", "true");
+      render(input.value);
+      setTimeout(() => input.focus(), 10);
+    }
+
+    function closeModal() {
+      modal.setAttribute("data-open", "false");
+    }
+
+    document.querySelectorAll("[data-search-open]").forEach((el) => {
+      el.addEventListener("click", openModal);
+    });
+    document.querySelectorAll("[data-search-close]").forEach((el) => {
+      el.addEventListener("click", closeModal);
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    input.addEventListener("input", () => render(input.value));
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openModal();
+      } else if (e.key === "Escape") {
+        closeModal();
+      }
+    });
+  })();
+</script>

@@ -1,10 +1,14 @@
 # 진행 상태
 
-갱신일: 2026-12-02
+갱신일: 2026-12-03
 
 ## 현재
 
-- 요청 범위: Phase 04(experimentals·icons·RTL)를 완료했다(2026-12-02). 패킷 0–8이 모두 완료됐고, 다음은 Phase 05(문서 빌드와 사용 안내) 실행 문서 작성이다.
+- 요청 범위: **Phase 05(Astro 문서 사이트 및 사용 안내 교체)**를 완료했다(2026-12-03). 기존 Pug/Gulp 기반 `docs/`를 폐기하고 `docs/`에 Astro 7(`7.4.14`) 정적 사이트(`@spectra/docs`, 영어 기본 `/` + 한국어 `/ko/`)를 구축했으며, `README.md`를 Spectra 명칭·토큰·명령·원본 출처 기준으로 갱신했다.
+- 선행 이관: `docs/src/css/spectra-rtl.css` → `src/spectra-rtl.css`, `docs/dist/spectre-rtl.css` → `tests/fixtures/legacy/spectre-rtl.css`(SHA-256 `3be6f9f2…` 유지). `scripts/build-css.mts`, `package.json`, `biome.json`, `tests/build/css-build.test.ts`, `tests/visual/rtl.spec.ts` 경로를 갱신해 Phase 01–04 계약을 100% 보존했다.
+- Astro 문서 사이트: `scripts/sync-docs-css.mts`로 `spectra{,-exp,-icons,-rtl}{,.min}.css`를 `docs/public/spectra/`에 동기화하며, `BaseLayout`/`DocsLayout`/`PreviewFrame`(격리 iframe + 실시간 `--spectra-*` 주입 + Preview/Code 탭 + 복사)/`ThemeBar`/`SearchModal`(`Cmd+K`)를 구현했다.
+- 콘텐츠 커버리지: 랜딩 페이지, 컴포넌트 갤러리(`/gallery`), 라이브 토큰 커스터마이저(`/tokens`, `src/tokens.css` 자동 파싱), 39개 순수 CSS 아이콘 탐색기(`/icons`), 가이드 4종, Elements(8)·Layout(3)·Components(20)·Experimentals(12)·Utilities(9)·RTL(1) 전 53개 레퍼런스 페이지를 EN/KO 양방향으로 구축해 총 123개 정적 페이지를 생성했다.
+- Phase 04(experimentals·icons·RTL) 완료(2026-12-02). 패킷 0–8이 모두 완료됐다.
 - Phase 04 패킷 2(carousels·filters)를 완료했다(2026-12-02). `src/tokens.css`에 `--spectra-color-indicator`, `--spectra-color-indicator-soft` 2개를 추가했고, `src/experimentals/carousels.css`(8×2 `:checked` 확장·`carousel-slidein`/`carousel-slideout`)·`filters.css`(#tag-0..8 nav 9 + #tag-1..8 body 8)를 작성했다. 실패 우선 30개 중 24개 실패·6개 통과, 구현 후 30개 통과.
 - Phase 04 패킷 3(comparison-sliders·viewer-360)을 완료했다(2026-12-02). `src/tokens.css`에 `--spectra-color-backdrop-dark`를 추가했고, `src/experimentals/comparison-sliders.css`(`first-run`·resizer·4방향 label)·`viewer-360.css`(36개 `[max="36"][value="1..36"]` 규칙, Lightning CSS 6자리 % 절단 수용)를 작성했다. 실패 우선 30개 중 26개 실패·4개 통과, 구현 후 30개 통과. WebKit에서 `<textarea>` resizer computed width(18px)·`80%` width(`300.796875px`) 반올림을 허용 범위로 검증했다.
 - Phase 04 패킷 4(meters·progress·sliders)를 완료했다(2026-12-02). `src/experimentals/{meters,progress,sliders}.css`를 작성했다. 결정 13에 따라 UA pseudo-element(`::-webkit-meter-*`, `:-moz-meter-*`, `::-webkit-progress-*`, `::-moz-progress-bar`, `::-webkit-slider-thumb`, `::-moz-range-thumb`, `::-ms-thumb`)의 computed style 조회는 제외하고 pixel parity + 규칙 존재 + 호스트 요소 computed style로 검증했다(`::-ms-thumb`는 `verify` 정적 검사로만 확인). 실패 우선 45개 중 37개 실패·8개 통과, 구현 후 45개 통과.
@@ -139,4 +143,4 @@
 
 ## 다음 단계
 
-Phase 04가 완료됐다. 다음은 Phase 05(문서 CSS·Pug 빌드·watch·사용 안내 교체)의 실행 문서(`planning/phase-05-docs-build.md`) 작성이다. 한 번에 다음 phase 구현으로 자동 전환하지 않고 실행 문서 확정 후 진행한다.
+Phase 05가 완료됐다. 다음은 Phase 06(구 도구 제거·CI·npm/배포물 계약 확정)의 실행 문서(`planning/phase-06-cleanup-release.md`) 작성이다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.

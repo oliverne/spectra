@@ -1,0 +1,253 @@
+---
+import PreviewFrame from "../components/PreviewFrame.astro";
+import ThemeBar from "../components/ThemeBar.astro";
+import { catalog } from "../data/catalog/index";
+import { allTokens } from "../data/tokens";
+import type { Locale } from "../i18n/ui";
+import { localizePath } from "../i18n/utils";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isKo = lang === "ko";
+
+const heroCardHtml = `<div style="display:grid;gap:.85rem;">
+  <div class="card">
+    <div class="card-header">
+      <div class="tile tile-centered">
+        <div class="tile-icon"><figure class="avatar avatar-lg" data-initial="SP"><i class="avatar-presence online"></i></figure></div>
+        <div class="tile-content">
+          <div class="card-title h5">Spectra Design Tokens</div>
+          <div class="card-subtitle text-gray">Switch theme presets above to update live</div>
+        </div>
+        <div class="tile-action"><span class="label label-rounded label-primary">Pure CSS</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="form-label">Workspace Name</label>
+        <div class="input-group">
+          <span class="input-group-addon">spectra.css/</span>
+          <input type="text" class="form-input" value="design-system" />
+          <button class="btn btn-primary input-group-btn">Save</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:.6rem 0;">
+        <label class="form-switch">
+          <input type="checkbox" checked />
+          <i class="form-icon"></i> Runtime theming enabled
+        </label>
+        <span class="badge" data-badge="3">Alerts</span>
+      </div>
+      <div class="bar bar-sm">
+        <div class="bar-item" style="width:72%;"></div>
+      </div>
+    </div>
+    <div class="card-footer" style="display:flex;gap:.5rem;justify-content:flex-end;">
+      <button class="btn btn-link">Docs</button>
+      <button class="btn">Cancel</button>
+      <button class="btn btn-primary">Deploy</button>
+    </div>
+  </div>
+</div>`;
+
+const nestedThemeHtml = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+  <div class="card" style="padding:1rem;">
+    <div class="h6">Global Scope (:root)</div>
+    <p class="text-gray">Inherits page-level <code>--spectra-*</code> tokens.</p>
+    <button class="btn btn-primary btn-sm">Primary Action</button>
+  </div>
+  <div class="card" style="padding:1rem;--spectra-color-primary:#059669;--spectra-color-primary-hover:#047857;--spectra-color-focus:rgb(5 150 105 / 20%);">
+    <div class="h6">Scoped Container</div>
+    <p class="text-gray">Overrides <code>--spectra-color-primary</code> locally without rebuild.</p>
+    <button class="btn btn-primary btn-sm">Scoped Emerald</button>
+  </div>
+</div>`;
+
+const copy = isKo
+  ? {
+      badge: "표준 CSS · 제로 JS 런타임 · --spectra-* 토큰",
+      title: "빌드 없이 테마를 바꾸는 모던 Pure CSS UI 키트",
+      subtitle:
+        "Spectre.css의 검증된 경량 레이아웃과 50여 개 컴포넌트를 표준 CSS와 런타임 커스텀 프로퍼티(--spectra-*)로 재구축했습니다. Sass 없이, JS 런타임 없이, 즉시 테마를 전환하세요.",
+      ctaDocs: "문서 시작하기",
+      ctaGallery: "컴포넌트 갤러리",
+      ctaTokens: "라이브 토큰 커스터마이저",
+      metrics: [
+        { value: "~12.0 kB", label: "기본 번들 (min + gzip)" },
+        { value: `${catalog.length}`, label: "문서화된 모듈" },
+        { value: `${allTokens.length}`, label: "--spectra-* 토큰" },
+        { value: "0 kB", label: "필수 JS 런타임" },
+      ],
+      featuresTitle: "왜 Spectra인가요?",
+      featuresSubtitle:
+        "레거시 Sass 변수와 Gulp 파이프라인을 제거하고, 현대 브라우저가 네이티브로 해석하는 표준 CSS 아키텍처로 전환했습니다.",
+      features: [
+        {
+          title: "1. 런타임 CSS 토큰 테마",
+          body: "재컴파일 없이 :root 또는 특정 컨테이너에 --spectra-color-primary 등을 지정해 전역 및 중첩 부분 테마를 즉시 적용합니다.",
+        },
+        {
+          title: "2. 제로 JavaScript 아코디언·모달·캐러셀",
+          body: ":target, :checked, <details>, CSS 속성 선택자만으로 모달, 탭 필터, 360° 뷰어, 오프캔버스까지 동작합니다.",
+        },
+        {
+          title: "3. Cascade Layer 없는 예측 가능한 명시도",
+          body: "@layer를 강제하지 않고 평탄한 선택자 순서를 보존해 기존 프로젝트의 외부 CSS 오버라이드와 자연스럽게 공존합니다.",
+        },
+        {
+          title: "4. 모듈형 4개 번들 구성",
+          body: "Core(spectra.css), Experimentals(spectra-exp.css), 단독 Icons(spectra-icons.css), RTL 합본(spectra-rtl.css)을 필요에 맞게 선택합니다.",
+        },
+        {
+          title: "5. 완벽한 시각적 동등성 검증",
+          body: "Chromium, Firefox, WebKit 3대 브라우저에서 633개 시각·계산 스타일 계약을 통과한 신뢰할 수 있는 스타일시트입니다.",
+        },
+        {
+          title: "6. 동아시아 타이포그래피 & RTL",
+          body: "한국어·일본어·중국어 폰트 스택 최적화와 전용 RTL 번들을 기본 제공합니다.",
+        },
+      ],
+      scopedTitle: "전역 및 중첩 컨테이너 스코프 테마",
+      scopedSubtitle:
+        "CSS 커스텀 프로퍼티는 DOM 트리를 따라 상속됩니다. 페이지 일부 영역에만 다른 브랜드 색상을 적용할 때도 빌드가 필요 없습니다.",
+    }
+  : {
+      badge: "Standard CSS · Zero JS Runtime · --spectra-* Tokens",
+      title: "A pure CSS UI kit built for runtime design tokens.",
+      subtitle:
+        "Rebuilt from Spectre.css into modern, flat standard CSS powered by --spectra-* custom properties. No Sass compiler, no JavaScript runtime, and instant live theming.",
+      ctaDocs: "Get Started",
+      ctaGallery: "Component Gallery",
+      ctaTokens: "Token Customizer",
+      metrics: [
+        { value: "~12.0 kB", label: "Core bundle (min + gzip)" },
+        { value: `${catalog.length}`, label: "Documented modules" },
+        { value: `${allTokens.length}`, label: "--spectra-* tokens" },
+        { value: "0 kB", label: "Required JS runtime" },
+      ],
+      featuresTitle: "Why Spectra?",
+      featuresSubtitle:
+        "Replace legacy Sass variables and Gulp builds with clean, browser-native CSS custom properties and predictable specificity.",
+      features: [
+        {
+          title: "1. Runtime Token Theming",
+          body: "Override --spectra-color-primary or spacing tokens on :root or any nested container—no rebuild step required.",
+        },
+        {
+          title: "2. CSS-Only Interactive Widgets",
+          body: "Accordions, modals, carousels, tag filters, off-canvas drawers, and 360° viewers powered purely by CSS.",
+        },
+        {
+          title: "3. Predictable Flat Specificity",
+          body: "No forced @layer wrappers or utility bloat. External stylesheets override Spectra cleanly in natural cascade order.",
+        },
+        {
+          title: "4. Four Focused Bundles",
+          body: "Pick Core (spectra.css), Experimentals (spectra-exp.css), standalone Icons (spectra-icons.css), or RTL (spectra-rtl.css).",
+        },
+        {
+          title: "5. Cross-Browser Verified",
+          body: "Backed by 633 automated Playwright computed-style and pixel-parity checks across Chromium, Firefox, and WebKit.",
+        },
+        {
+          title: "6. CJK & RTL Ready",
+          body: "Includes East Asian typography rules and a dedicated RTL bundle out of the box.",
+        },
+      ],
+      scopedTitle: "Global & Nested Container Scoping",
+      scopedSubtitle:
+        "Custom properties cascade naturally. Apply a completely different brand accent to a single card or section without touching global styles.",
+    };
+---
+
+<BaseLayout title={`Spectra — ${copy.title}`} lang={lang}>
+  <section class="hero-section">
+    <div class="shell-container">
+      <div class="hero-grid">
+        <div>
+          <span class="shell-badge shell-badge-brand">{copy.badge}</span>
+          <h1 class="hero-title">{copy.title}</h1>
+          <p class="hero-subtitle">{copy.subtitle}</p>
+          <div class="hero-cta">
+            <a class="shell-btn shell-btn-primary" href={localizePath("/docs/getting-started/", lang)}>
+              {copy.ctaDocs}
+            </a>
+            <a class="shell-btn" href={localizePath("/gallery/", lang)}>
+              {copy.ctaGallery}
+            </a>
+            <a class="shell-btn" href={localizePath("/tokens/", lang)}>
+              {copy.ctaTokens}
+            </a>
+          </div>
+          <div class="metrics-strip">
+            {
+              copy.metrics.map((m) => (
+                <div>
+                  <div class="metric-value">{m.value}</div>
+                  <div class="metric-label">{m.label}</div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div>
+          <div style="margin-bottom:0.75rem;">
+            <ThemeBar lang={lang} />
+          </div>
+          <PreviewFrame
+            title="Live Spectra Preview"
+            html={heroCardHtml}
+            bundles={["base", "icons"]}
+            minHeight={360}
+            lang={lang}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">{copy.featuresTitle}</h2>
+          <p class="section-subtitle">{copy.featuresSubtitle}</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        {
+          copy.features.map((f) => (
+            <div class="bento-card">
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="border-bottom:0;">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">{copy.scopedTitle}</h2>
+          <p class="section-subtitle">{copy.scopedSubtitle}</p>
+        </div>
+        <a class="shell-btn" href={localizePath("/tokens/", lang)}>{copy.ctaTokens} →</a>
+      </div>
+      <PreviewFrame
+        title="Global vs Scoped Token Override"
+        html={nestedThemeHtml}
+        bundles={["base"]}
+        minHeight={170}
+        lang={lang}
+      />
+    </div>
+  </section>
+</BaseLayout>

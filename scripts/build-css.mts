@@ -24,7 +24,7 @@ export const phaseOneEntries = [
   "src/spectra.css",
   "src/spectra-exp.css",
   "src/spectra-icons.css",
-  "docs/src/css/spectra-rtl.css",
+  "src/spectra-rtl.css",
 ] as const;
 
 function relativeToRepository(filename: string) {

@@ -1,0 +1,15 @@
+---
+import { catalog } from "../../../data/catalog/index";
+import CatalogItemView from "../../../views/CatalogItemView.astro";
+
+export function getStaticPaths() {
+  return catalog.map((item) => ({
+    params: { category: item.category, slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+---
+
+<CatalogItemView lang="en" item={item} />

@@ -153,7 +153,7 @@ Phase 03 완료 후 실행 문서를 작성한다. experimentals는 autocomplete
 
 ### Phase 05 — 문서 빌드와 사용 안내
 
-Phase 04 완료 후 실행 문서를 작성한다. `docs/src/scss/`를 표준 CSS로 전환하고 Pug 직접 렌더링, Markdown/highlight 필터, include/상속, watch 오류 복구를 구현한다. 문서가 `spectra*.css`를 참조하도록 바꾸고 README·설치·customization·브라우저 안내에 새 명칭, CSS token 사용법, Sass API 제거와 원본 출처를 반영한다. 기존 URL과 생성 HTML 경로를 유지하며 문서 전체 clean build가 가능해야 완료다.
+Phase 04 완료 후 사용자 결정에 따라 기존 Pug/Gulp 기반 `docs/`는 변환하지 않고 폐기하며, **Astro 정적 사이트**(`docs/`, `@spectra/docs` 워크스페이스, 영어 기본 `/` + 한국어 `/ko/`)를 새로 구축한다. 이를 위해 `docs/src/css/spectra-rtl.css`는 `src/spectra-rtl.css`로, RTL 레거시 기준선 `docs/dist/spectre-rtl.css`는 `tests/fixtures/legacy/spectre-rtl.css`로 이관한다. 문서 사이트는 shadcn/ui 스타일의 모던 UI, 격리된 iframe 기반 실시간 `--spectra-*` 토큰 프리뷰, 컴포넌트 갤러리, 라이브 토큰 커스터마이저, 43개 아이콘 탐색기, 전 53개 컴포넌트 레퍼런스 페이지를 제공하고, `README.md`에 Spectra 소개·설치·토큰·원본 출처를 반영한다. 실행 문서는 [phase-05-docs-build.md](phase-05-docs-build.md)에 정의한다.
 
 ### Phase 06 — 구 도구 제거와 배포물 계약
 

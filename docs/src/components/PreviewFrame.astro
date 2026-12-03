@@ -1,0 +1,153 @@
+---
+import { Code } from "astro:components";
+import { type Locale, ui } from "../i18n/ui";
+import { type BundleName, buildPreviewSrcdoc } from "../utils/previewDoc";
+
+export type { BundleName };
+
+interface Props {
+  title?: string;
+  html: string;
+  bundles?: BundleName[];
+  minHeight?: number;
+  rtl?: boolean;
+  padded?: boolean;
+  extraCss?: string;
+  lang?: Locale;
+}
+
+const {
+  title,
+  html,
+  bundles = ["base"],
+  minHeight = 140,
+  rtl = false,
+  padded = true,
+  extraCss = "",
+  lang = "en",
+} = Astro.props;
+
+const t = ui[lang];
+const id = `pf-${Math.random().toString(36).slice(2, 9)}`;
+const srcdoc = buildPreviewSrcdoc({ id, html, bundles, rtl, padded, extraCss, lang });
+---
+
+<div class="preview-card" data-preview-card data-mode="preview" data-frame-id={id}>
+  <div class="preview-toolbar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="preview-tabs" role="tablist">
+        <button
+          type="button"
+          class="preview-tab"
+          role="tab"
+          aria-selected="true"
+          data-tab="preview"
+        >
+          {t.preview.preview}
+        </button>
+        <button
+          type="button"
+          class="preview-tab"
+          role="tab"
+          aria-selected="false"
+          data-tab="code"
+        >
+          {t.preview.code}
+        </button>
+      </div>
+      {title && <span class="preview-title">{title}</span>}
+    </div>
+    <div class="preview-actions">
+      <button
+        type="button"
+        class="shell-icon-btn"
+        data-copy-code={html}
+        data-copy-label={t.preview.copy}
+        data-copied-label={t.preview.copied}
+      >
+        {t.preview.copy}
+      </button>
+    </div>
+  </div>
+  <div class="preview-surface">
+    <iframe
+      class="preview-iframe"
+      title={title || "Spectra preview"}
+      srcdoc={srcdoc}
+      style={`min-height:${minHeight}px;height:${minHeight}px;`}
+      loading="lazy"
+      data-preview-iframe={id}
+    ></iframe>
+  </div>
+  <div class="preview-code-wrap">
+    <Code code={html.trim()} lang="html" themes={{ light: "github-light", dark: "github-dark" }} />
+  </div>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      __spectraPreviewBound?: boolean;
+      __spectraCurrentThemeVars?: Record<string, string>;
+    }
+  }
+
+  if (!window.__spectraPreviewBound) {
+    window.__spectraPreviewBound = true;
+    window.__spectraCurrentThemeVars = {};
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || data.type !== "spectra-preview-height") return;
+      const iframe = document.querySelector<HTMLIFrameElement>(
+        `iframe[data-preview-iframe="${data.id}"]`,
+      );
+      if (!iframe) return;
+      const minH = Number.parseInt(iframe.style.minHeight || "120", 10) || 120;
+      const nextH = Math.max(minH, Number(data.height) || minH);
+      iframe.style.height = `${nextH}px`;
+    });
+
+    window.addEventListener("spectra-theme", (event) => {
+      const custom = event as CustomEvent<{ vars: Record<string, string> }>;
+      const vars = custom.detail?.vars || {};
+      window.__spectraCurrentThemeVars = vars;
+      const iframes = document.querySelectorAll<HTMLIFrameElement>("iframe[data-preview-iframe]");
+      for (const iframe of iframes) {
+        iframe.contentWindow?.postMessage({ type: "spectra-apply-theme", vars }, "*");
+      }
+    });
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target as HTMLElement;
+
+      const tabBtn = target.closest<HTMLButtonElement>("[data-tab]");
+      if (tabBtn) {
+        const card = tabBtn.closest<HTMLElement>("[data-preview-card]");
+        if (!card) return;
+        const mode = tabBtn.dataset.tab || "preview";
+        card.setAttribute("data-mode", mode);
+        for (const btn of card.querySelectorAll<HTMLButtonElement>("[data-tab]")) {
+          btn.setAttribute("aria-selected", btn === tabBtn ? "true" : "false");
+        }
+        return;
+      }
+
+      const copyBtn = target.closest<HTMLButtonElement>("[data-copy-code]");
+      if (copyBtn) {
+        const text = copyBtn.dataset.copyCode || "";
+        const copyLabel = copyBtn.dataset.copyLabel || "Copy";
+        const copiedLabel = copyBtn.dataset.copiedLabel || "Copied";
+        try {
+          await navigator.clipboard.writeText(text.trim());
+          copyBtn.textContent = copiedLabel;
+          setTimeout(() => {
+            copyBtn.textContent = copyLabel;
+          }, 1500);
+        } catch {
+          // Clipboard unavailable in restricted contexts
+        }
+      }
+    });
+  }
+</script>

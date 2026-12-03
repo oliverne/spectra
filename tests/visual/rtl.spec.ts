@@ -67,7 +67,7 @@ let spectraRtl: string;
 
 test.beforeAll(async () => {
   [legacyRtl, spectraRtl] = await Promise.all([
-    readFile("docs/dist/spectre-rtl.css", "utf8"),
+    readFile("tests/fixtures/legacy/spectre-rtl.css", "utf8"),
     readFile("build/phase-01/spectra-rtl.css", "utf8"),
   ]);
 });

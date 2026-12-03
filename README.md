@@ -1,117 +1,70 @@
-<a href="https://picturepan2.github.io/spectre">
-  <img src="https://picturepan2.github.io/spectre/img/spectre-logo.svg" width="72" height="72">
-</a>
+# Spectra
 
-## Spectre.css
+**Spectra** is a lightweight, responsive, pure CSS UI framework derived from [Spectre.css](https://github.com/picturepan2/spectre) v0.5.9.
 
-[![Reviewed by Hound](https://img.shields.io/badge/Reviewed_by-Hound-8E64B0.svg)](https://houndci.com)
+- **Pure Standard CSS** — No Sass compiler, no cascade layers, and zero JavaScript runtime required.
+- **Runtime Design Tokens (`--spectra-*`)** — Customize colors, spacing, typography, radii, and shadows globally on `:root` or per-container without rebuilding.
+- **Preserved Public Classes** — Keeps Spectre.css class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) and default visual appearance.
+- **Four Modular Bundles** — `spectra.css` (core), `spectra-exp.css` (12 CSS-only experimentals), `spectra-icons.css` (standalone pure CSS icons), and `spectra-rtl.css` (RTL bundle).
 
-Spectre.css is a lightweight, responsive and modern CSS framework.
+## Bundles & Usage
 
-- Lightweight (~10KB gzipped) starting point for your projects
-- Flexbox-based, responsive and mobile-friendly layout
-- Elegantly designed and developed elements and components
+Include the core stylesheet (and optional add-ons) in your HTML `<head>`:
 
-Spectre is a side project based on years of CSS development work on a large web service project. Spectre only includes modern base styles, responsive layout system, CSS components and utilities, and it can be modified for your project with Sass/Scss compiler.
+```html
+<link rel="stylesheet" href="spectra.min.css" />
+<!-- Optional add-ons -->
+<link rel="stylesheet" href="spectra-exp.min.css" />
+<link rel="stylesheet" href="spectra-icons.min.css" />
+<!-- Or RTL combined bundle -->
+<link rel="stylesheet" href="spectra-rtl.min.css" />
+```
 
-Spectre.css is completely free to use. If you enjoy it, please consider [donating via Paypal](https://www.paypal.me/picturepan2) or [via Patreon](https://www.patreon.com/spectrecss) for the further development. ♥ 
+## Runtime Theming with `--spectra-*`
 
+Override design tokens in your own stylesheet loaded after `spectra.css`:
 
-## Getting started
+```css
+:root {
+  --spectra-color-primary: #0284c7;
+  --spectra-color-primary-hover: #0369a1;
+  --spectra-color-primary-active: #075985;
+  --spectra-color-focus: rgb(2 132 199 / 20%);
+  --spectra-border-radius: 0.25rem;
+}
+```
 
-There are 5 ways to get started with Spectre CSS framework in your projects. You can either manually install or use NPM, Yarn and Bower.
+Or scope overrides to a specific container:
 
-### Install manually
-Download the compiled and minified [Spectre CSS files](https://github.com/picturepan2/spectre/tree/master/docs/dist). And include `spectre.css` located in `/docs/dist` in your website or Web app &lt;head&gt; part.
+```html
+<div class="card" style="--spectra-color-primary: #059669;">
+  <button class="btn btn-primary">Scoped Emerald</button>
+</div>
+```
 
-`<link rel="stylesheet" href="spectre.min.css">`
+## Development & Documentation Commands
 
-### Install from CDN
-Alternatively, you can use the [unpkg](https://unpkg.com/) or [cdnjs](https://cdnjs.com/libraries/spectre.css) CDN to load compiled Spectre.css.
+Requires **Node.js 24** and **pnpm 12**.
 
-`<link rel="stylesheet" href="https://unpkg.com/spectre.css/dist/spectre.min.css">`
+```bash
+pnpm install          # Install dependencies (root + docs Astro workspace)
+pnpm build:phase1     # Build CSS bundles into build/phase-01/
+pnpm build:docs       # Sync CSS bundles and build the Astro docs site (docs/dist/)
+pnpm dev:docs         # Start the Astro documentation dev server
+pnpm check:phase1     # Run Biome lint/format checks
+pnpm test             # Run Vitest unit & build contract tests
+pnpm test:visual      # Run Playwright cross-browser parity tests
+```
 
-### Install with NPM
-`$ npm install spectre.css --save`
+## Browser Support
 
-### Install with Yarn
-`$ yarn add spectre.css`
+- Chrome & Edge (last 2 major versions)
+- Firefox (last 2 major versions and Firefox ESR)
+- Safari & iOS Safari 16.4+
 
-### Install with Bower
-`$ bower install spectre.css --save`
+Internet Explorer and EdgeHTML are not supported.
 
-## Compiling custom version
+## Origin & License
 
-You can compile your custom version of Spectre.css. Read [the documentation](https://picturepan2.github.io/spectre/getting-started/custom.html).
-
-## Documentation and examples
-
-### Elements
-
-- [Typography](https://picturepan2.github.io/spectre/elements/typography.html)
-- [Tables](https://picturepan2.github.io/spectre/elements/tables.html)
-- [Buttons](https://picturepan2.github.io/spectre/elements/buttons.html)
-- [Forms](https://picturepan2.github.io/spectre/elements/forms.html)
-- [Icons.css](https://picturepan2.github.io/icons.css) - CSS ONLY
-- [Labels](https://picturepan2.github.io/spectre/elements/labels.html)
-- [Code](https://picturepan2.github.io/spectre/elements/code.html)
-- [Media](https://picturepan2.github.io/spectre/elements/media.html)
-
-### Layout
-- [Flexbox grid](https://picturepan2.github.io/spectre/layout/grid.html) 
-- [Responsive](https://picturepan2.github.io/spectre/layout/responsive.html)
-- [Hero](https://picturepan2.github.io/spectre/layout/hero.html)
-- [Navbar](https://picturepan2.github.io/spectre/layout/navbar.html)
-
-### Components
-- [Accordions](https://picturepan2.github.io/spectre/components/accordions.html)
-- [Avatars](https://picturepan2.github.io/spectre/components/avatars.html)
-- [Badges](https://picturepan2.github.io/spectre/components/badges.html)
-- [Breadcrumbs](https://picturepan2.github.io/spectre/components/breadcrumbs.html)
-- [Bars](https://picturepan2.github.io/spectre/components/bars.html)
-- [Cards](https://picturepan2.github.io/spectre/components/cards.html)
-- [Chips](https://picturepan2.github.io/spectre/components/chips.html)
-- [Empty states](https://picturepan2.github.io/spectre/components/empty.html)
-- [Menu](https://picturepan2.github.io/spectre/components/menu.html)
-- [Nav](https://picturepan2.github.io/spectre/components/nav.html)
-- [Modals](https://picturepan2.github.io/spectre/components/modals.html)
-- [Pagination](https://picturepan2.github.io/spectre/components/pagination.html)
-- [Panels](https://picturepan2.github.io/spectre/components/panels.html)
-- [Popovers](https://picturepan2.github.io/spectre/components/popovers.html)
-- [Steps](https://picturepan2.github.io/spectre/components/steps.html)
-- [Tabs](https://picturepan2.github.io/spectre/components/tabs.html)
-- [Tiles](https://picturepan2.github.io/spectre/components/tiles.html)
-- [Toasts](https://picturepan2.github.io/spectre/components/toasts.html)
-- [Tooltips](https://picturepan2.github.io/spectre/components/tooltips.html)
-
-### Utilities
-
-- [Utilities](https://picturepan2.github.io/spectre/utilities.html) - colors, display, divider, loading, position, shapes and text utilities
-
-### Experimentals
-- [360-Degree Viewer](https://picturepan2.github.io/spectre/experimentals/viewer-360.html) - CSS ONLY
-- [Autocomplete](https://picturepan2.github.io/spectre/experimentals/autocomplete.html)
-- [Calendars](https://picturepan2.github.io/spectre/experimentals/calendars.html)
-- [Carousels](https://picturepan2.github.io/spectre/experimentals/carousels.html) - CSS ONLY
-- [Comparison Sliders](https://picturepan2.github.io/spectre/experimentals/comparison.html) - CSS ONLY
-- [Filters](https://picturepan2.github.io/spectre/experimentals/filters.html) - CSS ONLY
-- [Meters](https://picturepan2.github.io/spectre/experimentals/meters.html)
-- [Off-canvas](https://picturepan2.github.io/spectre/experimentals/off-canvas.html) - CSS ONLY
-- [Parallax](https://picturepan2.github.io/spectre/experimentals/parallax.html) - CSS ONLY
-- [Progress](https://picturepan2.github.io/spectre/experimentals/progress.html)
-- [Sliders](https://picturepan2.github.io/spectre/experimentals/sliders.html)
-- [Timelines](https://picturepan2.github.io/spectre/experimentals/timelines.html)
-
-## Browser support
-Spectre uses [Autoprefixer](https://github.com/postcss/autoprefixer) to make most styles compatible with earlier browsers and [Normalize.css](https://necolas.github.io/normalize.css/) for CSS resets. Spectre is designed for modern browsers. For best compatibility, these browsers are recommended:
-
-- Chrome (LAST 4)
-- Microsoft Edge (LAST 4)
-- Firefox (EXTENDED SUPPORT RELEASE)
-- Safari (LAST 4)
-- Opera (LAST 4)
-- Internet Explorer 10+
-
-Spectre supports Internet Explorer 10+, but some HTML5 and CSS3 features are not perfectly supported by Internet Explorer.
-
-Designed and built with ♥ by [Yan Zhu](https://twitter.com/picturepan2). Feel free to submit a pull request. Help is always appreciated.
+Spectra is derived from **Spectre.css v0.5.9** by Yan Zhu (`github.com/picturepan2/spectre`).
+Released under the [MIT License](LICENSE).

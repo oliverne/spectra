@@ -1,0 +1,228 @@
+---
+import CodeBlock from "../components/CodeBlock.astro";
+import PreviewFrame from "../components/PreviewFrame.astro";
+import { type Locale, ui } from "../i18n/ui";
+import DocsLayout from "../layouts/DocsLayout.astro";
+
+export type GuideSlug = "getting-started" | "theming" | "migration" | "browsers";
+
+interface Props {
+  lang: Locale;
+  slug: GuideSlug;
+}
+
+const { lang, slug } = Astro.props;
+const isKo = lang === "ko";
+const t = ui[lang];
+const title = t.guides[slug];
+
+const descriptions: Record<GuideSlug, Record<Locale, string>> = {
+  "getting-started": {
+    en: "Load Spectra's pure CSS bundles in your project with zero Sass or JavaScript dependencies.",
+    ko: "Sass나 JavaScript 의존성 없이 프로젝트에 Spectra 순수 CSS 번들을 연결하는 방법입니다.",
+  },
+  theming: {
+    en: "Customize Spectra globally or per-container using standard --spectra-* CSS custom properties.",
+    ko: "표준 --spectra-* CSS 커스텀 프로퍼티로 전역 또는 컨테이너 단위 테마를 적용하는 방법입니다.",
+  },
+  migration: {
+    en: "Upgrade from Spectre.css v0.5.9 to Spectra with predictable CSS variables and flat selectors.",
+    ko: "Spectre.css v0.5.9에서 Spectra로 전환할 때의 변경 사항과 마이그레이션 가이드입니다.",
+  },
+  browsers: {
+    en: "Modern browser baseline and intentional removal of IE10/EdgeHTML support.",
+    ko: "Spectra의 지원 브라우저 기준과 IE10/EdgeHTML 지원 종료 정책입니다.",
+  },
+};
+
+const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
+  "getting-started": [
+    { id: "bundles", text: isKo ? "번들 구성" : "Bundle Overview" },
+    { id: "html-setup", text: isKo ? "HTML 연결" : "HTML Setup" },
+    { id: "attribution", text: isKo ? "원본 출처" : "Origin & License" },
+  ],
+  theming: [
+    { id: "global-theme", text: isKo ? "전역 테마 (:root)" : "Global Theme (:root)" },
+    { id: "scoped-theme", text: isKo ? "부분/중첩 테마" : "Scoped Container Theme" },
+    { id: "static-breakpoints", text: isKo ? "정적 브레이크포인트" : "Static Breakpoints" },
+  ],
+  migration: [
+    { id: "breaking-changes", text: isKo ? "주요 변경 사항" : "Breaking Changes" },
+    { id: "sass-to-tokens", text: isKo ? "Sass 변수 → CSS 토큰" : "Sass Variables to CSS Tokens" },
+  ],
+  browsers: [
+    { id: "targets", text: isKo ? "지원 브라우저" : "Supported Browsers" },
+    { id: "verification", text: isKo ? "검증 범위" : "Verification Matrix" },
+  ],
+};
+---
+
+<DocsLayout
+  title={title}
+  description={descriptions[slug][lang]}
+  categoryLabel={t.categories.guides}
+  lang={lang}
+  headings={headingsMap[slug]}
+>
+  {
+    slug === "getting-started" && (
+      <>
+        <h2 id="bundles">{isKo ? "번들 구성" : "Bundle Overview"}</h2>
+        <p>
+          {isKo
+            ? "Spectra는 목적에 따라 4개의 표준 CSS 번들을 제공합니다. 모든 번들은 Lightning CSS로 빌드되며 빌드 타임 전처리기가 필요하지 않습니다."
+            : "Spectra ships four focused standard CSS bundles built with Lightning CSS. No preprocessor or JS runtime is required."}
+        </p>
+        <div class="shell-table-wrap">
+          <table class="shell-table">
+            <thead>
+              <tr>
+                <th>Bundle</th>
+                <th>Size (min / gzip)</th>
+                <th>{isKo ? "포함 내용" : "Contents"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>spectra.min.css</code></td>
+                <td>71.6 kB / 12.0 kB</td>
+                <td>{isKo ? "토큰, 기본 요소, 레이아웃, 20개 컴포넌트, 유틸리티" : "Tokens, base elements, layout, 20 components, utilities"}</td>
+              </tr>
+              <tr>
+                <td><code>spectra-exp.min.css</code></td>
+                <td>27.6 kB / 4.2 kB</td>
+                <td>{isKo ? "12개 실험적 CSS-only 위젯 (spectra.css와 함께 사용)" : "12 experimental CSS-only widgets (use alongside spectra.css)"}</td>
+              </tr>
+              <tr>
+                <td><code>spectra-icons.min.css</code></td>
+                <td>10.2 kB / 1.7 kB</td>
+                <td>{isKo ? "39개 순수 CSS 아이콘 (단독 사용 가능)" : "39 pure CSS icons (standalone compatible)"}</td>
+              </tr>
+              <tr>
+                <td><code>spectra-rtl.min.css</code></td>
+                <td>99.4 kB / 15.5 kB</td>
+                <td>{isKo ? "기본 + 실험적 + RTL 방향 오버라이드 합본" : "Base + Experimentals + RTL directional overrides"}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="html-setup">{isKo ? "HTML 연결" : "HTML Setup"}</h2>
+        <CodeBlock
+          lang="html"
+          filename="index.html"
+          locale={lang}
+          code={`<link rel="stylesheet" href="spectra.min.css" />\n<!-- Optional add-ons -->\n<link rel="stylesheet" href="spectra-exp.min.css" />\n<link rel="stylesheet" href="spectra-icons.min.css" />`}
+        />
+
+        <h2 id="attribution">{isKo ? "원본 출처" : "Origin & License"}</h2>
+        <div class="shell-callout">
+          {isKo
+            ? "Spectra는 Yan Zhu의 Spectre.css v0.5.9에서 파생된 오픈소스 프로젝트이며 MIT 라이선스로 배포됩니다. 기존 공개 클래스(.btn, .card 등)와 기본 외형을 보존합니다."
+            : "Spectra is derived from Spectre.css v0.5.9 by Yan Zhu and released under the MIT License. All public class names (.btn, .card, etc.) and default visual styles are preserved."}
+        </div>
+      </>
+    )
+  }
+
+  {
+    slug === "theming" && (
+      <>
+        <h2 id="global-theme">{isKo ? "전역 테마 (:root)" : "Global Theme (:root)"}</h2>
+        <p>
+          {isKo
+            ? "spectra.css 뒤에 자체 스타일시트를 로드하고 :root에서 --spectra-* 토큰을 재정의하면 사이트 전체 테마가 즉시 변경됩니다."
+            : "Load your override stylesheet after spectra.css and redefine --spectra-* tokens on :root."}
+        </p>
+        <CodeBlock
+          lang="css"
+          filename="theme.css"
+          locale={lang}
+          code={`:root {\n  --spectra-color-primary: #0284c7;\n  --spectra-color-primary-hover: #0369a1;\n  --spectra-color-primary-active: #075985;\n  --spectra-color-focus: rgb(2 132 199 / 20%);\n  --spectra-border-radius: 0.25rem;\n}`}
+        />
+
+        <h2 id="scoped-theme">{isKo ? "부분/중첩 테마" : "Scoped Container Theme"}</h2>
+        <p>
+          {isKo
+            ? "특정 섹션이나 카드에만 다른 테마를 적용하려면 해당 컨테이너에 직접 CSS 변수를 지정하세요."
+            : "To theme an isolated section or card, set --spectra-* tokens directly on that container element."}
+        </p>
+        <PreviewFrame
+          title={isKo ? "컨테이너 스코프 오버라이드" : "Container Scoped Override"}
+          bundles={["base"]}
+          minHeight={130}
+          lang={lang}
+          html={`<div class="card" style="padding:1rem;--spectra-color-primary:#e11d48;--spectra-color-primary-hover:#be123c;">
+  <div class="h6">Rose Scoped Card</div>
+  <button class="btn btn-primary btn-sm">Rose Primary</button>
+</div>`}
+        />
+
+        <h2 id="static-breakpoints">{isKo ? "정적 브레이크포인트" : "Static Breakpoints"}</h2>
+        <p>
+          {isKo
+            ? "CSS @media 조건에서는 var()를 사용할 수 없으므로 480px, 600px, 840px, 960px, 1280px, 1440px 레이아웃 분기점은 정적 값으로 유지됩니다."
+            : "Because CSS @media conditions cannot reference var(), layout breakpoints (480px, 600px, 840px, 960px, 1280px, 1440px) remain static CSS values."}
+        </p>
+      </>
+    )
+  }
+
+  {
+    slug === "migration" && (
+      <>
+        <h2 id="breaking-changes">{isKo ? "주요 변경 사항" : "Breaking Changes"}</h2>
+        <ul>
+          <li>
+            <strong>{isKo ? "파일명 변경" : "Renamed CSS files"}</strong>: <code>spectre*.css</code> → <code>spectra*.css</code>
+          </li>
+          <li>
+            <strong>{isKo ? "Sass API 제거" : "Sass API removed"}</strong>: <code>_variables.scss</code>, <code>_mixins.scss</code> {isKo ? "대신 표준 CSS 및 --spectra-* 토큰 사용" : "replaced by standard CSS and --spectra-* tokens"}
+          </li>
+          <li>
+            <strong>{isKo ? "구형 브라우저 지원 종료" : "Legacy browsers dropped"}</strong>: {isKo ? "IE10/11 및 EdgeHTML 지원 종료 (Safari 16.4+ 기준)" : "IE10/11 and EdgeHTML dropped in favor of modern CSS custom properties"}
+          </li>
+        </ul>
+
+        <h2 id="sass-to-tokens">{isKo ? "Sass 변수 → CSS 토큰" : "Sass Variables to CSS Tokens"}</h2>
+        <CodeBlock
+          lang="css"
+          filename="migration.css"
+          locale={lang}
+          code={`/* Before (Spectre Sass) */\n$primary-color: #059669;\n$border-radius: .2rem;\n\n/* After (Spectra Pure CSS) */\n:root {\n  --spectra-color-primary: #059669;\n  --spectra-border-radius: 0.2rem;\n}`}
+        />
+      </>
+    )
+  }
+
+  {
+    slug === "browsers" && (
+      <>
+        <h2 id="targets">{isKo ? "지원 브라우저" : "Supported Browsers"}</h2>
+        <div class="shell-table-wrap">
+          <table class="shell-table">
+            <thead>
+              <tr>
+                <th>Browser</th>
+                <th>Minimum Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Chrome / Edge</td><td>Last 2 major versions</td></tr>
+              <tr><td>Firefox</td><td>Last 2 major versions &amp; Firefox ESR</td></tr>
+              <tr><td>Safari / iOS Safari</td><td>16.4+</td></tr>
+              <tr><td>IE / EdgeHTML</td><td>Not supported</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="verification">{isKo ? "검증 범위" : "Verification Matrix"}</h2>
+        <p>
+          {isKo
+            ? "Chromium, Firefox, WebKit 환경에서 Playwright 기반 633개 시각·계산 스타일 회귀 테스트가 자동 검증됩니다."
+            : "Every CSS module is verified against legacy Spectre.css baselines with 633 automated Playwright checks across Chromium, Firefox, and WebKit."}
+        </p>
+      </>
+    )
+  }
+</DocsLayout>

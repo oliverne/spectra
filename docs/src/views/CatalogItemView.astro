@@ -1,0 +1,113 @@
+---
+import PreviewFrame from "../components/PreviewFrame.astro";
+import type { CatalogItem } from "../data/catalog/types";
+import { tokenValueMap } from "../data/tokens";
+import { type Locale, ui } from "../i18n/ui";
+import DocsLayout from "../layouts/DocsLayout.astro";
+
+interface Props {
+  lang: Locale;
+  item: CatalogItem;
+}
+
+const { lang, item } = Astro.props;
+const t = ui[lang];
+
+const bundleNames = item.bundles.map((b) =>
+  b === "base"
+    ? "spectra.css"
+    : b === "exp"
+      ? "spectra-exp.css"
+      : b === "icons"
+        ? "spectra-icons.css"
+        : "spectra-rtl.css",
+);
+
+const headings = [
+  { id: "examples", text: t.docs.examplesHeading },
+  ...(item.classes.length > 0 ? [{ id: "classes", text: t.docs.classesHeading }] : []),
+  ...(item.tokens.length > 0 ? [{ id: "tokens", text: t.docs.tokensHeading }] : []),
+];
+---
+
+<DocsLayout
+  title={item.title[lang]}
+  description={item.summary[lang]}
+  categoryLabel={t.categories[item.category]}
+  badge={bundleNames.join(" + ")}
+  lang={lang}
+  headings={headings}
+>
+  <p>{item.description[lang]}</p>
+
+  <h2 id="examples">{t.docs.examplesHeading}</h2>
+  {
+    item.examples.map((ex) => (
+      <section>
+        <h3>{ex.title[lang]}</h3>
+        {ex.description && <p>{ex.description[lang]}</p>}
+        <PreviewFrame
+          title={ex.title[lang]}
+          html={ex.html}
+          bundles={ex.bundles || item.bundles}
+          minHeight={ex.minHeight || 140}
+          rtl={ex.rtl || false}
+          extraCss={ex.extraCss || ""}
+          lang={lang}
+        />
+      </section>
+    ))
+  }
+
+  {
+    item.classes.length > 0 && (
+      <>
+        <h2 id="classes">{t.docs.classesHeading}</h2>
+        <div class="shell-table-wrap">
+          <table class="shell-table">
+            <thead>
+              <tr>
+                <th>{t.docs.classCol}</th>
+                <th>{t.docs.descriptionCol}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {item.classes.map((cls) => (
+                <tr>
+                  <td><code>{cls.name}</code></td>
+                  <td>{cls.description[lang]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
+
+  {
+    item.tokens.length > 0 && (
+      <>
+        <h2 id="tokens">{t.docs.tokensHeading}</h2>
+        <div class="shell-table-wrap">
+          <table class="shell-table">
+            <thead>
+              <tr>
+                <th>{t.docs.tokenCol}</th>
+                <th>{t.docs.defaultCol}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {item.tokens.map((tok) => (
+                <tr>
+                  <td><code>{tok}</code></td>
+                  <td><code>{tokenValueMap[tok] || "inherited"}</code></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )
+  }
+</DocsLayout>

@@ -12,7 +12,10 @@
   },
   "scripts": {
     "build:phase1": "node scripts/build-css.mts",
-    "check:phase1": "biome check biome.json package.json playwright.config.mts vitest.config.mts scripts tests src/spectra.css src/spectra-exp.css src/spectra-icons.css src/tokens.css src/base src/components src/layout src/utilities src/icons src/experimentals docs/src/css",
+    "build:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs build",
+    "dev:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs dev",
+    "preview:docs": "pnpm --filter @spectra/docs preview",
+    "check:phase1": "biome check biome.json package.json playwright.config.mts vitest.config.mts scripts tests src/spectra.css src/spectra-exp.css src/spectra-icons.css src/spectra-rtl.css src/tokens.css src/base src/components src/layout src/utilities src/icons src/experimentals",
     "migrate:css": "node scripts/css-migration.mts",
     "test": "vitest run",
     "test:visual": "pnpm build:phase1 && playwright test -c playwright.config.mts"

@@ -1,0 +1,70 @@
+---
+import Sidebar from "../components/Sidebar.astro";
+import TableOfContents, { type TocHeading } from "../components/TableOfContents.astro";
+import { getPrevNext } from "../data/navigation";
+import { type Locale, ui } from "../i18n/ui";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  categoryLabel: string;
+  badge?: string;
+  lang: Locale;
+  headings?: TocHeading[];
+}
+
+const { title, description, categoryLabel, badge, lang, headings = [] } = Astro.props;
+const t = ui[lang];
+const { prev, next } = getPrevNext(lang, Astro.url.pathname);
+---
+
+<BaseLayout title={`${title} — Spectra`} description={description} lang={lang} showSidebarToggle={true}>
+  <div class="docs-grid">
+    <Sidebar lang={lang} />
+
+    <main class="docs-main">
+      <div class="docs-breadcrumbs">
+        <span>{t.nav.docs}</span>
+        <span>/</span>
+        <span>{categoryLabel}</span>
+        <span>/</span>
+        <span>{title}</span>
+      </div>
+
+      <div class="docs-title-row">
+        <h1 class="docs-title">{title}</h1>
+        {badge && <span class="shell-badge shell-badge-brand">{badge}</span>}
+      </div>
+
+      {description && <p class="docs-lead">{description}</p>}
+
+      <div class="docs-prose">
+        <slot />
+      </div>
+
+      <nav class="docs-pager" aria-label="Pagination">
+        {
+          prev ? (
+            <a class="docs-pager-card" href={prev.href}>
+              <span class="docs-pager-label">← {t.docs.previous}</span>
+              <span class="docs-pager-title">{prev.label}</span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+        {
+          next && (
+            <a class="docs-pager-card docs-pager-next" href={next.href}>
+              <span class="docs-pager-label">{t.docs.next} →</span>
+              <span class="docs-pager-title">{next.label}</span>
+            </a>
+          )
+        }
+      </nav>
+    </main>
+
+    <TableOfContents lang={lang} headings={headings} />
+  </div>
+</BaseLayout>

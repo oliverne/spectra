@@ -1,6 +1,9 @@
 .idea/
 node_modules/
 /build/
+/docs/dist/
+/docs/.astro/
+/docs/public/spectra/
 /test-results/
 /playwright-report/
 yarn.lock

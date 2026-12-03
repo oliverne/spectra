@@ -1,0 +1,33 @@
+---
+import { type Locale, ui } from "../i18n/ui";
+
+export interface TocHeading {
+  id: string;
+  text: string;
+}
+
+interface Props {
+  lang: Locale;
+  headings: TocHeading[];
+}
+
+const { lang, headings } = Astro.props;
+const t = ui[lang];
+---
+
+{
+  headings.length > 0 && (
+    <aside class="docs-toc" aria-label={t.docs.onThisPage}>
+      <p class="docs-toc-title">{t.docs.onThisPage}</p>
+      <ul class="docs-toc-list">
+        {headings.map((h) => (
+          <li>
+            <a class="docs-toc-link" href={`#${h.id}`}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}

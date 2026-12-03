@@ -1,0 +1,235 @@
+---
+import PreviewFrame from "../components/PreviewFrame.astro";
+import ThemeBar from "../components/ThemeBar.astro";
+import { allTokens } from "../data/tokens";
+import { type Locale, ui } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isKo = lang === "ko";
+const t = ui[lang];
+
+const previewHtml = `<div style="display:grid;gap:1rem;">
+  <div style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;">
+    <button class="btn btn-primary">Primary Button</button>
+    <button class="btn">Default Button</button>
+    <span class="label label-primary">Primary Label</span>
+    <span class="badge" data-badge="5">Badge</span>
+  </div>
+  <div class="form-group" style="max-width:22rem;margin:0;">
+    <label class="form-label">Live Token Input</label>
+    <input class="form-input" type="text" value="Custom --spectra-* tokens" />
+  </div>
+  <div class="bar"><div class="bar-item" style="width:68%;">68%</div></div>
+  <div class="toast toast-primary">Runtime CSS variables applied with zero rebuild.</div>
+</div>`;
+---
+
+<BaseLayout
+  title={isKo ? "디자인 토큰 — Spectra" : "Design Tokens — Spectra"}
+  lang={lang}
+>
+  <section class="section-block">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <span class="shell-badge shell-badge-brand">{allTokens.length} Tokens</span>
+          <h1 class="docs-title" style="margin-top:0.5rem;">
+            {isKo ? "라이브 토큰 커스터마이저" : "Live Token Customizer"}
+          </h1>
+          <p class="section-subtitle">
+            {
+              isKo
+                ? "아래 컨트롤로 --spectra-* 커스텀 프로퍼티를 실시간 조정하고 생성된 CSS 스니펫을 바로 복사하세요."
+                : "Adjust --spectra-* custom properties in real time and copy the generated CSS override snippet."
+            }
+          </p>
+        </div>
+        <ThemeBar lang={lang} />
+      </div>
+
+      <div class="customizer-grid">
+        <div class="customizer-panel" data-token-customizer>
+          <div class="control-group">
+            <label class="control-label" for="tok-primary">
+              <span>--spectra-color-primary</span>
+              <span data-val-primary>#5755d9</span>
+            </label>
+            <input id="tok-primary" class="control-input" type="color" value="#5755d9" data-tok-input="--spectra-color-primary" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="tok-radius">
+              <span>--spectra-border-radius</span>
+              <span data-val-radius>0.1rem</span>
+            </label>
+            <input id="tok-radius" class="control-input" type="range" min="0" max="0.75" step="0.05" value="0.1" data-tok-input="--spectra-border-radius" data-unit="rem" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="tok-font">
+              <span>--spectra-font-size</span>
+              <span data-val-font>0.8rem</span>
+            </label>
+            <input id="tok-font" class="control-input" type="range" min="0.7" max="1.0" step="0.05" value="0.8" data-tok-input="--spectra-font-size" data-unit="rem" />
+          </div>
+
+          <div class="control-group" style="margin-bottom:0.75rem;">
+            <div class="control-label"><span>Generated CSS</span></div>
+            <pre
+              data-generated-css
+              style="margin:0;padding:0.75rem;border-radius:0.375rem;border:1px solid var(--shell-border);background:var(--shell-bg);font-size:0.75rem;overflow-x:auto;"
+            >:root &#123;
+  --spectra-color-primary: #5755d9;
+  --spectra-border-radius: 0.1rem;
+  --spectra-font-size: 0.8rem;
+&#125;</pre>
+          </div>
+
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="shell-btn shell-btn-primary shell-btn-sm" data-copy-generated>
+              {t.preview.copy} CSS
+            </button>
+            <button type="button" class="shell-btn shell-btn-sm" data-reset-tokens>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <PreviewFrame
+            title={isKo ? "실시간 토큰 적용 프리뷰" : "Live Token Preview"}
+            html={previewHtml}
+            bundles={["base"]}
+            minHeight={270}
+            lang={lang}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="border-bottom:0;">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">
+            {isKo ? "전체 --spectra-* 토큰 레퍼런스" : "Complete --spectra-* Token Reference"}
+          </h2>
+          <p class="section-subtitle">
+            {
+              isKo
+                ? "src/tokens.css에서 빌드 시 자동으로 추출한 모든 공개 디자인 토큰 목록입니다."
+                : "Automatically extracted at build time from src/tokens.css."
+            }
+          </p>
+        </div>
+        <input
+          type="search"
+          class="control-input"
+          style="max-width:18rem;"
+          placeholder={isKo ? "토큰 이름 또는 값 필터..." : "Filter token name or value..."}
+          data-token-filter
+        />
+      </div>
+
+      <div class="shell-table-wrap">
+        <table class="shell-table" data-token-table>
+          <thead>
+            <tr>
+              <th>{t.docs.tokenCol}</th>
+              <th>{t.docs.defaultCol}</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              allTokens.map((tok) => (
+                <tr data-token-row={`${tok.name} ${tok.value} ${tok.category}`.toLowerCase()}>
+                  <td><code>{tok.name}</code></td>
+                  <td><code>{tok.value}</code></td>
+                  <td><span class="shell-badge">{tok.category}</span></td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const primaryInput = document.querySelector<HTMLInputElement>("#tok-primary");
+  const radiusInput = document.querySelector<HTMLInputElement>("#tok-radius");
+  const fontInput = document.querySelector<HTMLInputElement>("#tok-font");
+  const outputPre = document.querySelector<HTMLElement>("[data-generated-css]");
+  const copyBtn = document.querySelector<HTMLButtonElement>("[data-copy-generated]");
+  const resetBtn = document.querySelector<HTMLButtonElement>("[data-reset-tokens]");
+
+  function applyCustomTokens() {
+    const primary = primaryInput?.value || "#5755d9";
+    const radius = `${radiusInput?.value || "0.1"}rem`;
+    const font = `${fontInput?.value || "0.8"}rem`;
+
+    const primaryLabel = document.querySelector("[data-val-primary]");
+    const radiusLabel = document.querySelector("[data-val-radius]");
+    const fontLabel = document.querySelector("[data-val-font]");
+    if (primaryLabel) primaryLabel.textContent = primary;
+    if (radiusLabel) radiusLabel.textContent = radius;
+    if (fontLabel) fontLabel.textContent = font;
+
+    const vars: Record<string, string> = {
+      "--spectra-color-primary": primary,
+      "--spectra-color-primary-hover": primary,
+      "--spectra-color-primary-active": primary,
+      "--spectra-color-primary-dark": primary,
+      "--spectra-color-text-primary": primary,
+      "--spectra-border-radius": radius,
+      "--spectra-font-size": font,
+    };
+
+    if (outputPre) {
+      outputPre.textContent = `:root {\n  --spectra-color-primary: ${primary};\n  --spectra-border-radius: ${radius};\n  --spectra-font-size: ${font};\n}`;
+    }
+
+    window.dispatchEvent(new CustomEvent("spectra-theme", { detail: { preset: "custom", vars } }));
+  }
+
+  primaryInput?.addEventListener("input", applyCustomTokens);
+  radiusInput?.addEventListener("input", applyCustomTokens);
+  fontInput?.addEventListener("input", applyCustomTokens);
+
+  resetBtn?.addEventListener("click", () => {
+    if (primaryInput) primaryInput.value = "#5755d9";
+    if (radiusInput) radiusInput.value = "0.1";
+    if (fontInput) fontInput.value = "0.8";
+    applyCustomTokens();
+    window.dispatchEvent(new CustomEvent("spectra-theme", { detail: { preset: "default", vars: {} } }));
+  });
+
+  copyBtn?.addEventListener("click", async () => {
+    if (!outputPre) return;
+    try {
+      await navigator.clipboard.writeText(outputPre.textContent || "");
+      const old = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtn.textContent = old;
+      }, 1400);
+    } catch {}
+  });
+
+  const filterInput = document.querySelector<HTMLInputElement>("[data-token-filter]");
+  filterInput?.addEventListener("input", () => {
+    const q = filterInput.value.trim().toLowerCase();
+    for (const row of document.querySelectorAll<HTMLElement>("[data-token-row]")) {
+      const hay = row.dataset.tokenRow || "";
+      row.style.display = !q || hay.includes(q) ? "" : "none";
+    }
+  });
+</script>

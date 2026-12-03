@@ -1,0 +1,146 @@
+---
+import CodeBlock from "../components/CodeBlock.astro";
+import { spectraIcons } from "../data/icons";
+import type { Locale } from "../i18n/ui";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isKo = lang === "ko";
+---
+
+<BaseLayout title={isKo ? "아이콘 — Spectra" : "Icons — Spectra"} lang={lang}>
+  <link rel="stylesheet" href="/spectra/spectra-icons.css" />
+
+  <section class="section-block" style="border-bottom:0;">
+    <div class="shell-container">
+      <div class="section-header">
+        <div>
+          <span class="shell-badge shell-badge-brand">Standalone · 1.8 kB gzip</span>
+          <h1 class="docs-title" style="margin-top:0.5rem;">
+            {isKo ? "Spectra 순수 CSS 아이콘" : "Spectra Pure CSS Icons"}
+          </h1>
+          <p class="section-subtitle">
+            {
+              isKo
+                ? "SVG나 웹폰트 없이 CSS만으로 그려진 39개 아이콘입니다. spectra-icons.css는 기본 번들 없이 단독으로 사용할 수 있습니다. 클릭하면 HTML이 복사됩니다."
+                : "39 pure CSS icons with zero SVG or icon-font dependencies. spectra-icons.css works standalone without spectra.css. Click any icon to copy its HTML."
+            }
+          </p>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;margin-bottom:1.5rem;">
+        <input
+          type="search"
+          class="control-input"
+          style="max-width:18rem;"
+          placeholder={isKo ? "아이콘 검색 (예: arrow, search)..." : "Search icons (e.g. arrow, search)..."}
+          data-icon-search
+        />
+        <div class="theme-bar" data-icon-groups>
+          <button type="button" class="theme-pill" data-group="all" aria-pressed="true">All ({spectraIcons.length})</button>
+          <button type="button" class="theme-pill" data-group="navigation" aria-pressed="false">Navigation</button>
+          <button type="button" class="theme-pill" data-group="action" aria-pressed="false">Action</button>
+          <button type="button" class="theme-pill" data-group="object" aria-pressed="false">Object</button>
+        </div>
+        <select class="control-input" style="width:auto;" data-icon-size aria-label="Icon size">
+          <option value="">1x (Default)</option>
+          <option value="icon-2x" selected>2x</option>
+          <option value="icon-3x">3x</option>
+          <option value="icon-4x">4x</option>
+        </select>
+        <span class="shell-badge" data-icon-toast style="display:none;">Copied!</span>
+      </div>
+
+      <div class="icons-grid" style="margin-bottom:2rem;">
+        {
+          spectraIcons.map((icon) => (
+            <button
+              type="button"
+              class="icon-tile"
+              data-icon-card
+              data-icon-name={icon.name}
+              data-icon-group={icon.group}
+              data-icon-search-text={`${icon.name} ${icon.group} ${icon.keywords}`.toLowerCase()}
+            >
+              <span style="display:flex;align-items:center;justify-content:center;height:2.75rem;font-size:20px;">
+                <i class={`icon icon-2x ${icon.name}`} data-icon-glyph />
+              </span>
+              <span class="icon-tile-name">.{icon.name}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <CodeBlock
+        lang="html"
+        filename="Standalone usage"
+        locale={lang}
+        code={`<link rel="stylesheet" href="spectra-icons.min.css" />\n<i class="icon icon-2x icon-search"></i>`}
+      />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const searchEl = document.querySelector<HTMLInputElement>("[data-icon-search]");
+  const sizeEl = document.querySelector<HTMLSelectElement>("[data-icon-size]");
+  const toastEl = document.querySelector<HTMLElement>("[data-icon-toast]");
+  let activeGroup = "all";
+
+  function filterIcons() {
+    const q = (searchEl?.value || "").trim().toLowerCase();
+    for (const card of document.querySelectorAll<HTMLElement>("[data-icon-card]")) {
+      const group = card.dataset.iconGroup || "";
+      const hay = card.dataset.iconSearchText || "";
+      const matchesGroup = activeGroup === "all" || group === activeGroup;
+      const matchesQuery = !q || hay.includes(q);
+      card.style.display = matchesGroup && matchesQuery ? "" : "none";
+    }
+  }
+
+  searchEl?.addEventListener("input", filterIcons);
+
+  document.querySelector("[data-icon-groups]")?.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-group]");
+    if (!btn) return;
+    activeGroup = btn.dataset.group || "all";
+    for (const b of document.querySelectorAll<HTMLButtonElement>("[data-group]")) {
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    }
+    filterIcons();
+  });
+
+  sizeEl?.addEventListener("change", () => {
+    const sizeClass = sizeEl.value;
+    for (const card of document.querySelectorAll<HTMLElement>("[data-icon-card]")) {
+      const name = card.dataset.iconName || "";
+      const glyph = card.querySelector("[data-icon-glyph]");
+      if (glyph) {
+        glyph.className = ["icon", sizeClass, name].filter(Boolean).join(" ");
+      }
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>("[data-icon-card]");
+    if (!card) return;
+    const name = card.dataset.iconName || "";
+    const sizeClass = sizeEl?.value || "";
+    const snippet = `<i class="${["icon", sizeClass, name].filter(Boolean).join(" ")}"></i>`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      if (toastEl) {
+        toastEl.textContent = `Copied: ${snippet}`;
+        toastEl.style.display = "inline-flex";
+        setTimeout(() => {
+          toastEl.style.display = "none";
+        }, 1600);
+      }
+    } catch {}
+  });
+</script>
