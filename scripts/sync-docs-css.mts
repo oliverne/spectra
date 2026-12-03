@@ -4,19 +4,19 @@ import { fileURLToPath } from "node:url";
 import { buildAll } from "./build-css.mts";
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const phaseOneOutput = path.join(repositoryRoot, "build/phase-01");
+const distOutput = path.join(repositoryRoot, "dist");
 const docsSpectraOutput = path.join(repositoryRoot, "docs/public/spectra");
 
 export async function syncDocsCss() {
   await buildAll();
   await mkdir(docsSpectraOutput, { recursive: true });
 
-  const entries = await readdir(phaseOneOutput);
+  const entries = await readdir(distOutput);
   const cssFiles = entries.filter((name) => name.endsWith(".css"));
 
   await Promise.all(
     cssFiles.map((file) =>
-      copyFile(path.join(phaseOneOutput, file), path.join(docsSpectraOutput, file)),
+      copyFile(path.join(distOutput, file), path.join(docsSpectraOutput, file)),
     ),
   );
 

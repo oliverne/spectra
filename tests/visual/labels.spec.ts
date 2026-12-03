@@ -37,8 +37,8 @@ let spectraCss: string;
 
 test.beforeAll(async () => {
   [legacyCss, spectraCss] = await Promise.all([
-    readFile("dist/spectre.css", "utf8"),
-    readFile("build/phase-01/spectra.css", "utf8"),
+    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
+    readFile("dist/spectra.css", "utf8"),
   ]);
 });
 

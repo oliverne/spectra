@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { buildAll, buildCss, buildEntry } from "../../scripts/build-css.mts";
 
-const phaseOneEntries = [
+const cssEntries = [
   "src/spectra.css",
   "src/spectra-exp.css",
   "src/spectra-icons.css",
@@ -23,7 +23,7 @@ function covers(result: { map: Buffer }, sourceFile: string) {
   return mappedSources(result).some((source) => source.endsWith(sourceFile));
 }
 
-describe("Phase 1 CSS build", () => {
+describe("Spectra CSS build", () => {
   test("bundles imports, preserves licenses, and maps to component sources", async () => {
     const result = await buildCss();
     const css = result.css.toString();
@@ -34,7 +34,7 @@ describe("Phase 1 CSS build", () => {
 
     expect(css).not.toMatch(/@import\s/);
     expect(minified).not.toMatch(/@import\s/);
-    expect(css).toContain("Spectra v0.1.0-dev");
+    expect(css).toContain("Spectra v0.1.0");
     expect(css).toContain("Derived from Spectre.css v0.5.9");
     expect(minified).toContain("MIT License");
     for (const sourceFile of [
@@ -114,7 +114,7 @@ describe("Phase 1 CSS build", () => {
   });
 
   test("keeps the legacy distribution baseline unchanged", async () => {
-    const distribution = await readFile("dist/spectre.css");
+    const distribution = await readFile("tests/fixtures/legacy/spectre.css");
 
     expect(distribution.byteLength).toBe(62_359);
     expect(createHash("sha256").update(distribution).digest("hex")).toBe(
@@ -125,12 +125,12 @@ describe("Phase 1 CSS build", () => {
   test("keeps the legacy experimental and RTL baselines unchanged", async () => {
     const baselines = [
       {
-        path: "dist/spectre-exp.css",
+        path: "tests/fixtures/legacy/spectre-exp.css",
         bytes: 27_587,
         sha256: "5bcabb6c9a379b041f31091a22a565b1a4ae532c3406c37e971d8b49ade1abcd",
       },
       {
-        path: "dist/spectre-icons.css",
+        path: "tests/fixtures/legacy/spectre-icons.css",
         bytes: 10_616,
         sha256: "d72b236a82ad3e67585136a922eff2e1fdb83d4e78ae9e1c9b5e6f545a817cad",
       },
@@ -151,11 +151,11 @@ describe("Phase 1 CSS build", () => {
   });
 });
 
-describe("Phase 4 CSS entries", () => {
+describe("Spectra CSS entries", () => {
   test("builds every entry with file names derived from the entry basename", async () => {
     const results = await buildAll();
 
-    expect(results.map((result) => result.entry)).toEqual(phaseOneEntries);
+    expect(results.map((result) => result.entry)).toEqual(cssEntries);
     const [base, experimentals, icons, rtl] = results;
 
     expect(covers(base, "src/tokens.css")).toBe(true);
@@ -195,7 +195,7 @@ describe("Phase 4 CSS entries", () => {
 
     for (const name of ["spectra", "spectra-exp", "spectra-icons", "spectra-rtl"]) {
       for (const suffix of [".css", ".css.map", ".min.css"]) {
-        await expect(access(`build/phase-01/${name}${suffix}`)).resolves.toBeUndefined();
+        await expect(access(`dist/${name}${suffix}`)).resolves.toBeUndefined();
       }
     }
   });
@@ -222,7 +222,37 @@ describe("Phase 4 CSS entries", () => {
     expect(css).toContain("left: auto");
     expect(css).toContain("translateX(100%)");
     expect(css).not.toContain(".icon-arrow-up");
-    expect(css).toContain("Spectra RTL v0.1.0-dev");
+    expect(css).toContain("Spectra RTL v0.1.0");
+  });
+
+  test("defines spectra.css package distribution contract without legacy spectre outputs", async () => {
+    const pkg = JSON.parse(await readFile("package.json", "utf8")) as {
+      name: string;
+      version: string;
+      main: string;
+      style: string;
+      files: string[];
+      contributors: Array<{ name: string }>;
+    };
+
+    expect(pkg.name).toBe("spectra.css");
+    expect(pkg.main).toBe("dist/spectra.css");
+    expect(pkg.style).toBe("dist/spectra.css");
+    expect(pkg.files).toEqual(
+      expect.arrayContaining(["dist/", "src/", "LICENSE", "README.md", "CHANGELOG.md"]),
+    );
+    expect(pkg.contributors.some((c) => c.name === "Yan Zhu")).toBe(true);
+
+    for (const legacyFile of [
+      "dist/spectre.css",
+      "dist/spectre.min.css",
+      "dist/spectre-exp.css",
+      "dist/spectre-exp.min.css",
+      "dist/spectre-icons.css",
+      "dist/spectre-icons.min.css",
+    ]) {
+      await expect(access(legacyFile)).rejects.toThrow();
+    }
   });
 
   test("builds every entry byte-identically from the same input", async () => {

@@ -2,7 +2,7 @@
 
 갱신일: 2026-12-03
 
-이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 직전 범위는 [Phase 05 문서](phase-05-docs-build.md)이고, 다음은 Phase 06(구 도구 제거·CI·배포물 계약 확정)다. Phase 05(Astro 문서 사이트 + `README.md`)는 2026-12-03에 완료됐다.
+이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 완료된 최종 범위는 [Phase 06 문서](phase-06-cleanup-release.md)다. Phase 01–06은 2026-12-03에 모두 완료됐다.
 
 ## 새 컨텍스트 시작 순서
 
@@ -125,7 +125,7 @@ build/migration/{layout,hero,navbar,typography,asian,tables,media,forms,labels,c
 
 ## 즉시 재개할 작업
 
-Phase 05가 완료됐다. 다음은 Phase 06(구 Gulp/Sass 도구 제거·CI·npm 식별자 및 `package.json` `main` 확정·clean install/pack 검증)의 실행 문서(`planning/phase-06-cleanup-release.md`)를 작성하고 진입 조건·쓰기 범위·완료 조건을 확정한 뒤 착수하는 것이다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.
+Phase 01–06(Pure CSS 전환, Astro 문서 사이트, 구 Gulp/Sass/SCSS 제거, `spectra.css` 정식 배포 구성, CI 워크플로우)이 모두 완료됐다. 원격 저장소 `push`, npm `publish`, Safari/iOS Safari 16.4 실기기 검증은 별도 요청 시 진행한다.
 
 ## 다음 인계 때 갱신할 내용
 

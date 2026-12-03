@@ -1,6 +1,6 @@
 # Spectra — Pure CSS 전환 계획
 
-상태: Phase 01·02·03·04 완료 · 갱신일: 2026-12-02
+상태: Phase 01–06 완료 · 갱신일: 2026-12-03
 
 ## 목표와 범위
 
@@ -136,8 +136,8 @@ watch는 CSS import 의존 파일과 Pug include 변경을 반영해야 한다. 
 | 02 (완료) | 기본 요소·forms·layout·utilities 전환 | 기존 클래스와 responsive 경계 유지, 토큰 변경의 실제 반영 검증 |
 | 03 (완료) | 나머지 기본 컴포넌트 전환 | 기본 번들 전체 pure CSS 전환, 상태별 시각 회귀 확인 |
 | 04 (완료) | experimentals·icons·RTL 전환 | 반복 선택자 범위, 아이콘 단독 사용, RTL 합본·동작 검증 |
-| 05 (다음) | 문서 CSS·Pug 빌드·watch·사용 안내 교체 | 문서 사이트 전체 재생성 가능, Spectra 명칭·출처·새 CSS 경로 및 Sass/Gulp 대체 안내 반영 |
-| 06 | 구 도구 제거·CI·배포물 계약 확정 | npm 식별자·main·메타데이터 정비, Gulp/Sass 및 구 산출물 제거, clean install/build/check/test 및 pack 검증 |
+| 05 (완료) | 문서 CSS·Astro 빌드·사용 안내 교체 | 문서 사이트 전체 재생성 가능, Spectra 명칭·출처·새 CSS 경로 및 Sass/Gulp 대체 안내 반영 |
+| 06 (완료) | 구 도구 제거·CI·배포물 계약 확정 | `spectra.css` 식별자·`main`·메타데이터 정비, Gulp/Sass 및 구 산출물 제거, clean install/build/check/test/visual 및 pack 검증 |
 
 ## 이후 단계 실행 로드맵
 

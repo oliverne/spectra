@@ -1,56 +1,70 @@
 {
-  "name": "spectre.css",
-  "version": "0.5.9",
-  "homepage": "http://picturepan2.github.io/spectre",
-  "author": "Yan Zhu <picturepan2@hotmail.com>",
-  "description": "Spectre.css: A lightweight, responsive and modern CSS framework",
-  "main": "dist/spectre.css",
+  "name": "spectra.css",
+  "version": "0.1.0",
+  "homepage": "https://github.com/oliverne/spectra#readme",
+  "author": "Spectra Contributors",
+  "contributors": [
+    {
+      "name": "Yan Zhu",
+      "email": "picturepan2@hotmail.com",
+      "url": "https://github.com/picturepan2/spectre"
+    }
+  ],
+  "description": "Spectra: A lightweight, responsive, pure CSS framework derived from Spectre.css",
+  "main": "dist/spectra.css",
+  "style": "dist/spectra.css",
+  "exports": {
+    ".": "./dist/spectra.css",
+    "./dist/*": "./dist/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "packageManager": "pnpm@12.5.1",
   "engines": {
     "node": ">=24 <25",
     "pnpm": ">=12 <13"
   },
   "scripts": {
-    "build:phase1": "node scripts/build-css.mts",
+    "build": "node scripts/build-css.mts",
     "build:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs build",
     "dev:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs dev",
     "preview:docs": "pnpm --filter @spectra/docs preview",
-    "check:phase1": "biome check biome.json package.json playwright.config.mts vitest.config.mts scripts tests src/spectra.css src/spectra-exp.css src/spectra-icons.css src/spectra-rtl.css src/tokens.css src/base src/components src/layout src/utilities src/icons src/experimentals",
-    "migrate:css": "node scripts/css-migration.mts",
+    "check": "biome check biome.json package.json playwright.config.mts vitest.config.mts scripts tests src",
     "test": "vitest run",
-    "test:visual": "pnpm build:phase1 && playwright test -c playwright.config.mts"
+    "test:visual": "pnpm build && playwright test -c playwright.config.mts"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/picturepan2/spectre.git"
+    "url": "https://github.com/oliverne/spectra.git"
   },
   "license": "MIT",
   "keywords": [
     "css",
+    "pure-css",
+    "css-variables",
+    "design-tokens",
     "framework",
     "flexbox",
     "responsive",
     "mobile-friendly",
     "front-end",
-    "sass",
-    "modern"
+    "modern",
+    "spectra"
   ],
   "bugs": {
-    "url": "https://github.com/picturepan2/spectre/issues"
+    "url": "https://github.com/oliverne/spectra/issues"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
     "@playwright/test": "1.63.0",
     "browserslist": "4.26.3",
-    "gulp": "^4.0.2",
-    "gulp-autoprefixer": "^7.0.1",
-    "gulp-clean-css": "^4.3.0",
-    "gulp-csscomb": "^3.1.0",
-    "gulp-pug": "^4.0.1",
-    "gulp-rename": "^2.0.0",
-    "gulp-sass": "^4.1.0",
-    "jstransformer-highlight": "^2.0.0",
-    "jstransformer-markdown-it": "^2.1.0",
     "lightningcss": "1.33.0",
     "vitest": "5.0.1"
   },

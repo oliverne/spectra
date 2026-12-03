@@ -73,10 +73,10 @@ let spectraBundle: string;
 
 test.beforeAll(async () => {
   [legacyBase, legacyBundle, spectraBase, spectraBundle] = await Promise.all([
-    readFile("dist/spectre.css", "utf8"),
-    readFile("dist/spectre-exp.css", "utf8"),
-    readFile("build/phase-01/spectra.css", "utf8"),
-    readFile("build/phase-01/spectra-exp.css", "utf8"),
+    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
+    readFile("tests/fixtures/legacy/spectre-exp.css", "utf8"),
+    readFile("dist/spectra.css", "utf8"),
+    readFile("dist/spectra-exp.css", "utf8"),
   ]);
 });
 

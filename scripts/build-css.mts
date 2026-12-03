@@ -20,7 +20,7 @@ export type EntryBuild = {
 
 // Build order is fixed: every entry resolves its imports from source, so the bundles never
 // consume each other's output.
-export const phaseOneEntries = [
+export const cssEntries = [
   "src/spectra.css",
   "src/spectra-exp.css",
   "src/spectra-icons.css",
@@ -58,7 +58,7 @@ async function collectSourceUnits(
 
     const importPath = match[1];
     if (!importPath.startsWith(".")) {
-      throw new Error(`Only relative CSS imports are supported in Phase 1: ${importPath}`);
+      throw new Error(`Only relative CSS imports are supported: ${importPath}`);
     }
     const importedFilename = path.resolve(path.dirname(filename), importPath);
     units.push(...(await collectSourceUnits(importedFilename, [...ancestors, filename])));
@@ -75,7 +75,7 @@ async function collectSourceUnits(
 
 export async function buildCss(options: BuildOptions = {}): Promise<EntryBuild> {
   const entry = path.resolve(repositoryRoot, options.entry ?? "src/spectra.css");
-  const outputDirectory = path.resolve(repositoryRoot, options.outputDirectory ?? "build/phase-01");
+  const outputDirectory = path.resolve(repositoryRoot, options.outputDirectory ?? "dist");
   const outputName = path.basename(entry, ".css");
   const targets = browserslistToTargets(browserslist(undefined, { path: repositoryRoot }));
 
@@ -140,7 +140,7 @@ export async function buildEntry(entry: string, outputDirectory: string) {
 
 export async function buildAll(options: { outputDirectory?: string } = {}) {
   const results: EntryBuild[] = [];
-  for (const entry of phaseOneEntries) {
+  for (const entry of cssEntries) {
     results.push(await buildCss({ entry, outputDirectory: options.outputDirectory }));
   }
   return results;
@@ -150,7 +150,7 @@ const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1]
 if (invokedPath === import.meta.url) {
   for (const result of await buildAll()) {
     process.stdout.write(
-      `Built build/phase-01/${path.basename(result.entry)} (${result.css.byteLength} bytes, minified ${result.minifiedCss.byteLength} bytes)\n`,
+      `Built dist/${path.basename(result.entry)} (${result.css.byteLength} bytes, minified ${result.minifiedCss.byteLength} bytes)\n`,
     );
   }
 }

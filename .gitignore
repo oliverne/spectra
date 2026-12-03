@@ -9,14 +9,7 @@ node_modules/
 yarn.lock
 package-lock.json
 .*
-!.csscomb.json
+!.github/
 !.gitignore
 !.gitattributes
-!.hound.yml
-!.scss-lint.yml
 !.node-version
-!/.agents/
-/.agents/*
-!/.agents/skills/
-/.agents/skills/*
-!/.agents/skills/spectra-css-migration/

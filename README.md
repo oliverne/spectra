@@ -1,23 +1,38 @@
 # Spectra
 
-**Spectra** is a lightweight, responsive, pure CSS UI framework derived from [Spectre.css](https://github.com/picturepan2/spectre) v0.5.9.
+**Spectra** (`spectra.css`) is a lightweight, responsive, pure CSS UI framework derived from [Spectre.css](https://github.com/picturepan2/spectre) v0.5.9.
 
 - **Pure Standard CSS** — No Sass compiler, no cascade layers, and zero JavaScript runtime required.
 - **Runtime Design Tokens (`--spectra-*`)** — Customize colors, spacing, typography, radii, and shadows globally on `:root` or per-container without rebuilding.
 - **Preserved Public Classes** — Keeps Spectre.css class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) and default visual appearance.
 - **Four Modular Bundles** — `spectra.css` (core), `spectra-exp.css` (12 CSS-only experimentals), `spectra-icons.css` (standalone pure CSS icons), and `spectra-rtl.css` (RTL bundle).
 
-## Bundles & Usage
+## Installation & Usage
 
-Include the core stylesheet (and optional add-ons) in your HTML `<head>`:
+Install via pnpm / npm:
+
+```bash
+pnpm add spectra.css
+```
+
+Import from your bundler or CSS:
+
+```css
+@import "spectra.css";
+/* Optional add-ons */
+@import "spectra.css/dist/spectra-exp.min.css";
+@import "spectra.css/dist/spectra-icons.min.css";
+```
+
+Or include the built files from `dist/` in your HTML `<head>`:
 
 ```html
-<link rel="stylesheet" href="spectra.min.css" />
+<link rel="stylesheet" href="dist/spectra.min.css" />
 <!-- Optional add-ons -->
-<link rel="stylesheet" href="spectra-exp.min.css" />
-<link rel="stylesheet" href="spectra-icons.min.css" />
+<link rel="stylesheet" href="dist/spectra-exp.min.css" />
+<link rel="stylesheet" href="dist/spectra-icons.min.css" />
 <!-- Or RTL combined bundle -->
-<link rel="stylesheet" href="spectra-rtl.min.css" />
+<link rel="stylesheet" href="dist/spectra-rtl.min.css" />
 ```
 
 ## Runtime Theming with `--spectra-*`
@@ -48,10 +63,10 @@ Requires **Node.js 24** and **pnpm 12**.
 
 ```bash
 pnpm install          # Install dependencies (root + docs Astro workspace)
-pnpm build:phase1     # Build CSS bundles into build/phase-01/
+pnpm build            # Build CSS bundles into dist/
 pnpm build:docs       # Sync CSS bundles and build the Astro docs site (docs/dist/)
 pnpm dev:docs         # Start the Astro documentation dev server
-pnpm check:phase1     # Run Biome lint/format checks
+pnpm check            # Run Biome lint/format checks
 pnpm test             # Run Vitest unit & build contract tests
 pnpm test:visual      # Run Playwright cross-browser parity tests
 ```

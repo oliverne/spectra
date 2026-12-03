@@ -4,7 +4,13 @@
 
 ## 현재
 
-- 요청 범위: **Phase 05(Astro 문서 사이트 및 사용 안내 교체)**를 완료했다(2026-12-03). 기존 Pug/Gulp 기반 `docs/`를 폐기하고 `docs/`에 Astro 7(`7.4.14`) 정적 사이트(`@spectra/docs`, 영어 기본 `/` + 한국어 `/ko/`)를 구축했으며, `README.md`를 Spectra 명칭·토큰·명령·원본 출처 기준으로 갱신했다.
+- 요청 범위: **Phase 06(구 도구 제거·CI·`spectra.css` 배포물 계약 확정)**를 완료했다(2026-12-03). 상세 기록은 [phase-06-cleanup-release.md](phase-06-cleanup-release.md)에 있다.
+  - Phase 05 변경 사항을 `33ec1e9`로 먼저 커밋했다.
+  - 레거시 시각 회귀 기준선(`dist/spectre{,-exp,-icons}.css`)을 `tests/fixtures/legacy/`로 이관하고, `dist/spectre*.min.css`, `gulpfile.js`, `.csscomb.json`, `.hound.yml`, `.scss-lint.yml`, `bower.json`, `src/**/*.scss`, `scripts/css-migration.mts`, `tests/build/css-migration.test.ts`, `.agents/skills/spectra-css-migration/`, `build/`를 제거했다.
+  - `LICENSE`와 `CHANGELOG.md`의 기존 Spectre.css 이력, CSS 배너 출처, `README.md`/문서의 파생 명시는 보존했다.
+  - `package.json`(`name: "spectra.css"`, `version: "0.1.0"`, `main: "dist/spectra.css"`, `exports`, `files`, `contributors`, 구 Gulp/Sass/Pug `devDependencies` 제거), `scripts/build-css.mts`(출력 `dist/`), `scripts/sync-docs-css.mts`, `.gitignore`(`!.github/` 추가), `.github/workflows/ci.yml`, `README.md`, `AGENTS.md`, `tests/build/css-build.test.ts`, `tests/visual/*.spec.ts`를 갱신했다.
+  - 검증: `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm build:docs`, `pnpm check`(오류 0건, 경고 125건), `pnpm test`(15개 통과), `pnpm test:visual`(639개 통과), `pnpm pack --dry-run` 모두 통과했다.
+- Phase 05(Astro 문서 사이트 및 사용 안내 교체)를 완료했다(2026-12-03). 기존 Pug/Gulp 기반 `docs/`를 폐기하고 `docs/`에 Astro 7(`7.4.14`) 정적 사이트(`@spectra/docs`, 영어 기본 `/` + 한국어 `/ko/`)를 구축했으며, `README.md`를 Spectra 명칭·토큰·명령·원본 출처 기준으로 갱신했다.
 - 선행 이관: `docs/src/css/spectra-rtl.css` → `src/spectra-rtl.css`, `docs/dist/spectre-rtl.css` → `tests/fixtures/legacy/spectre-rtl.css`(SHA-256 `3be6f9f2…` 유지). `scripts/build-css.mts`, `package.json`, `biome.json`, `tests/build/css-build.test.ts`, `tests/visual/rtl.spec.ts` 경로를 갱신해 Phase 01–04 계약을 100% 보존했다.
 - Astro 문서 사이트: `scripts/sync-docs-css.mts`로 `spectra{,-exp,-icons,-rtl}{,.min}.css`를 `docs/public/spectra/`에 동기화하며, `BaseLayout`/`DocsLayout`/`PreviewFrame`(격리 iframe + 실시간 `--spectra-*` 주입 + Preview/Code 탭 + 복사)/`ThemeBar`/`SearchModal`(`Cmd+K`)를 구현했다.
 - 콘텐츠 커버리지: 랜딩 페이지, 컴포넌트 갤러리(`/gallery`), 라이브 토큰 커스터마이저(`/tokens`, `src/tokens.css` 자동 파싱), 39개 순수 CSS 아이콘 탐색기(`/icons`), 가이드 4종, Elements(8)·Layout(3)·Components(20)·Experimentals(12)·Utilities(9)·RTL(1) 전 53개 레퍼런스 페이지를 EN/KO 양방향으로 구축해 총 123개 정적 페이지를 생성했다.
@@ -143,4 +149,4 @@
 
 ## 다음 단계
 
-Phase 05가 완료됐다. 다음은 Phase 06(구 도구 제거·CI·npm/배포물 계약 확정)의 실행 문서(`planning/phase-06-cleanup-release.md`) 작성이다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이다.
+Phase 01–06이 모두 완료됐다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이며, 원격 저장소 `push` 및 `npm publish`는 사용자 요청 시 별도로 진행한다.
