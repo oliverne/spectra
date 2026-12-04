@@ -1,9 +1,17 @@
 # 진행 상태
 
-갱신일: 2026-12-03
+갱신일: 2026-12-04
 
 ## 현재
 
+- **메타데이터·문서 정리 완료(2026-12-04)**:
+  - `package.json`: `"sideEffects": ["*.css"]` 추가, `check` 스크립트에 `docs/package.json` 포함, `test:visual`이 `pnpm build:docs`를 선행하도록 수정해 `docs/dist/` 부재 시 실패 방지.
+  - `docs/package.json`: 미설치 도구(`astro check`)를 호출하던 불필요한 `check` 스크립트 제거.
+  - `.gitattributes` 제거 및 `.gitignore`의 중복·구경로(`.idea/`, `/build/`, `!.gitattributes`) 정리.
+  - `.node-version` 제거: 어떤 빌드 스크립트·CI도 읽지 않고(`.github/workflows/ci.yml`은 `node-version: "24"` 고정), 로컬 mise 전역 설정이 `24.21.0`보다 새로운 `24.23.0`을 사용하며 실제 어긋났다. Node 버전 계약은 `package.json` `engines`(`>=24 <25`)가 단일 출처이며, `.gitignore`의 `!.node-version` 예외도 함께 제거했다.
+  - `README.md`: `@import` RTL 예시 보강, `pnpm preview:docs` 추가, `pnpm test`/`test:visual` 설명 현행화, `Migrating from Spectre.css` 섹션 추가.
+  - `CHANGELOG.md`: 기존 Spectre.css v0.5.9 이하 이력을 보존한 채 최상단에 `Spectra v0.1.0` 변경 내역 추가.
+  - `planning/handoff.md`·`planning/progress.md`: Phase 03/04 구 스냅샷·폐기 명령(`migrate:css`, `check:phase1`, `build:phase1`, `node-sass: false` 등) 제거 및 현행 검증 기록으로 갱신.
 - 요청 범위: **Phase 06(구 도구 제거·CI·`spectra.css` 배포물 계약 확정)**를 완료했다(2026-12-03). 상세 기록은 [phase-06-cleanup-release.md](phase-06-cleanup-release.md)에 있다.
   - Phase 05 변경 사항을 `33ec1e9`로 먼저 커밋했다.
   - 레거시 시각 회귀 기준선(`dist/spectre{,-exp,-icons}.css`)을 `tests/fixtures/legacy/`로 이관하고, `dist/spectre*.min.css`, `gulpfile.js`, `.csscomb.json`, `.hound.yml`, `.scss-lint.yml`, `bower.json`, `src/**/*.scss`, `scripts/css-migration.mts`, `tests/build/css-migration.test.ts`, `.agents/skills/spectra-css-migration/`, `build/`를 제거했다.
@@ -62,17 +70,17 @@
 
 ## 검증
 
-- `pnpm migrate:css verify` 16개(exp 12 + icons 4): 전부 `ok: true`.
-- `pnpm check:phase1`: 통과. 경고 125건(Phase 03 114건 + calendars 4 + carousels 4 + comparison-sliders 1 + off-canvas `!important` 1 + 기타 legacy 순서 1).
-- `pnpm test`: 2개 파일 25개 통과(`css-migration.test.ts` 14개 + `css-build.test.ts` 11개).
-- `pnpm build:phase1`: 4개 엔트리 빌드 통과.
-  - `spectra.css`: 83,308B (min 71,655B, gzip 12,731B, min gzip 12,043B)
-  - `spectra-exp.css`: 31,531B (min 27,609B, gzip 4,467B, min gzip 4,251B)
-  - `spectra-icons.css`: 12,080B (min 10,201B, gzip 1,830B, min gzip 1,722B)
-  - `spectra-rtl.css`: 115,126B (min 99,430B, gzip 16,515B, min gzip 15,507B)
-- `pnpm test:visual`: 세 브라우저(Chromium/Firefox/WebKit) 633개 전부 통과.
-- `git diff --check`: 통과. `dist/*`, `docs/dist/*`, `docs/rtl.html`, `src/**/*.scss`, `package.json` 메타데이터, `pnpm-lock.yaml` 불변.
+- `pnpm check`: 통과 (120 files, 오류 0건, 기존 레거시 경고 125건 — `docs/package.json` 포함).
+- `pnpm build`: 통과 (`dist/spectra{,-exp,-icons,-rtl}{,.css,.css.map,.min.css}` 12개 생성).
+- `pnpm build:docs`: 통과 (`docs/public/spectra/` 8개 동기화, `docs/dist/` 정적 사이트 123페이지 빌드).
+- `pnpm test`: 통과 (2개 파일 15개 테스트 — `css-build.test.ts` 12개 + `docs-site.test.ts` 3개).
+- `pnpm test:visual`: 통과 (Chromium/Firefox/WebKit 639개 테스트, 36.9s).
+- `pnpm pack --dry-run`: 통과 (`spectra.css-0.1.0.tgz`에 `dist/`, `src/`, `LICENSE`, `README.md`, `CHANGELOG.md`, `package.json`만 포함).
 - Safari/iOS Safari 16.4 실기기 검증은 미수행(Playwright WebKit 결과로 대체하지 않음).
+
+### 이전 검증 이력 (Phase 03–04)
+
+- Phase 04 최종 시점: `pnpm migrate:css verify` 16개 전부 `ok: true`, `pnpm check:phase1` 경고 125건, `pnpm test` 25개 통과, `pnpm test:visual` 633개 통과.
 
 ### 이전 검증 이력 (패킷 0–1 / Phase 03)
 
@@ -136,17 +144,10 @@
 - toasts 계약에서 alpha 배경은 `rgba(48, 55, 66, 0.95)`처럼 직렬화되므로 채널·alpha 문자열로 비교한다. `.toast a:active`는 실제 pressed 상태 대신 `.active` 클래스로 같은 selector를 검증한다.
 - modals 계약에서 `:target`은 `about:blank#target-modal`로 이동한 뒤 `setContent`해 URL fragment를 유지한다. `max-height: 100vh`는 computed style에서 viewport px로 보고되므로 `window.innerHeight`와 비교한다. `.modal-container` base 규칙이 변형·상태 규칙 뒤에 오는 legacy 순서로 `noDescendingSpecificity` 경고가 1건 늘었다.
 - 오버레이 계약에서 grid item인 `.dropdown`·`.popover`는 `display: inline-block` 대신 `block`으로 계산되므로 display 단언을 두지 않는다. dropdown menu의 `top: 100%`는 computed style에 `100%`로 남고, `left: auto`는 사용값 px로 보고되므로 `offsetTop`·우측 정렬 관계로 검증한다. popover transform은 translate percentage가 px로 풀리고 `offsetHeight` 기준이므로 방향별 tx/ty를 container 높이와의 관계로 확인한다. `border: 0` 뒤 `border-top-width`만 바꾸면 style이 `none`이라 0px이 되므로 외부 override는 `border-top` shorthand를 쓴다.
-- npm 식별자는 미확정이다. `spectra.css`는 후보이며 사용 가능 여부와 소유권은 Phase 06에서 확인한다.
-- `pnpm-workspace.yaml`의 `allowBuilds`는 이번 세션에 생겼다. `node-sass` 거부는 이 환경 제약에 근거하며, Phase 06의 frozen clean install 전에 최종 allow/deny로 재검토한다.
-- Pug 필터 대체 조합과 문서 빌드 전환은 Phase 05 범위다. 전체 문서 사이트가 새 빌드로 생성된 뒤 Phase 06에서 Gulp/Sass 제거 여부를 확정한다.
 - autocomplete 입력은 `.form-autocomplete-input`이 flex container라 flex item이 되어 `display: inline-block`이 `block`으로 계산된다. 계약은 display 단언 대신 `flex`·기하 관계로 검증한다. Firefox는 `<input>`의 `line-height`를, Chromium/Firefox는 `margin: … auto`의 computed shorthand를 서로 다르게 보고하므로 두 속성은 단언하지 않는다.
 - calendars의 range `::before`는 절대 위치 요소라 `left: 50%`나 `left: auto`가 사용값 px로 보고된다. `calendar-lg`는 셀에 1px 테두리가 있어 padding box 기준 오프셋이 border box 폭보다 1~2px 작다. 계약은 픽셀 상수 대신 컨테이너 폭과의 관계(±2px)로 검증한다.
-- `$secondary-color-dark`(`#e5e5f9`)는 `--spectra-color-text-secondary`로, `$secondary-color-light`(`#fefeff`)는 대응 토큰이 없어 리터럴 + 주석으로 남겼다. 토큰 예산(7개)을 넘기지 않기 위한 결정이며 후속 audit 대상이다.
-- 마이그레이션 도구의 selector 경계 탐지는 `%placeholder` 블록을 후보에서 제외한다(Sass는 `@extend`로만 출력하므로 legacy 번들에 존재하지 않는다). `@mixin`/`@function` 정의는 원래대로 건너뛰고, 어떤 후보도 찾지 못하면 slice를 만들지 않고 이유를 보고한다.
-- `src/spectre-icons.scss`는 `icons/icons-core`를 import한다. 도구는 `icons/core`와 `icons/icons-core`를 같은 컴포넌트로 해소하고(`src/icons/_icons-core.scss`), `nextComponent`는 짧은 이름(`icons/navigation`)으로 보고한다.
-- `check:phase1`에 없는 경로를 넣으면 Biome이 "no files were processed"류 오류로 실패한다. `src/experimentals`는 디렉터리가 생기는 패킷 1에서 추가한다.
-- Phase 04 결정 18개를 [실행 문서](phase-04-experimentals-icons-rtl.md)에 고정했다. 핵심은 exp 번들의 토큰 비재선언(`var(--spectra-*, fallback)`), icons 단독 사용(base 불필요), RTL 별도 합본 + 3개 override(`left: auto` 필수), 반복 선택자의 확장 CSS 체크인, 산출물 경로 `build/phase-01/` 유지, `docs/src/css/spectra-rtl.css` 배치, UA pseudo-element의 pixel-only 예외, `animations: "disabled"` 캡처 정책이다. 신규 토큰은 `--spectra-color-indicator{,-soft}`, `--spectra-color-backdrop-dark{,-soft}`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl` 7개로 제한한다.
+- `$secondary-color-dark`(`#e5e5f9`)는 `--spectra-color-text-secondary`로, `$secondary-color-light`(`#fefeff`)는 대응 토큰이 없어 리터럴 + 주석으로 남겼다. 후속 token audit 대상이다.
 
 ## 다음 단계
 
-Phase 01–06이 모두 완료됐다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이며, 원격 저장소 `push` 및 `npm publish`는 사용자 요청 시 별도로 진행한다.
+Phase 01–06 및 메타데이터·문서 정리가 완료됐다. Safari/iOS Safari 16.4 실기기 검증은 아직 미수행이며, 원격 저장소 `push` 및 `npm publish`는 사용자 요청 시 별도로 진행한다.

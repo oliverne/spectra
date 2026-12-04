@@ -22,6 +22,8 @@ Import from your bundler or CSS:
 /* Optional add-ons */
 @import "spectra.css/dist/spectra-exp.min.css";
 @import "spectra.css/dist/spectra-icons.min.css";
+/* Or RTL combined bundle */
+@import "spectra.css/dist/spectra-rtl.min.css";
 ```
 
 Or include the built files from `dist/` in your HTML `<head>`:
@@ -66,10 +68,18 @@ pnpm install          # Install dependencies (root + docs Astro workspace)
 pnpm build            # Build CSS bundles into dist/
 pnpm build:docs       # Sync CSS bundles and build the Astro docs site (docs/dist/)
 pnpm dev:docs         # Start the Astro documentation dev server
+pnpm preview:docs     # Preview the built Astro docs site locally
 pnpm check            # Run Biome lint/format checks
-pnpm test             # Run Vitest unit & build contract tests
-pnpm test:visual      # Run Playwright cross-browser parity tests
+pnpm test             # Run Vitest build & docs contract tests (run pnpm build:docs first)
+pnpm test:visual      # Build docs/CSS and run Playwright CSS parity & docs site E2E tests
 ```
+
+## Migrating from Spectre.css
+
+- **Package & file names**: Replace `spectre.css` / `spectre*.css` with `spectra.css` / `spectra*.css`.
+- **No Sass API**: `_variables.scss` and `_mixins.scss` have been removed. Customize styles at runtime with `--spectra-*` CSS custom properties instead of Sass variables.
+- **Preserved public classes**: Existing class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) and default visual styles remain unchanged.
+- **Browser baseline**: IE 10/11 and EdgeHTML are no longer supported.
 
 ## Browser Support
 

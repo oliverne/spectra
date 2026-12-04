@@ -13,6 +13,9 @@
   "description": "Spectra: A lightweight, responsive, pure CSS framework derived from Spectre.css",
   "main": "dist/spectra.css",
   "style": "dist/spectra.css",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": "./dist/spectra.css",
     "./dist/*": "./dist/*",
@@ -36,9 +39,9 @@
     "build:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs build",
     "dev:docs": "node scripts/sync-docs-css.mts && pnpm --filter @spectra/docs dev",
     "preview:docs": "pnpm --filter @spectra/docs preview",
-    "check": "biome check biome.json package.json playwright.config.mts vitest.config.mts scripts tests src",
+    "check": "biome check biome.json package.json docs/package.json playwright.config.mts vitest.config.mts scripts tests src",
     "test": "vitest run",
-    "test:visual": "pnpm build && playwright test -c playwright.config.mts"
+    "test:visual": "pnpm build:docs && playwright test -c playwright.config.mts"
   },
   "repository": {
     "type": "git",
