@@ -1,6 +1,6 @@
 ---
 import { type Locale, ui } from "../i18n/ui";
-import { localizePath, switchLocalePath } from "../i18n/utils";
+import { localizePath } from "../i18n/utils";
 
 interface Props {
   lang: Locale;
@@ -9,15 +9,10 @@ interface Props {
 
 const { lang, showSidebarToggle = false } = Astro.props;
 const t = ui[lang];
-const targetLang: Locale = lang === "en" ? "ko" : "en";
-const switchHref = Astro.url.pathname.includes("404")
-  ? localizePath("/", targetLang)
-  : switchLocalePath(Astro.url.pathname, targetLang);
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
   { href: localizePath("/docs/getting-started/", lang), label: t.nav.docs, match: "/docs/" },
-  { href: localizePath("/gallery/", lang), label: t.nav.gallery, match: "/gallery" },
   { href: localizePath("/tokens/", lang), label: t.nav.tokens, match: "/tokens" },
 ];
 ---
@@ -38,9 +33,7 @@ const navLinks = [
         )
       }
       <a class="shell-logo" href={localizePath("/", lang)}>
-        <span class="shell-logo-mark">S</span>
         <span>{t.siteName}</span>
-        <span class="shell-badge">Pure CSS</span>
       </a>
       <nav class="shell-nav" aria-label="Primary">
         {
@@ -61,35 +54,11 @@ const navLinks = [
         <span>{t.nav.searchShort}</span>
         <span class="shell-kbd">⌘K</span>
       </button>
-      <a class="shell-icon-btn" href={switchHref} data-lang-switch>
-        {t.nav.switchLang}
-      </a>
-      <button
-        type="button"
-        class="shell-icon-btn"
-        data-shell-theme-toggle
-        aria-label={t.nav.toggleTheme}
-        title={t.nav.toggleTheme}
-      >
-        ◐
-      </button>
     </div>
   </div>
 </header>
 
 <script>
-  const themeToggle = document.querySelector("[data-shell-theme-toggle]");
-  themeToggle?.addEventListener("click", () => {
-    const html = document.documentElement;
-    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    html.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("spectra-docs-theme", next);
-    } catch {
-      // Ignore storage errors
-    }
-  });
-
   const sidebarToggle = document.querySelector("[data-sidebar-toggle]");
   sidebarToggle?.addEventListener("click", () => {
     const sidebar = document.querySelector("[data-docs-sidebar]");

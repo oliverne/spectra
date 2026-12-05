@@ -54,7 +54,7 @@ const items = getSearchItems(lang);
         .slice(0, 16)
         .map(
           (item) =>
-            `<a class="search-item" href="${item.href}"><span>${item.title}</span><span class="shell-badge">${item.category}</span></a>`,
+            `<a class="search-item" href="${item.href}"><span>${item.title}</span><span class="search-item-cat">${item.category}</span></a>`,
         )
         .join("");
     }

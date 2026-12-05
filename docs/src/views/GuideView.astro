@@ -85,12 +85,12 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
             <tbody>
               <tr>
                 <td><code>spectra.min.css</code></td>
-                <td>78.2 kB / 12.8 kB</td>
+                <td>83.3 kB / 13.4 kB</td>
                 <td>{isKo ? "토큰, 기본 요소, 레이아웃, 24개 컴포넌트, 유틸리티" : "Tokens, base elements, layout, 24 components, utilities"}</td>
               </tr>
               <tr>
                 <td><code>spectra-rtl.min.css</code></td>
-                <td>78.3 kB / 12.8 kB</td>
+                <td>83.4 kB / 13.4 kB</td>
                 <td>{isKo ? "기본 번들 + RTL 방향 오버라이드" : "Base bundle + RTL directional overrides"}</td>
               </tr>
             </tbody>
@@ -213,7 +213,7 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
         <p>
           {isKo
             ? "Chromium, Firefox, WebKit 환경에서 Playwright 기반 자동화된 시각·계산 스타일 회귀 테스트가 검증됩니다."
-            : "Every CSS module is verified against legacy Spectre.css baselines with automated Playwright checks across Chromium, Firefox, and WebKit."}
+            : "Every CSS module is verified with automated Playwright computed-style and visual checks across Chromium, Firefox, and WebKit."}
         </p>
       </>
     )

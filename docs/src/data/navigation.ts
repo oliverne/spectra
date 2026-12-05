@@ -68,16 +68,10 @@ export function getSearchItems(lang: Locale): SearchItem[] {
   const t = ui[lang];
   const items: SearchItem[] = [
     {
-      title: t.nav.gallery,
-      category: t.siteName,
-      href: localizePath("/gallery/", lang),
-      keywords: "showcase examples components",
-    },
-    {
       title: t.nav.tokens,
       category: t.siteName,
       href: localizePath("/tokens/", lang),
-      keywords: "css custom properties theme variables",
+      keywords: "gallery showcase examples components css custom properties theme variables",
     },
   ];
 

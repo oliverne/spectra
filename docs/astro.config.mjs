@@ -6,17 +6,14 @@ export default defineConfig({
   trailingSlash: "ignore",
   i18n: {
     defaultLocale: "en",
-    locales: ["en", "ko"],
+    locales: ["en"],
     routing: {
       prefixDefaultLocale: false,
     },
   },
   markdown: {
     shikiConfig: {
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
+      theme: "github-light",
     },
   },
 });

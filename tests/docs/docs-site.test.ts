@@ -47,13 +47,12 @@ describe("Astro documentation build", () => {
     }
   });
 
-  test("generates all 105 expected EN and KO static routes", async () => {
+  test("generates all 52 expected EN static routes and excludes removed KO/gallery routes", async () => {
     const htmlFiles = await collectHtmlFiles(docsDist);
-    expect(htmlFiles.length).toBe(105);
+    expect(htmlFiles.length).toBe(52);
 
     const requiredRoutes = [
       "index.html",
-      "gallery/index.html",
       "tokens/index.html",
       "docs/getting-started/index.html",
       "docs/theming/index.html",
@@ -65,17 +64,15 @@ describe("Astro documentation build", () => {
       "docs/components/calendars/index.html",
       "docs/utilities/colors/index.html",
       "docs/rtl/rtl/index.html",
-      "ko/index.html",
-      "ko/gallery/index.html",
-      "ko/tokens/index.html",
-      "ko/docs/getting-started/index.html",
-      "ko/docs/elements/buttons/index.html",
-      "ko/docs/rtl/rtl/index.html",
       "404.html",
     ];
 
     for (const route of requiredRoutes) {
       expect(await exists(path.join(docsDist, route)), route).toBe(true);
+    }
+
+    for (const removedRoute of ["ko/index.html", "gallery/index.html"]) {
+      expect(await exists(path.join(docsDist, removedRoute)), removedRoute).toBe(false);
     }
   });
 

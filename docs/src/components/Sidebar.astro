@@ -28,7 +28,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
                   aria-current={isCurrent ? "page" : undefined}
                 >
                   <span>{item.label}</span>
-                  {item.badge && <span class="shell-badge">{item.badge}</span>}
                 </a>
               </li>
             );

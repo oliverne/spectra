@@ -9,17 +9,16 @@ interface Props {
   title: string;
   description?: string;
   categoryLabel: string;
-  badge?: string;
   lang: Locale;
   headings?: TocHeading[];
 }
 
-const { title, description, categoryLabel, badge, lang, headings = [] } = Astro.props;
+const { title, description, categoryLabel, lang, headings = [] } = Astro.props;
 const t = ui[lang];
 const { prev, next } = getPrevNext(lang, Astro.url.pathname);
 ---
 
-<BaseLayout title={`${title} — Spectra`} description={description} lang={lang} showSidebarToggle={true}>
+<BaseLayout title={`${title} · Spectra`} description={description} lang={lang} showSidebarToggle={true}>
   <div class="docs-grid">
     <Sidebar lang={lang} />
 
@@ -32,10 +31,7 @@ const { prev, next } = getPrevNext(lang, Astro.url.pathname);
         <span>{title}</span>
       </div>
 
-      <div class="docs-title-row">
-        <h1 class="docs-title">{title}</h1>
-        {badge && <span class="shell-badge shell-badge-brand">{badge}</span>}
-      </div>
+      <h1 class="docs-title">{title}</h1>
 
       {description && <p class="docs-lead">{description}</p>}
 

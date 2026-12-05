@@ -13,8 +13,6 @@ interface Props {
 const { lang, item } = Astro.props;
 const t = ui[lang];
 
-const bundleNames = item.bundles.map((b) => (b === "base" ? "spectra.css" : "spectra-rtl.css"));
-
 const headings = [
   { id: "examples", text: t.docs.examplesHeading },
   ...(item.classes.length > 0 ? [{ id: "classes", text: t.docs.classesHeading }] : []),
@@ -26,7 +24,6 @@ const headings = [
   title={item.title[lang]}
   description={item.summary[lang]}
   categoryLabel={t.categories[item.category]}
-  badge={bundleNames.join(" + ")}
   lang={lang}
   headings={headings}
 >

@@ -60,8 +60,6 @@ test.afterAll(async () => {
 
 const routesToCheck = [
   "/",
-  "/ko/",
-  "/gallery/",
   "/tokens/",
   "/docs/getting-started/",
   "/docs/elements/buttons/",
@@ -69,7 +67,7 @@ const routesToCheck = [
   "/docs/rtl/rtl/",
 ];
 
-test("renders key EN and KO routes with zero console/page errors and no horizontal overflow", async ({
+test("renders key EN routes with zero console/page errors and no horizontal overflow", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -92,7 +90,7 @@ test("renders key EN and KO routes with zero console/page errors and no horizont
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/", "/ko/", "/gallery/", "/docs/elements/buttons/"]) {
+  for (const route of ["/", "/tokens/", "/docs/elements/buttons/"]) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
@@ -103,15 +101,21 @@ test("renders key EN and KO routes with zero console/page errors and no horizont
   expect(errors).toEqual([]);
 });
 
-test("supports EN/KO language switching, Preview/Code tabs, and live token injection", async ({
+test("enforces restrained desktop width, light-only chrome, Preview/Code tabs, and merged Tokens & Gallery", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 
-  // Switch EN -> KO
-  await page.locator("[data-lang-switch]").click();
-  await expect(page).toHaveURL(`${baseUrl}/ko/`);
+  // No language switcher or dark mode toggle
+  await expect(page.locator("[data-lang-switch]")).toHaveCount(0);
+  await expect(page.locator("[data-shell-theme-toggle]")).toHaveCount(0);
+
+  // Restrained desktop max-width (<= 1024px)
+  const headerWidth = await page
+    .locator(".shell-header-inner")
+    .evaluate((el) => el.getBoundingClientRect().width);
+  expect(headerWidth).toBeLessThanOrEqual(1024);
 
   // Preview/Code tabs toggle
   const firstCard = page.locator("[data-preview-card]").first();
@@ -121,17 +125,20 @@ test("supports EN/KO language switching, Preview/Code tabs, and live token injec
   await firstCard.locator('[data-tab="preview"]').click();
   await expect(firstCard).toHaveAttribute("data-mode", "preview");
 
-  // Live token customizer updates iframe --spectra-color-primary
+  // Merged Tokens & Gallery page updates all preview iframes
   await page.goto(`${baseUrl}/tokens/`, { waitUntil: "networkidle" });
-  const iframe = page.locator("iframe[data-preview-iframe]").first();
-  await expect(iframe).toBeVisible();
+  const iframes = page.locator("iframe[data-preview-iframe]");
+  expect(await iframes.count()).toBeGreaterThanOrEqual(5);
+
+  const firstIframe = iframes.first();
+  await expect(firstIframe).toBeVisible();
 
   await page.locator("#tok-primary").fill("#e11d48");
   await page.locator("#tok-primary").dispatchEvent("input");
 
   await expect
     .poll(async () => {
-      return iframe.evaluate((el: HTMLIFrameElement) =>
+      return firstIframe.evaluate((el: HTMLIFrameElement) =>
         el.contentDocument?.documentElement.style.getPropertyValue("--spectra-color-primary"),
       );
     })
