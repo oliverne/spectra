@@ -1,38 +1,38 @@
 /* Progress */
 .progress {
   appearance: none;
-  background: var(--spectra-color-background-muted, #f4f4f5);
+  background: var(--spectra-color-background-muted);
   border: 0;
-  border-radius: var(--spectra-border-radius, 0.5rem);
-  color: var(--spectra-color-primary, #18181b);
-  height: var(--spectra-space-1, 0.25rem);
+  border-radius: var(--spectra-border-radius);
+  color: var(--spectra-color-primary);
+  height: var(--spectra-space-1);
   position: relative;
   width: 100%;
 }
 
 .progress::-webkit-progress-bar {
   background: transparent;
-  border-radius: var(--spectra-border-radius, 0.5rem);
+  border-radius: var(--spectra-border-radius);
 }
 
 .progress::-webkit-progress-value {
-  background: var(--spectra-color-primary, #18181b);
-  border-radius: var(--spectra-border-radius, 0.5rem);
+  background: var(--spectra-color-primary);
+  border-radius: var(--spectra-border-radius);
 }
 
 .progress::-moz-progress-bar {
-  background: var(--spectra-color-primary, #18181b);
-  border-radius: var(--spectra-border-radius, 0.5rem);
+  background: var(--spectra-color-primary);
+  border-radius: var(--spectra-border-radius);
 }
 
 .progress:indeterminate {
   animation: progress-indeterminate 1.5s linear infinite;
   background:
-    var(--spectra-color-background-muted, #f4f4f5)
+    var(--spectra-color-background-muted)
     linear-gradient(
       to right,
-      var(--spectra-color-primary, #18181b) 30%,
-      var(--spectra-color-background-muted, #f4f4f5) 30%
+      var(--spectra-color-primary) 30%,
+      var(--spectra-color-background-muted) 30%
     )
     top left / 150% 150% no-repeat;
 }

@@ -7,16 +7,16 @@
 }
 
 .table.table-striped tbody tr:nth-of-type(odd) {
-  background: var(--spectra-color-background-subtle, #fafafa);
+  background: var(--spectra-color-background-subtle);
 }
 
 .table tbody tr.active,
 .table.table-striped tbody tr.active {
-  background: var(--spectra-color-background-muted, #f4f4f5);
+  background: var(--spectra-color-background-muted);
 }
 
 .table.table-hover tbody tr:hover {
-  background: var(--spectra-color-background-subtle, #fafafa);
+  background: var(--spectra-color-background-subtle);
 }
 
 .table.table-scroll {
@@ -28,12 +28,12 @@
 
 .table td,
 .table th {
-  border-bottom: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
-  padding: var(--spectra-space-3, 0.75rem) var(--spectra-space-4, 1rem);
+  border-bottom: var(--spectra-border-width) solid var(--spectra-color-border);
+  padding: var(--spectra-space-3) var(--spectra-space-4);
 }
 
 .table th {
-  border-bottom-width: var(--spectra-border-width, 1px);
-  color: var(--spectra-color-text-muted, #71717a);
+  border-bottom-width: var(--spectra-border-width);
+  color: var(--spectra-color-text-muted);
   font-weight: 500;
 }

@@ -64,7 +64,7 @@ export const layoutCatalog: CatalogItem[] = [
       { name: ".hero-sm / .hero-lg", description: { en: "Compact or spacious vertical padding", ko: "작거나 넓은 수직 여백 변형" } },
       { name: ".hero-body", description: { en: "Inner content wrapper", ko: "내부 콘텐츠 래퍼" } },
     ],
-    tokens: ["--spectra-space-2", "--spectra-color-surface"],
+    tokens: ["--spectra-space-2", "--spectra-color-background"],
     examples: [
       {
         id: "hero-banner",

@@ -103,7 +103,7 @@ export const elementsCatalog: CatalogItem[] = [
       { name: ".table-scroll", description: { en: "Horizontal overflow container", ko: "가로 스크롤 허용" } },
       { name: "tr.active", description: { en: "Highlighted active row", ko: "활성화된 행 강조" } },
     ],
-    tokens: ["--spectra-color-surface", "--spectra-color-surface-hover", "--spectra-color-border"],
+    tokens: ["--spectra-color-background", "--spectra-color-border"],
     examples: [
       {
         id: "striped-hover",

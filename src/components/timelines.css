@@ -1,17 +1,17 @@
 /* Timelines */
 .timeline .timeline-item {
   display: flex;
-  margin-bottom: calc(var(--spectra-space-3, 0.75rem) * 2);
+  margin-bottom: calc(var(--spectra-space-3) * 2);
   position: relative;
 }
 
 .timeline .timeline-item::before {
-  background: var(--spectra-color-border, #e4e4e7);
+  background: var(--spectra-color-border);
   content: "";
   height: 100%;
   left: 11px;
   position: absolute;
-  top: calc(var(--spectra-space-3, 0.75rem) * 2);
+  top: calc(var(--spectra-space-3) * 2);
   width: 2px;
 }
 
@@ -21,35 +21,35 @@
 
 .timeline .timeline-item .timeline-content {
   flex: 1 1 auto;
-  padding: 2px 0 2px var(--spectra-space-4, 1rem);
+  padding: 2px 0 2px var(--spectra-space-4);
 }
 
 .timeline .timeline-item .timeline-icon {
   align-items: center;
   border-radius: 50%;
-  color: var(--spectra-color-on-accent, #fafafa);
+  color: var(--spectra-color-on-accent);
   display: flex;
-  height: calc(var(--spectra-space-3, 0.75rem) * 2);
+  height: calc(var(--spectra-space-3) * 2);
   justify-content: center;
   text-align: center;
-  width: calc(var(--spectra-space-3, 0.75rem) * 2);
+  width: calc(var(--spectra-space-3) * 2);
 }
 
 .timeline .timeline-item .timeline-icon::before {
-  border: var(--spectra-border-width-lg, 2px) solid var(--spectra-color-primary, #18181b);
+  border: var(--spectra-border-width-lg) solid var(--spectra-color-primary);
   border-radius: 50%;
   content: "";
   display: block;
-  height: var(--spectra-space-2, 0.5rem);
-  left: var(--spectra-space-2, 0.5rem);
+  height: var(--spectra-space-2);
+  left: var(--spectra-space-2);
   position: absolute;
-  top: var(--spectra-space-2, 0.5rem);
-  width: var(--spectra-space-2, 0.5rem);
+  top: var(--spectra-space-2);
+  width: var(--spectra-space-2);
 }
 
 .timeline .timeline-item .timeline-icon.icon-lg {
-  background: var(--spectra-color-primary, #18181b);
-  line-height: var(--spectra-line-height, 1.25rem);
+  background: var(--spectra-color-primary);
+  line-height: var(--spectra-line-height);
 }
 
 .timeline .timeline-item .timeline-icon.icon-lg::before {

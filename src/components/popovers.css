@@ -7,13 +7,13 @@
 .popover .popover-container {
   left: 50%;
   opacity: 0;
-  padding: var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-2);
   position: absolute;
   top: 0;
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.2s;
-  width: var(--spectra-control-width-sm, 320px);
-  z-index: var(--spectra-z-index-3, 300);
+  width: var(--spectra-control-width-sm);
+  z-index: var(--spectra-z-index-3);
 }
 
 .popover *:focus + .popover-container,
@@ -54,10 +54,6 @@
 }
 
 .popover .card {
-  border: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
-  box-shadow: var(
-    --spectra-shadow-xl,
-    0 10px 15px -3px rgb(0 0 0 / 10%),
-    0 4px 6px -4px rgb(0 0 0 / 6%)
-  );
+  border: var(--spectra-border-width) solid var(--spectra-color-border);
+  box-shadow: var(--spectra-shadow-xl);
 }

@@ -329,12 +329,10 @@ test("supports global and nested utility token overrides", async ({ page }) => {
     spectraCss,
     `
       :root {
-        --spectra-color-text-primary: rgb(1 2 3);
-        --spectra-color-text-secondary: rgb(4 5 6);
-        --spectra-color-primary: rgb(7 8 9);
+        --spectra-color-primary: rgb(1 2 3);
+        --spectra-color-border: rgb(4 5 6);
         --spectra-color-on-accent: rgb(10 11 12);
-        --spectra-color-border-light: rgb(13 14 15);
-        --spectra-color-border: rgb(16 17 18);
+        --spectra-color-secondary: rgb(13 14 15);
         --spectra-color-text-subtle: rgb(19 20 21);
         --spectra-space-1: 11px;
         --spectra-space-2: 22px;
@@ -344,10 +342,9 @@ test("supports global and nested utility token overrides", async ({ page }) => {
         --spectra-font-size-sm: 13px;
       }
       .theme-a {
-        --spectra-color-text-primary: rgb(23 24 25);
-        --spectra-color-primary: rgb(26 27 28);
+        --spectra-color-primary: rgb(23 24 25);
         --spectra-color-on-accent: rgb(29 30 31);
-        --spectra-color-border-light: rgb(32 33 34);
+        --spectra-color-secondary: rgb(32 33 34);
         --spectra-space-1: 35px;
         --spectra-space-2: 36px;
         --spectra-border-radius: 37px;
@@ -374,7 +371,7 @@ test("supports global and nested utility token overrides", async ({ page }) => {
   });
 
   await expect(page.locator("#global-text")).toHaveCSS("color", "rgb(1, 2, 3)");
-  await expect(page.locator("#global-bg")).toHaveCSS("background-color", "rgb(7, 8, 9)");
+  await expect(page.locator("#global-bg")).toHaveCSS("background-color", "rgb(1, 2, 3)");
   await expect(page.locator("#global-bg")).toHaveCSS("color", "rgb(10, 11, 12)");
   await expect(page.locator("#global-divider")).toHaveCSS("border-top-color", "rgb(13, 14, 15)");
   await expect(page.locator("#global-divider")).toHaveCSS("border-top-width", "3px");
@@ -383,7 +380,7 @@ test("supports global and nested utility token overrides", async ({ page }) => {
   await expect(page.locator("#global-rounded")).toHaveCSS("border-radius", "5px");
 
   await expect(page.locator("#a-text")).toHaveCSS("color", "rgb(23, 24, 25)");
-  await expect(page.locator("#a-bg")).toHaveCSS("background-color", "rgb(26, 27, 28)");
+  await expect(page.locator("#a-bg")).toHaveCSS("background-color", "rgb(23, 24, 25)");
   await expect(page.locator("#a-bg")).toHaveCSS("color", "rgb(29, 30, 31)");
   await expect(page.locator("#a-divider")).toHaveCSS("border-top-color", "rgb(32, 33, 34)");
   await expect(page.locator("#a-divider")).toHaveCSS("margin", "36px 0px");
@@ -392,22 +389,6 @@ test("supports global and nested utility token overrides", async ({ page }) => {
 
   await expect(page.locator("#after-text")).toHaveCSS("color", "rgb(1, 2, 3)");
   await expect(page.locator("#after-m")).toHaveCSS("margin", "11px");
-});
-
-test("keeps legacy visited link rules for utilities", async () => {
-  for (const variant of [
-    "primary",
-    "secondary",
-    "gray",
-    "light",
-    "dark",
-    "success",
-    "warning",
-    "error",
-  ]) {
-    expect(spectraCss).toContain(`a.text-${variant}:visited`);
-    expect(spectraCss).toContain(`--spectra-color-text-${variant}-visited`);
-  }
 });
 
 test("preserves a later external override", async ({ page }) => {

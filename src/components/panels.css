@@ -1,7 +1,7 @@
 /* Panels */
 .panel {
-  border: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
-  border-radius: var(--spectra-border-radius-lg, 0.75rem);
+  border: var(--spectra-border-width) solid var(--spectra-color-border);
+  border-radius: var(--spectra-border-radius-lg);
   display: flex;
   flex-direction: column;
 }
@@ -9,7 +9,7 @@
 .panel .panel-header,
 .panel .panel-footer {
   flex: 0 0 auto;
-  padding: var(--spectra-space-4, 1rem);
+  padding: var(--spectra-space-4);
 }
 
 .panel .panel-nav {
@@ -19,5 +19,5 @@
 .panel .panel-body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 0 var(--spectra-space-4, 1rem);
+  padding: 0 var(--spectra-space-4);
 }

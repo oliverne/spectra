@@ -6,29 +6,16 @@
 
 html {
   box-sizing: border-box;
-  font-size: var(--spectra-font-size-root, 16px);
-  line-height: var(--spectra-line-height-root, 1.5);
+  font-size: var(--spectra-font-size-root);
+  line-height: var(--spectra-line-height-root);
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--spectra-color-background, #ffffff);
-  color: var(--spectra-color-text, #09090b);
-  font-family: var(
-    --spectra-font-family-base,
-    "Geist",
-    "Inter",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif
-  );
-  font-size: var(--spectra-font-size, 0.875rem);
+  background: var(--spectra-color-background);
+  color: var(--spectra-color-text);
+  font-family: var(--spectra-font-family-base);
+  font-size: var(--spectra-font-size);
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -36,23 +23,23 @@ body {
 }
 
 a {
-  color: var(--spectra-color-link, #18181b);
+  color: var(--spectra-color-link);
   outline: none;
   text-decoration: none;
 }
 
 a:focus {
-  box-shadow: 0 0 0 3px var(--spectra-color-focus-ring, rgb(24 24 27 / 15%));
+  box-shadow: 0 0 0 3px var(--spectra-color-focus-ring);
 }
 
 a:focus,
 a:hover,
 a:active,
 a.active {
-  color: var(--spectra-color-link-active, #09090b);
+  color: var(--spectra-color-link-active);
   text-decoration: underline;
 }
 
 a:visited {
-  color: var(--spectra-color-link-visited, #52525b);
+  color: var(--spectra-color-link-visited);
 }

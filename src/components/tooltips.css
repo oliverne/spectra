@@ -4,34 +4,34 @@
 }
 
 .tooltip::after {
-  background: var(--spectra-color-tooltip, #18181b);
-  border-radius: var(--spectra-border-radius, 0.5rem);
+  background: var(--spectra-color-tooltip);
+  border-radius: var(--spectra-border-radius);
   bottom: 100%;
-  color: var(--spectra-color-on-accent, #fafafa);
+  color: var(--spectra-color-on-accent);
   content: attr(data-tooltip);
   display: block;
-  font-size: var(--spectra-font-size-sm, 0.75rem);
+  font-size: var(--spectra-font-size-sm);
   font-weight: 500;
   left: 50%;
-  max-width: var(--spectra-control-width-sm, 320px);
+  max-width: var(--spectra-control-width-sm);
   opacity: 0;
   overflow: hidden;
-  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-1) var(--spectra-space-2);
   pointer-events: none;
   position: absolute;
   text-overflow: ellipsis;
-  transform: translate(-50%, var(--spectra-space-2, 0.5rem));
+  transform: translate(-50%, var(--spectra-space-2));
   transition:
     opacity 0.2s,
     transform 0.2s;
   white-space: pre;
-  z-index: var(--spectra-z-index-3, 300);
+  z-index: var(--spectra-z-index-3);
 }
 
 .tooltip:focus::after,
 .tooltip:hover::after {
   opacity: 1;
-  transform: translate(-50%, calc(var(--spectra-space-1, 0.25rem) * -1));
+  transform: translate(-50%, calc(var(--spectra-space-1) * -1));
 }
 
 .tooltip[disabled],
@@ -42,33 +42,33 @@
 .tooltip.tooltip-right::after {
   bottom: 50%;
   left: 100%;
-  transform: translate(calc(var(--spectra-space-1, 0.25rem) * -1), 50%);
+  transform: translate(calc(var(--spectra-space-1) * -1), 50%);
 }
 
 .tooltip.tooltip-right:focus::after,
 .tooltip.tooltip-right:hover::after {
-  transform: translate(var(--spectra-space-1, 0.25rem), 50%);
+  transform: translate(var(--spectra-space-1), 50%);
 }
 
 .tooltip.tooltip-bottom::after {
   bottom: auto;
   top: 100%;
-  transform: translate(-50%, calc(var(--spectra-space-2, 0.5rem) * -1));
+  transform: translate(-50%, calc(var(--spectra-space-2) * -1));
 }
 
 .tooltip.tooltip-bottom:focus::after,
 .tooltip.tooltip-bottom:hover::after {
-  transform: translate(-50%, var(--spectra-space-1, 0.25rem));
+  transform: translate(-50%, var(--spectra-space-1));
 }
 
 .tooltip.tooltip-left::after {
   bottom: 50%;
   left: auto;
   right: 100%;
-  transform: translate(var(--spectra-space-2, 0.5rem), 50%);
+  transform: translate(var(--spectra-space-2), 50%);
 }
 
 .tooltip.tooltip-left:focus::after,
 .tooltip.tooltip-left:hover::after {
-  transform: translate(calc(var(--spectra-space-1, 0.25rem) * -1), 50%);
+  transform: translate(calc(var(--spectra-space-1) * -1), 50%);
 }

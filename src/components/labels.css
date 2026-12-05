@@ -1,44 +1,44 @@
 /* Labels */
 .label {
-  background: var(--spectra-color-background-muted, #f4f4f5);
-  border-radius: var(--spectra-border-radius, 0.5rem);
-  color: var(--spectra-color-text-soft, #27272a);
+  background: var(--spectra-color-background-muted);
+  border-radius: var(--spectra-border-radius);
+  color: var(--spectra-color-text-soft);
   display: inline-block;
-  font-size: var(--spectra-font-size-sm, 0.75rem);
+  font-size: var(--spectra-font-size-sm);
   font-weight: 500;
   line-height: 1.25;
-  padding: var(--spectra-space-half, 0.125rem) var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-half) var(--spectra-space-2);
 }
 
 /* Label rounded */
 .label.label-rounded {
   border-radius: 9999px;
-  padding-left: var(--spectra-space-2, 0.5rem);
-  padding-right: var(--spectra-space-2, 0.5rem);
+  padding-left: var(--spectra-space-2);
+  padding-right: var(--spectra-space-2);
 }
 
 /* Label colors */
 .label.label-primary {
-  background: var(--spectra-color-primary, #18181b);
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-primary);
+  color: var(--spectra-color-on-accent);
 }
 
 .label.label-secondary {
-  background: var(--spectra-color-secondary, #f4f4f5);
-  color: var(--spectra-color-primary, #18181b);
+  background: var(--spectra-color-secondary);
+  color: var(--spectra-color-primary);
 }
 
 .label.label-success {
-  background: var(--spectra-color-success, #16a34a);
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-success);
+  color: var(--spectra-color-on-accent);
 }
 
 .label.label-warning {
-  background: var(--spectra-color-warning, #d97706);
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-warning);
+  color: var(--spectra-color-on-accent);
 }
 
 .label.label-error {
-  background: var(--spectra-color-error, #dc2626);
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-error);
+  color: var(--spectra-color-on-accent);
 }

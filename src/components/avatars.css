@@ -1,41 +1,41 @@
 /* Avatars */
 .avatar {
-  background: var(--spectra-avatar-bg, var(--spectra-color-primary, #18181b));
+  background: var(--spectra-avatar-bg, var(--spectra-color-primary));
   border-radius: 50%;
-  color: var(--spectra-avatar-color, var(--spectra-color-on-accent-soft, rgb(255 255 255 / 85%)));
+  color: var(--spectra-avatar-color, var(--spectra-color-on-accent-soft));
   display: inline-block;
-  font-size: calc(var(--spectra-avatar-size, 2rem) / 2);
+  font-size: calc(var(--spectra-avatar-size) / 2);
   font-weight: 300;
-  height: var(--spectra-avatar-size, 2rem);
+  height: var(--spectra-avatar-size);
   line-height: 1.25;
   margin: 0;
   position: relative;
   vertical-align: middle;
-  width: var(--spectra-avatar-size, 2rem);
+  width: var(--spectra-avatar-size);
 }
 
 .avatar.avatar-xs {
-  font-size: calc(var(--spectra-avatar-size-xs, 1rem) / 2);
-  height: var(--spectra-avatar-size-xs, 1rem);
-  width: var(--spectra-avatar-size-xs, 1rem);
+  font-size: calc(var(--spectra-avatar-size-xs) / 2);
+  height: var(--spectra-avatar-size-xs);
+  width: var(--spectra-avatar-size-xs);
 }
 
 .avatar.avatar-sm {
-  font-size: calc(var(--spectra-avatar-size-sm, 1.5rem) / 2);
-  height: var(--spectra-avatar-size-sm, 1.5rem);
-  width: var(--spectra-avatar-size-sm, 1.5rem);
+  font-size: calc(var(--spectra-avatar-size-sm) / 2);
+  height: var(--spectra-avatar-size-sm);
+  width: var(--spectra-avatar-size-sm);
 }
 
 .avatar.avatar-lg {
-  font-size: calc(var(--spectra-avatar-size-lg, 3rem) / 2);
-  height: var(--spectra-avatar-size-lg, 3rem);
-  width: var(--spectra-avatar-size-lg, 3rem);
+  font-size: calc(var(--spectra-avatar-size-lg) / 2);
+  height: var(--spectra-avatar-size-lg);
+  width: var(--spectra-avatar-size-lg);
 }
 
 .avatar.avatar-xl {
-  font-size: calc(var(--spectra-avatar-size-xl, 4rem) / 2);
-  height: var(--spectra-avatar-size-xl, 4rem);
-  width: var(--spectra-avatar-size-xl, 4rem);
+  font-size: calc(var(--spectra-avatar-size-xl) / 2);
+  height: var(--spectra-avatar-size-xl);
+  width: var(--spectra-avatar-size-xl);
 }
 
 .avatar img {
@@ -43,40 +43,40 @@
   height: 100%;
   position: relative;
   width: 100%;
-  z-index: var(--spectra-z-index-active, 1);
+  z-index: var(--spectra-z-index-active);
 }
 
 .avatar .avatar-icon,
 .avatar .avatar-presence {
-  background: var(--spectra-color-background, #ffffff);
+  background: var(--spectra-color-background);
   bottom: 14.64%;
   height: 50%;
-  padding: var(--spectra-border-width-lg, 2px);
+  padding: var(--spectra-border-width-lg);
   position: absolute;
   right: 14.64%;
   transform: translate(50%, 50%);
   width: 50%;
-  z-index: calc(var(--spectra-z-index-active, 1) + 1);
+  z-index: calc(var(--spectra-z-index-active) + 1);
 }
 
 .avatar .avatar-presence {
-  background: var(--spectra-avatar-presence-bg, var(--spectra-color-text-subtle, #a1a1aa));
+  background: var(--spectra-avatar-presence-bg, var(--spectra-color-text-subtle));
   border-radius: 50%;
-  box-shadow: 0 0 0 var(--spectra-border-width-lg, 2px) var(--spectra-color-background, #ffffff);
+  box-shadow: 0 0 0 var(--spectra-border-width-lg) var(--spectra-color-background);
   height: 0.5em;
   width: 0.5em;
 }
 
 .avatar .avatar-presence.online {
-  background: var(--spectra-color-success, #16a34a);
+  background: var(--spectra-color-success);
 }
 
 .avatar .avatar-presence.busy {
-  background: var(--spectra-color-error, #dc2626);
+  background: var(--spectra-color-error);
 }
 
 .avatar .avatar-presence.away {
-  background: var(--spectra-color-warning, #d97706);
+  background: var(--spectra-color-warning);
 }
 
 .avatar[data-initial]::before {
@@ -86,5 +86,5 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  z-index: var(--spectra-z-index-active, 1);
+  z-index: var(--spectra-z-index-active);
 }

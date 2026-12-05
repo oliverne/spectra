@@ -149,15 +149,7 @@ code,
 kbd,
 pre,
 samp {
-  font-family: var(
-    --spectra-font-family-mono,
-    "SF Mono",
-    "Segoe UI Mono",
-    "Roboto Mono",
-    Menlo,
-    Courier,
-    monospace
-  ); /* 1 (changed) */
+  font-family: var(--spectra-font-family-mono); /* 1 (changed) */
   font-size: 1em; /* 2 */
 }
 

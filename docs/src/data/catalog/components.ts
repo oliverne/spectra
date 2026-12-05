@@ -331,7 +331,7 @@ export const componentsCatalog: CatalogItem[] = [
       { name: ".dropdown / .dropdown-right", description: { en: "Dropdown anchor container", ko: "드롭다운 기준 컨테이너" } },
       { name: ".dropdown-toggle", description: { en: "Trigger element", ko: "트리거 요소" } },
     ],
-    tokens: ["--spectra-z-index-2", "--spectra-shadow-sm"],
+    tokens: ["--spectra-z-index-3", "--spectra-shadow-sm"],
     examples: [
       {
         id: "dropdown-demo",
@@ -368,7 +368,7 @@ export const componentsCatalog: CatalogItem[] = [
       { name: ".empty", description: { en: "Centered empty state surface", ko: "중앙 정렬 빈 상태 컨테이너" } },
       { name: ".empty-icon / .empty-title / .empty-subtitle / .empty-action", description: { en: "Structured empty state slots", ko: "아이콘, 제목, 부제목, 액션 슬롯" } },
     ],
-    tokens: ["--spectra-color-surface", "--spectra-space-5"],
+    tokens: ["--spectra-color-background", "--spectra-space-5"],
     examples: [
       {
         id: "empty-demo",
@@ -512,7 +512,7 @@ export const componentsCatalog: CatalogItem[] = [
       { name: ".nav / .nav-item", description: { en: "Vertical nav list and item", ko: "수직 네비게이션 목록 및 항목" } },
       { name: ".nav-item.active", description: { en: "Bold active item", ko: "강조된 활성 항목" } },
     ],
-    tokens: ["--spectra-color-primary", "--spectra-color-text-emphasis"],
+    tokens: ["--spectra-color-primary", "--spectra-color-text-muted"],
     examples: [
       {
         id: "nav-tree",
@@ -850,11 +850,10 @@ export const componentsCatalog: CatalogItem[] = [
       { name: ".toast-primary / .toast-success / .toast-warning / .toast-error", description: { en: "Semantic toast variants", ko: "시맨틱 토스트 변형" } },
     ],
     tokens: [
-      "--spectra-color-toast-dark",
-      "--spectra-color-toast-primary",
-      "--spectra-color-toast-success",
-      "--spectra-color-toast-warning",
-      "--spectra-color-toast-error",
+      "--spectra-color-primary",
+      "--spectra-color-success",
+      "--spectra-color-warning",
+      "--spectra-color-error",
     ],
     examples: [
       {

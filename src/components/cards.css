@@ -1,9 +1,9 @@
 /* Cards */
 .card {
-  background: var(--spectra-color-background, #ffffff);
-  border: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
-  border-radius: var(--spectra-border-radius-lg, 0.75rem);
-  box-shadow: var(--spectra-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 3%));
+  background: var(--spectra-color-background);
+  border: var(--spectra-border-width) solid var(--spectra-color-border);
+  border-radius: var(--spectra-border-radius-lg);
+  box-shadow: var(--spectra-shadow-xs);
   display: flex;
   flex-direction: column;
 }
@@ -11,14 +11,14 @@
 .card .card-header,
 .card .card-body,
 .card .card-footer {
-  padding: var(--spectra-space-4, 1rem);
+  padding: var(--spectra-space-4);
   padding-bottom: 0;
 }
 
 .card .card-header:last-child,
 .card .card-body:last-child,
 .card .card-footer:last-child {
-  padding-bottom: var(--spectra-space-4, 1rem);
+  padding-bottom: var(--spectra-space-4);
 }
 
 .card .card-body {
@@ -26,7 +26,7 @@
 }
 
 .card .card-image {
-  padding-top: var(--spectra-space-4, 1rem);
+  padding-top: var(--spectra-space-4);
 }
 
 .card .card-image:first-child {
@@ -34,11 +34,11 @@
 }
 
 .card .card-image:first-child img {
-  border-top-left-radius: var(--spectra-border-radius-lg, 0.75rem);
-  border-top-right-radius: var(--spectra-border-radius-lg, 0.75rem);
+  border-top-left-radius: var(--spectra-border-radius-lg);
+  border-top-right-radius: var(--spectra-border-radius-lg);
 }
 
 .card .card-image:last-child img {
-  border-bottom-left-radius: var(--spectra-border-radius-lg, 0.75rem);
-  border-bottom-right-radius: var(--spectra-border-radius-lg, 0.75rem);
+  border-bottom-left-radius: var(--spectra-border-radius-lg);
+  border-bottom-right-radius: var(--spectra-border-radius-lg);
 }

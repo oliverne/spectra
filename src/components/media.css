@@ -62,10 +62,10 @@ video.video-responsive::before {
 
 /* Figure */
 .figure {
-  margin: 0 0 var(--spectra-space-2, 0.5rem) 0;
+  margin: 0 0 var(--spectra-space-2) 0;
 }
 
 .figure .figure-caption {
-  color: var(--spectra-color-text-muted, #71717a);
-  margin-top: var(--spectra-space-2, 0.5rem);
+  color: var(--spectra-color-text-muted);
+  margin-top: var(--spectra-space-2);
 }

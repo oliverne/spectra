@@ -65,7 +65,6 @@ test("supports global and nested nav token overrides", async ({ page }) => {
     `
       :root {
         --spectra-color-text-muted: rgb(1 2 3);
-        --spectra-color-text-emphasis: rgb(4 5 6);
         --spectra-color-primary: rgb(7 8 9);
         --spectra-space-1: 5px;
         --spectra-space-2: 9px;
@@ -73,7 +72,6 @@ test("supports global and nested nav token overrides", async ({ page }) => {
       }
       .theme-a {
         --spectra-color-text-muted: rgb(20 21 22);
-        --spectra-color-text-emphasis: rgb(23 24 25);
         --spectra-color-primary: rgb(26 27 28);
         --spectra-space-1: 15px;
         --spectra-space-2: 25px;
@@ -105,13 +103,13 @@ test("supports global and nested nav token overrides", async ({ page }) => {
 
   await expect(page.locator("#global-link")).toHaveCSS("color", "rgb(1, 2, 3)");
   await expect(page.locator("#global-link")).toHaveCSS("padding", "5px 9px");
-  await expect(page.locator("#global-active")).toHaveCSS("color", "rgb(4, 5, 6)");
+  await expect(page.locator("#global-active")).toHaveCSS("color", "rgb(7, 8, 9)");
   await expect(page.locator("#global-nested")).toHaveCSS("margin-bottom", "9px");
   await expect(page.locator("#global-nested")).toHaveCSS("margin-left", "13px");
 
   await expect(page.locator("#a-link")).toHaveCSS("color", "rgb(20, 21, 22)");
   await expect(page.locator("#a-link")).toHaveCSS("padding", "15px 25px");
-  await expect(page.locator("#a-active")).toHaveCSS("color", "rgb(23, 24, 25)");
+  await expect(page.locator("#a-active")).toHaveCSS("color", "rgb(26, 27, 28)");
   await expect(page.locator("#a-nested")).toHaveCSS("margin-bottom", "25px");
   await expect(page.locator("#a-nested")).toHaveCSS("margin-left", "35px");
 

@@ -3,32 +3,32 @@
   display: flex;
   flex-direction: column;
   list-style: none;
-  margin: var(--spectra-space-1, 0.25rem) 0;
+  margin: var(--spectra-space-1) 0;
 }
 
 .nav .nav-item a {
-  color: var(--spectra-color-text-muted, #71717a);
+  color: var(--spectra-color-text-muted);
   font-weight: 500;
-  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-1) var(--spectra-space-2);
   text-decoration: none;
 }
 
 .nav .nav-item a:focus,
 .nav .nav-item a:hover {
-  color: var(--spectra-color-primary, #18181b);
+  color: var(--spectra-color-primary);
 }
 
 .nav .nav-item.active > a {
-  color: var(--spectra-color-text-emphasis, #18181b);
+  color: var(--spectra-color-primary);
   font-weight: 600;
 }
 
 .nav .nav-item.active > a:focus,
 .nav .nav-item.active > a:hover {
-  color: var(--spectra-color-primary, #18181b);
+  color: var(--spectra-color-primary);
 }
 
 .nav .nav {
-  margin-bottom: var(--spectra-space-2, 0.5rem);
-  margin-left: var(--spectra-space-4, 1rem);
+  margin-bottom: var(--spectra-space-2);
+  margin-left: var(--spectra-space-4);
 }

@@ -2,7 +2,7 @@
 
 갱신일: 2026-12-05
 
-이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 최종 정리 범위는 [Phase 06 문서](phase-06-cleanup-release.md)다. Phase 01–06은 2026-12-03에 모두 완료됐고, 2026-12-04에 `package.json`, `docs/package.json`, `README.md`, `CHANGELOG.md`, `.gitignore` 등 프로젝트 메타데이터·문서 정리를 마쳤으며, 2026-12-05에 아이콘 번들·잔여 실험적 번들을 제거하고 `calendars`, `meters`, `progress`, `timelines`를 기본 컴포넌트로 승격한 뒤, `ui.shadcn.com` 기반 뉴트럴 모노크롬 디자인 토큰(16px 루트, 4px 간격, Geist/Inter 폰트, Zinc 팔레트, 8px/12px 라운드, 절제된 그림자, 36px 컨트롤)으로 `src/`, `dist/`, `docs/`, `tests/visual/`을 전환했다.
+이 문서는 새 세션·모델·에이전트의 진입점이다. 상태의 원본은 [progress.md](progress.md), 전체 계약과 단계 순서는 [plan.md](plan.md), 최종 정리 범위는 [Phase 06 문서](phase-06-cleanup-release.md)다. Phase 01–06은 2026-12-03에 모두 완료됐고, 2026-12-04에 `package.json`, `docs/package.json`, `README.md`, `CHANGELOG.md`, `.gitignore` 등 프로젝트 메타데이터·문서 정리를 마쳤으며, 2026-12-05에 아이콘 번들·잔여 실험적 번들을 제거하고 `calendars`, `meters`, `progress`, `timelines`를 기본 컴포넌트로 승격한 뒤 `ui.shadcn.com` 기반 뉴트럴 모노크롬 디자인 토큰으로 전환했다. 이어서 `tokens.css`를 131개 → 88개로 슬림화하고 `tokens.css` 정의 전역 토큰의 중복 `var()` fallback 제거 및 `utilities/colors.css`·`position.css` 단축을 적용해 `dist/spectra.min.css` 기준 73,458B(gzip 12,204B / brotli 10,586B)로 경량화했다.
 
 ## 새 컨텍스트 시작 순서
 
@@ -19,7 +19,7 @@
   - `src/spectra.css`: `tokens.css`, `base/*`, `components/*`(기존 20개 + 승격된 `calendars`, `meters`, `progress`, `timelines` 총 24개), `layout/*`, `utilities/*`를 cascade 순서대로 조립.
   - `src/spectra-rtl.css`: `spectra.css` + RTL 테이블 방향 오버라이드(`.table { text-align: right; }`).
 - **배포 산출물 (`dist/`)**: `pnpm build` (`scripts/build-css.mts`)로 2개 엔트리 각각의 `.css`, `.css.map`, `.min.css` 총 6개 파일 생성.
-- **문서 사이트 (`docs/`)**: Astro 7 정적 사이트(`@spectra/docs`, EN `/` + KO `/ko/`). `pnpm build:docs` (`scripts/sync-docs-css.mts`)로 CSS 4개 번들을 `docs/public/spectra/`에 동기화한 뒤 `docs/dist/`(105페이지)를 빌드.
+- **문서 사이트 (`docs/`)**: Astro 7 정적 사이트(`@spectra/docs`, 현재 EN 단독 `/` 52페이지; KO 라우트는 영문 문서 정비 후 일괄 재생성 예정). `pnpm build:docs` (`scripts/sync-docs-css.mts`)로 CSS 4개 번들을 `docs/public/spectra/`에 동기화한 뒤 `docs/dist/`를 빌드.
 - **레거시 기준선 (`tests/fixtures/legacy/`)**: 시각 회귀 비교용 `spectre.css`, `spectre-exp.css`, `spectre-rtl.css` 3개 보존.
 - **원본 출처 보존**: `LICENSE`(Yan Zhu MIT), `CHANGELOG.md`(Spectre.css v0.5.9 이하 이력 + Spectra v0.1.0), CSS 엔트리 배너, `package.json` `contributors`, `README.md`·문서 출처 명시 유지.
 

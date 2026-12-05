@@ -1,6 +1,6 @@
 /* Shapes */
 .s-rounded {
-  border-radius: var(--spectra-border-radius, 0.1rem);
+  border-radius: var(--spectra-border-radius);
 }
 
 .s-circle {

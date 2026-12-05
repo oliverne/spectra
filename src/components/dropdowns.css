@@ -26,6 +26,6 @@
 }
 
 .dropdown .btn-group .dropdown-toggle:nth-last-child(2) {
-  border-bottom-right-radius: var(--spectra-border-radius, 0.5rem);
-  border-top-right-radius: var(--spectra-border-radius, 0.5rem);
+  border-bottom-right-radius: var(--spectra-border-radius);
+  border-top-right-radius: var(--spectra-border-radius);
 }

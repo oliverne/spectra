@@ -1,42 +1,38 @@
 /* Toasts */
 .toast {
-  background: var(--spectra-color-toast-dark, #18181b);
-  border: var(--spectra-border-width, 1px) solid var(--spectra-color-dark, #09090b);
-  border-color: var(--spectra-color-dark, #09090b);
-  border-radius: var(--spectra-border-radius-lg, 0.75rem);
-  box-shadow: var(
-    --spectra-shadow-lg,
-    0 4px 6px -1px rgb(0 0 0 / 8%),
-    0 2px 4px -2px rgb(0 0 0 / 6%)
-  );
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-primary);
+  border: var(--spectra-border-width) solid var(--spectra-color-dark);
+  border-color: var(--spectra-color-dark);
+  border-radius: var(--spectra-border-radius-lg);
+  box-shadow: var(--spectra-shadow-lg);
+  color: var(--spectra-color-on-accent);
   display: block;
-  padding: var(--spectra-space-3, 0.75rem) var(--spectra-space-4, 1rem);
+  padding: var(--spectra-space-3) var(--spectra-space-4);
   width: 100%;
 }
 
 .toast.toast-primary {
-  background: var(--spectra-color-toast-primary, #18181b);
-  border-color: var(--spectra-color-primary, #18181b);
+  background: var(--spectra-color-primary);
+  border-color: var(--spectra-color-primary);
 }
 
 .toast.toast-success {
-  background: var(--spectra-color-toast-success, #16a34a);
-  border-color: var(--spectra-color-success, #16a34a);
+  background: var(--spectra-color-success);
+  border-color: var(--spectra-color-success);
 }
 
 .toast.toast-warning {
-  background: var(--spectra-color-toast-warning, #d97706);
-  border-color: var(--spectra-color-warning, #d97706);
+  background: var(--spectra-color-warning);
+  border-color: var(--spectra-color-warning);
 }
 
 .toast.toast-error {
-  background: var(--spectra-color-toast-error, #dc2626);
-  border-color: var(--spectra-color-error, #dc2626);
+  background: var(--spectra-color-error);
+  border-color: var(--spectra-color-error);
 }
 
 .toast a {
-  color: var(--spectra-color-on-accent, #fafafa);
+  color: var(--spectra-color-on-accent);
   text-decoration: underline;
 }
 
@@ -48,7 +44,7 @@
 }
 
 .toast .btn-clear {
-  margin: var(--spectra-space-half, 0.125rem);
+  margin: var(--spectra-space-half);
 }
 
 .toast p:last-child {

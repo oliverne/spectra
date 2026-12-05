@@ -1,138 +1,66 @@
 /* Text colors */
 .text-primary {
-  color: var(--spectra-color-text-primary, #18181b) !important;
-}
-
-a.text-primary:focus,
-a.text-primary:hover {
-  color: var(--spectra-color-text-primary-hover, #27272a);
-}
-
-a.text-primary:visited {
-  color: var(--spectra-color-text-primary-visited, #3f3f46);
+  color: var(--spectra-color-primary) !important;
 }
 
 .text-secondary {
-  color: var(--spectra-color-text-secondary, #e4e4e7) !important;
-}
-
-a.text-secondary:focus,
-a.text-secondary:hover {
-  color: var(--spectra-color-text-secondary-hover, #d4d4d8);
-}
-
-a.text-secondary:visited {
-  color: var(--spectra-color-text-secondary-visited, #f4f4f5);
+  color: var(--spectra-color-border) !important;
 }
 
 .text-gray {
-  color: var(--spectra-color-text-gray, #71717a) !important;
-}
-
-a.text-gray:focus,
-a.text-gray:hover {
-  color: var(--spectra-color-text-gray-hover, #52525b);
-}
-
-a.text-gray:visited {
-  color: var(--spectra-color-text-gray-visited, #a1a1aa);
+  color: var(--spectra-color-text-muted) !important;
 }
 
 .text-light {
-  color: var(--spectra-color-text-light, #fafafa) !important;
-}
-
-a.text-light:focus,
-a.text-light:hover {
-  color: var(--spectra-color-text-light-hover, #e4e4e7);
-}
-
-a.text-light:visited {
-  color: var(--spectra-color-text-light-visited, #fafafa);
+  color: var(--spectra-color-on-accent) !important;
 }
 
 .text-dark {
-  color: var(--spectra-color-text-dark, #09090b) !important;
-}
-
-a.text-dark:focus,
-a.text-dark:hover {
-  color: var(--spectra-color-text-dark-hover, #18181b);
-}
-
-a.text-dark:visited {
-  color: var(--spectra-color-text-dark-visited, #27272a);
+  color: var(--spectra-color-text) !important;
 }
 
 .text-success {
-  color: var(--spectra-color-text-success, #16a34a) !important;
-}
-
-a.text-success:focus,
-a.text-success:hover {
-  color: var(--spectra-color-text-success-hover, #15803d);
-}
-
-a.text-success:visited {
-  color: var(--spectra-color-text-success-visited, #15803d);
+  color: var(--spectra-color-success) !important;
 }
 
 .text-warning {
-  color: var(--spectra-color-text-warning, #d97706) !important;
-}
-
-a.text-warning:focus,
-a.text-warning:hover {
-  color: var(--spectra-color-text-warning-hover, #b45309);
-}
-
-a.text-warning:visited {
-  color: var(--spectra-color-text-warning-visited, #b45309);
+  color: var(--spectra-color-warning) !important;
 }
 
 .text-error {
-  color: var(--spectra-color-text-error, #dc2626) !important;
-}
-
-a.text-error:focus,
-a.text-error:hover {
-  color: var(--spectra-color-text-error-hover, #b91c1c);
-}
-
-a.text-error:visited {
-  color: var(--spectra-color-text-error-visited, #b91c1c);
+  color: var(--spectra-color-error) !important;
 }
 
 /* Background colors */
 .bg-primary {
-  background: var(--spectra-color-primary, #18181b) !important;
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-primary) !important;
+  color: var(--spectra-color-on-accent);
 }
 
 .bg-secondary {
-  background: var(--spectra-color-secondary, #f4f4f5) !important;
+  background: var(--spectra-color-secondary) !important;
 }
 
 .bg-dark {
-  background: var(--spectra-color-dark, #09090b) !important;
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-dark) !important;
+  color: var(--spectra-color-on-accent);
 }
 
 .bg-gray {
-  background: var(--spectra-color-background-subtle, #fafafa) !important;
+  background: var(--spectra-color-background-subtle) !important;
 }
 
 .bg-success {
-  background: var(--spectra-color-success, #16a34a) !important;
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-success) !important;
+  color: var(--spectra-color-on-accent);
 }
 
 .bg-warning {
-  background: var(--spectra-color-warning, #d97706) !important;
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-warning) !important;
+  color: var(--spectra-color-on-accent);
 }
 
 .bg-error {
-  background: var(--spectra-color-error, #dc2626) !important;
-  color: var(--spectra-color-on-accent, #fafafa);
+  background: var(--spectra-color-error) !important;
+  color: var(--spectra-color-on-accent);
 }

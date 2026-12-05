@@ -3,70 +3,22 @@ html:lang(zh),
 html:lang(zh-Hans),
 .lang-zh,
 .lang-zh-hans {
-  font-family: var(
-    --spectra-font-family-cjk-zh-hans,
-    -apple-system,
-    system-ui,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "PingFang SC",
-    "Hiragino Sans GB",
-    "Microsoft YaHei",
-    "Helvetica Neue",
-    sans-serif
-  );
+  font-family: var(--spectra-font-family-cjk-zh-hans);
 }
 
 html:lang(zh-Hant),
 .lang-zh-hant {
-  font-family: var(
-    --spectra-font-family-cjk-zh-hant,
-    -apple-system,
-    system-ui,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "PingFang TC",
-    "Hiragino Sans CNS",
-    "Microsoft JhengHei",
-    "Helvetica Neue",
-    sans-serif
-  );
+  font-family: var(--spectra-font-family-cjk-zh-hant);
 }
 
 html:lang(ja),
 .lang-ja {
-  font-family: var(
-    --spectra-font-family-cjk-ja,
-    -apple-system,
-    system-ui,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Hiragino Sans",
-    "Hiragino Kaku Gothic Pro",
-    "Yu Gothic",
-    YuGothic,
-    Meiryo,
-    "Helvetica Neue",
-    sans-serif
-  );
+  font-family: var(--spectra-font-family-cjk-ja);
 }
 
 html:lang(ko),
 .lang-ko {
-  font-family: var(
-    --spectra-font-family-cjk-ko,
-    -apple-system,
-    system-ui,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Malgun Gothic",
-    "Helvetica Neue",
-    sans-serif
-  );
+  font-family: var(--spectra-font-family-cjk-ko);
 }
 
 :lang(zh) ins,
@@ -75,7 +27,7 @@ html:lang(ko),
 :lang(ja) u,
 .lang-cjk ins,
 .lang-cjk u {
-  border-bottom: var(--spectra-border-width, 1px) solid;
+  border-bottom: var(--spectra-border-width) solid;
   text-decoration: none;
 }
 

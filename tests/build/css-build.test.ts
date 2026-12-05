@@ -234,4 +234,41 @@ describe("Spectra CSS entries", () => {
       expect(second[index].minifiedCss).toEqual(result.minifiedCss);
     }
   });
+
+  test("references every tokens.css token without redundant fallbacks", async () => {
+    const tokensCss = await readFile("src/tokens.css", "utf8");
+    const definedTokens = new Set(
+      Array.from(tokensCss.matchAll(/(--spectra-[a-z0-9-]+)\s*:/g), (m) => m[1]),
+    );
+    const distCss = await readFile("dist/spectra.css", "utf8");
+
+    const referencedTokens = new Set<string>();
+    const redundantFallbacks: string[] = [];
+
+    for (let i = 0; i < distCss.length; i++) {
+      if (!distCss.startsWith("var(--spectra-", i)) continue;
+      let depth = 0;
+      let commaPos = -1;
+      let j = i;
+      for (; j < distCss.length; j++) {
+        if (distCss[j] === "(") depth++;
+        else if (distCss[j] === ")") {
+          depth--;
+          if (depth === 0) break;
+        } else if (distCss[j] === "," && depth === 1 && commaPos === -1) {
+          commaPos = j;
+        }
+      }
+      const nameEnd = commaPos !== -1 ? commaPos : j;
+      const tokenName = distCss.slice(i + 4, nameEnd).trim();
+      referencedTokens.add(tokenName);
+      if (commaPos !== -1 && definedTokens.has(tokenName)) {
+        redundantFallbacks.push(tokenName);
+      }
+    }
+
+    const unusedTokens = [...definedTokens].filter((token) => !referencedTokens.has(token));
+    expect(unusedTokens).toEqual([]);
+    expect(redundantFallbacks).toEqual([]);
+  });
 });

@@ -1,23 +1,23 @@
 .btn {
   align-items: center;
   appearance: none;
-  background: var(--spectra-button-bg, var(--spectra-color-surface, #ffffff));
-  border: var(--spectra-border-width, 1px) solid
-    var(--spectra-button-border-color, var(--spectra-color-border, #e4e4e7));
-  border-radius: var(--spectra-border-radius, 0.5rem);
-  box-shadow: var(--spectra-shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 3%));
-  color: var(--spectra-button-color, var(--spectra-color-text, #09090b));
+  background: var(--spectra-button-bg, var(--spectra-color-background));
+  border: var(--spectra-border-width) solid
+    var(--spectra-button-border-color, var(--spectra-color-border));
+  border-radius: var(--spectra-border-radius);
+  box-shadow: var(--spectra-shadow-xs);
+  color: var(--spectra-button-color, var(--spectra-color-text));
   cursor: pointer;
   display: inline-flex;
-  font-size: var(--spectra-font-size, 0.875rem);
+  font-size: var(--spectra-font-size);
   font-weight: 500;
-  gap: var(--spectra-space-2, 0.5rem);
-  height: var(--spectra-control-height, 2.25rem);
+  gap: var(--spectra-space-2);
+  height: var(--spectra-control-height);
   justify-content: center;
-  line-height: var(--spectra-line-height, 1.25rem);
+  line-height: var(--spectra-line-height);
   outline: none;
-  padding: var(--spectra-button-padding-y, var(--spectra-control-padding-y, 0.375rem))
-    var(--spectra-button-padding-x, var(--spectra-control-padding-x, 0.75rem));
+  padding: var(--spectra-button-padding-y, var(--spectra-control-padding-y))
+    var(--spectra-button-padding-x, var(--spectra-control-padding-x));
   text-align: center;
   text-decoration: none;
   transition:
@@ -31,32 +31,28 @@
 }
 
 .btn:focus {
-  box-shadow: 0 0 0 3px
-    var(--spectra-button-focus-ring, var(--spectra-color-focus-ring, rgb(24 24 27 / 15%)));
+  box-shadow: 0 0 0 3px var(--spectra-button-focus-ring, var(--spectra-color-focus-ring));
 }
 
 .btn:focus,
 .btn:hover {
-  background: var(--spectra-button-hover-bg, var(--spectra-color-secondary, #f4f4f5));
-  border-color: var(--spectra-button-hover-border-color, var(--spectra-color-border-dark, #d4d4d8));
+  background: var(--spectra-button-hover-bg, var(--spectra-color-secondary));
+  border-color: var(--spectra-button-hover-border-color, var(--spectra-color-border-dark));
   text-decoration: none;
 }
 
 .btn:active,
 .btn.active {
-  background: var(--spectra-button-active-bg, var(--spectra-color-primary-dark, #18181b));
-  border-color: var(
-    --spectra-button-active-border-color,
-    var(--spectra-color-primary-darker, #09090b)
-  );
-  color: var(--spectra-button-active-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-active-bg, var(--spectra-color-primary));
+  border-color: var(--spectra-button-active-border-color, var(--spectra-color-primary-active));
+  color: var(--spectra-button-active-color, var(--spectra-color-on-accent));
   text-decoration: none;
 }
 
 .btn:active.loading::after,
 .btn.active.loading::after {
-  border-bottom-color: var(--spectra-button-active-color, var(--spectra-color-on-accent, #fafafa));
-  border-left-color: var(--spectra-button-active-color, var(--spectra-color-on-accent, #fafafa));
+  border-bottom-color: var(--spectra-button-active-color, var(--spectra-color-on-accent));
+  border-left-color: var(--spectra-button-active-color, var(--spectra-color-on-accent));
 }
 
 .btn[disabled],
@@ -68,128 +64,107 @@
 }
 
 .btn.btn-primary {
-  background: var(--spectra-button-primary-bg, var(--spectra-color-primary, #18181b));
-  border-color: var(
-    --spectra-button-primary-border-color,
-    var(--spectra-color-primary-dark, #18181b)
-  );
-  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-primary-bg, var(--spectra-color-primary));
+  border-color: var(--spectra-button-primary-border-color, var(--spectra-color-primary));
+  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-primary:focus,
 .btn.btn-primary:hover {
-  background: var(--spectra-button-primary-hover-bg, var(--spectra-color-primary-hover, #27272a));
+  background: var(--spectra-button-primary-hover-bg, var(--spectra-color-primary-hover));
   border-color: var(
     --spectra-button-primary-hover-border-color,
-    var(--spectra-color-primary-darker, #09090b)
+    var(--spectra-color-primary-active)
   );
-  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent, #fafafa));
+  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-primary:active,
 .btn.btn-primary.active {
-  background: var(--spectra-button-primary-active-bg, var(--spectra-color-primary-active, #09090b));
+  background: var(--spectra-button-primary-active-bg, var(--spectra-color-primary-active));
   border-color: var(
     --spectra-button-primary-active-border-color,
-    var(--spectra-color-primary-darkest, #09090b)
+    var(--spectra-color-primary-active)
   );
-  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent, #fafafa));
+  color: var(--spectra-button-primary-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-primary.loading::after {
-  border-bottom-color: var(--spectra-button-primary-color, var(--spectra-color-on-accent, #fafafa));
-  border-left-color: var(--spectra-button-primary-color, var(--spectra-color-on-accent, #fafafa));
+  border-bottom-color: var(--spectra-button-primary-color, var(--spectra-color-on-accent));
+  border-left-color: var(--spectra-button-primary-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-success {
-  background: var(--spectra-button-success-bg, var(--spectra-color-success, #16a34a));
-  border-color: var(
-    --spectra-button-success-border-color,
-    var(--spectra-color-success-border, #15803d)
-  );
-  color: var(--spectra-button-success-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-success-bg, var(--spectra-color-success));
+  border-color: var(--spectra-button-success-border-color, var(--spectra-color-success-hover));
+  color: var(--spectra-button-success-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-success:focus {
   box-shadow: 0 0 0 3px
-    var(
-      --spectra-button-success-focus-ring,
-      var(--spectra-color-success-focus-ring, rgb(22 163 74 / 20%))
-    );
+    var(--spectra-button-success-focus-ring, var(--spectra-color-success-focus-ring));
 }
 
 .btn.btn-success:focus,
 .btn.btn-success:hover {
-  background: var(--spectra-button-success-hover-bg, var(--spectra-color-success-hover, #15803d));
+  background: var(--spectra-button-success-hover-bg, var(--spectra-color-success-hover));
   border-color: var(
     --spectra-button-success-hover-border-color,
-    var(--spectra-color-success-hover-border, #166534)
+    var(--spectra-color-success-active)
   );
-  color: var(--spectra-button-success-color, var(--spectra-color-on-accent, #fafafa));
+  color: var(--spectra-button-success-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-success:active,
 .btn.btn-success.active {
-  background: var(--spectra-button-success-active-bg, var(--spectra-color-success-active, #166534));
+  background: var(--spectra-button-success-active-bg, var(--spectra-color-success-active));
   border-color: var(
     --spectra-button-success-active-border-color,
-    var(--spectra-color-success-active-border, #14532d)
+    var(--spectra-color-success-active)
   );
-  color: var(--spectra-button-success-color, var(--spectra-color-on-accent, #fafafa));
+  color: var(--spectra-button-success-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-success.loading::after {
-  border-bottom-color: var(--spectra-button-success-color, var(--spectra-color-on-accent, #fafafa));
-  border-left-color: var(--spectra-button-success-color, var(--spectra-color-on-accent, #fafafa));
+  border-bottom-color: var(--spectra-button-success-color, var(--spectra-color-on-accent));
+  border-left-color: var(--spectra-button-success-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-error {
-  background: var(--spectra-button-error-bg, var(--spectra-color-error, #dc2626));
-  border-color: var(
-    --spectra-button-error-border-color,
-    var(--spectra-color-error-border, #b91c1c)
-  );
-  color: var(--spectra-button-error-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-error-bg, var(--spectra-color-error));
+  border-color: var(--spectra-button-error-border-color, var(--spectra-color-error-hover));
+  color: var(--spectra-button-error-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-error:focus {
   box-shadow: 0 0 0 3px
-    var(
-      --spectra-button-error-focus-ring,
-      var(--spectra-color-error-focus-ring, rgb(220 38 38 / 20%))
-    );
+    var(--spectra-button-error-focus-ring, var(--spectra-color-error-focus-ring));
 }
 
 .btn.btn-error:focus,
 .btn.btn-error:hover {
-  background: var(--spectra-button-error-hover-bg, var(--spectra-color-error-hover, #b91c1c));
-  border-color: var(
-    --spectra-button-error-hover-border-color,
-    var(--spectra-color-error-hover-border, #991b1b)
-  );
-  color: var(--spectra-button-error-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-error-hover-bg, var(--spectra-color-error-hover));
+  border-color: var(--spectra-button-error-hover-border-color, var(--spectra-color-error-active));
+  color: var(--spectra-button-error-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-error:active,
 .btn.btn-error.active {
-  background: var(--spectra-button-error-active-bg, var(--spectra-color-error-active, #991b1b));
-  border-color: var(
-    --spectra-button-error-active-border-color,
-    var(--spectra-color-error-active-border, #7f1d1d)
-  );
-  color: var(--spectra-button-error-color, var(--spectra-color-on-accent, #fafafa));
+  background: var(--spectra-button-error-active-bg, var(--spectra-color-error-active));
+  border-color: var(--spectra-button-error-active-border-color, var(--spectra-color-error-active));
+  color: var(--spectra-button-error-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-error.loading::after {
-  border-bottom-color: var(--spectra-button-error-color, var(--spectra-color-on-accent, #fafafa));
-  border-left-color: var(--spectra-button-error-color, var(--spectra-color-on-accent, #fafafa));
+  border-bottom-color: var(--spectra-button-error-color, var(--spectra-color-on-accent));
+  border-left-color: var(--spectra-button-error-color, var(--spectra-color-on-accent));
 }
 
 .btn.btn-link {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  color: var(--spectra-color-link, #18181b);
+  color: var(--spectra-color-link);
 }
 
 .btn.btn-link:focus,
@@ -198,22 +173,22 @@
 .btn.btn-link.active {
   background: transparent;
   border-color: transparent;
-  color: var(--spectra-color-link-active, #09090b);
+  color: var(--spectra-color-link-active);
   text-decoration: underline;
 }
 
 .btn.btn-sm {
-  font-size: var(--spectra-font-size-sm, 0.75rem);
-  height: var(--spectra-control-height-sm, 2rem);
-  padding: var(--spectra-button-padding-y-sm, var(--spectra-control-padding-y-sm, 0.25rem))
-    var(--spectra-button-padding-x-sm, var(--spectra-control-padding-x-sm, 0.625rem));
+  font-size: var(--spectra-font-size-sm);
+  height: var(--spectra-control-height-sm);
+  padding: var(--spectra-button-padding-y-sm, var(--spectra-control-padding-y-sm))
+    var(--spectra-button-padding-x-sm, var(--spectra-control-padding-x-sm));
 }
 
 .btn.btn-lg {
-  font-size: var(--spectra-font-size-lg, 1rem);
-  height: var(--spectra-control-height-lg, 2.5rem);
-  padding: var(--spectra-button-padding-y-lg, var(--spectra-control-padding-y-lg, 0.5rem))
-    var(--spectra-button-padding-x-lg, var(--spectra-control-padding-x-lg, 1rem));
+  font-size: var(--spectra-font-size-lg);
+  height: var(--spectra-control-height-lg);
+  padding: var(--spectra-button-padding-y-lg, var(--spectra-control-padding-y-lg))
+    var(--spectra-button-padding-x-lg, var(--spectra-control-padding-x-lg));
 }
 
 .btn.btn-block {
@@ -224,15 +199,15 @@
 .btn.btn-action {
   padding-left: 0;
   padding-right: 0;
-  width: var(--spectra-control-height, 2.25rem);
+  width: var(--spectra-control-height);
 }
 
 .btn.btn-action.btn-sm {
-  width: var(--spectra-control-height-sm, 2rem);
+  width: var(--spectra-control-height-sm);
 }
 
 .btn.btn-action.btn-lg {
-  width: var(--spectra-control-height-lg, 2.5rem);
+  width: var(--spectra-control-height-lg);
 }
 
 .btn.btn-clear {
@@ -240,19 +215,19 @@
   border: 0;
   box-shadow: none;
   color: currentColor;
-  height: var(--spectra-space-5, 1.25rem);
-  line-height: var(--spectra-space-4, 1rem);
-  margin-left: var(--spectra-space-1, 0.25rem);
+  height: var(--spectra-space-5);
+  line-height: var(--spectra-space-4);
+  margin-left: var(--spectra-space-1);
   margin-right: -2px;
   opacity: 1;
-  padding: var(--spectra-space-half, 0.125rem);
+  padding: var(--spectra-space-half);
   text-decoration: none;
-  width: var(--spectra-space-5, 1.25rem);
+  width: var(--spectra-space-5);
 }
 
 .btn.btn-clear:focus,
 .btn.btn-clear:hover {
-  background: var(--spectra-color-clear-hover, rgb(24 24 27 / 8%));
+  background: var(--spectra-color-clear-hover);
   opacity: 0.95;
 }
 
@@ -276,20 +251,20 @@
 
 .btn-group .btn:not(:first-child):not(:last-child) {
   border-radius: 0;
-  margin-left: calc(-1 * var(--spectra-border-width, 1px));
+  margin-left: calc(-1 * var(--spectra-border-width));
 }
 
 .btn-group .btn:last-child:not(:first-child) {
   border-bottom-left-radius: 0;
   border-top-left-radius: 0;
-  margin-left: calc(-1 * var(--spectra-border-width, 1px));
+  margin-left: calc(-1 * var(--spectra-border-width));
 }
 
 .btn-group .btn:focus,
 .btn-group .btn:hover,
 .btn-group .btn:active,
 .btn-group .btn.active {
-  z-index: var(--spectra-z-index-active, 1);
+  z-index: var(--spectra-z-index-active);
 }
 
 .btn-group.btn-group-block {

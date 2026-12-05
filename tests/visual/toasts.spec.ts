@@ -81,14 +81,9 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
         --spectra-color-dark: rgb(1 2 3);
         --spectra-color-error: rgb(4 5 6);
         --spectra-color-on-accent: rgb(7 8 9);
-        --spectra-color-primary: rgb(10 11 12);
-        --spectra-color-success: rgb(13 14 15);
-        --spectra-color-toast-dark: rgb(20 21 22 / 50%);
-        --spectra-color-toast-error: rgb(23 24 25 / 60%);
-        --spectra-color-toast-primary: rgb(26 27 28 / 70%);
-        --spectra-color-toast-success: rgb(29 30 31 / 80%);
-        --spectra-color-toast-warning: rgb(32 33 34 / 90%);
-        --spectra-color-warning: rgb(35 36 37);
+        --spectra-color-primary: rgb(26 27 28 / 70%);
+        --spectra-color-success: rgb(29 30 31 / 80%);
+        --spectra-color-warning: rgb(32 33 34 / 90%);
         --spectra-space-2: 5px;
         --spectra-space-half: 15px;
       }
@@ -96,16 +91,11 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
         --spectra-border-radius: 13px;
         --spectra-border-radius-lg: 15px;
         --spectra-color-dark: rgb(41 42 43);
-        --spectra-color-error: rgb(44 45 46);
+        --spectra-color-error: rgb(63 64 65 / 50%);
         --spectra-color-on-accent: rgb(47 48 49);
-        --spectra-color-primary: rgb(50 51 52);
-        --spectra-color-success: rgb(53 54 55);
-        --spectra-color-toast-dark: rgb(60 61 62 / 40%);
-        --spectra-color-toast-error: rgb(63 64 65 / 50%);
-        --spectra-color-toast-primary: rgb(66 67 68 / 60%);
-        --spectra-color-toast-success: rgb(69 70 71 / 70%);
-        --spectra-color-toast-warning: rgb(72 73 74 / 80%);
-        --spectra-color-warning: rgb(75 76 77);
+        --spectra-color-primary: rgb(66 67 68 / 60%);
+        --spectra-color-success: rgb(69 70 71 / 70%);
+        --spectra-color-warning: rgb(72 73 74 / 80%);
         --spectra-space-2: 25px;
         --spectra-space-half: 35px;
       }
@@ -124,32 +114,32 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
     `;
   });
 
-  await expect(page.locator("#global")).toHaveCSS("background-color", "rgba(20, 21, 22, 0.5)");
+  await expect(page.locator("#global")).toHaveCSS("background-color", "rgba(26, 27, 28, 0.7)");
   await expect(page.locator("#global")).toHaveCSS("border-top-color", "rgb(1, 2, 3)");
   await expect(page.locator("#global")).toHaveCSS("border-radius", "11px");
   await expect(page.locator("#global")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#global")).toHaveCSS("color", "rgb(7, 8, 9)");
   await expect(page.locator("#global-link")).toHaveCSS("color", "rgb(7, 8, 9)");
 
-  await expect(page.locator("#a")).toHaveCSS("background-color", "rgba(60, 61, 62, 0.4)");
+  await expect(page.locator("#a")).toHaveCSS("background-color", "rgba(66, 67, 68, 0.6)");
   await expect(page.locator("#a")).toHaveCSS("border-top-color", "rgb(41, 42, 43)");
   await expect(page.locator("#a")).toHaveCSS("border-radius", "15px");
   await expect(page.locator("#a")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#a")).toHaveCSS("color", "rgb(47, 48, 49)");
   await expect(page.locator("#a-link")).toHaveCSS("color", "rgb(47, 48, 49)");
   await expect(page.locator("#a-primary")).toHaveCSS("background-color", "rgba(66, 67, 68, 0.6)");
-  await expect(page.locator("#a-primary")).toHaveCSS("border-top-color", "rgb(50, 51, 52)");
+  await expect(page.locator("#a-primary")).toHaveCSS("border-top-color", "rgba(66, 67, 68, 0.6)");
   await expect(page.locator("#a-error")).toHaveCSS("background-color", "rgba(63, 64, 65, 0.5)");
-  await expect(page.locator("#a-error")).toHaveCSS("border-top-color", "rgb(44, 45, 46)");
+  await expect(page.locator("#a-error")).toHaveCSS("border-top-color", "rgba(63, 64, 65, 0.5)");
 
-  await expect(page.locator("#after")).toHaveCSS("background-color", "rgba(20, 21, 22, 0.5)");
+  await expect(page.locator("#after")).toHaveCSS("background-color", "rgba(26, 27, 28, 0.7)");
   await expect(page.locator("#after")).toHaveCSS("border-top-color", "rgb(1, 2, 3)");
   await expect(page.locator("#after")).toHaveCSS("border-radius", "11px");
   await expect(page.locator("#after")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#after-link")).toHaveCSS("color", "rgb(7, 8, 9)");
 
   await expect(page.locator("#warn")).toHaveCSS("background-color", "rgba(32, 33, 34, 0.9)");
-  await expect(page.locator("#warn")).toHaveCSS("border-top-color", "rgb(35, 36, 37)");
+  await expect(page.locator("#warn")).toHaveCSS("border-top-color", "rgba(32, 33, 34, 0.9)");
 
   await page.locator("#fixture").evaluate((element) => {
     element.insertAdjacentHTML(

@@ -11,7 +11,7 @@
 
 .accordion .accordion-header {
   display: block;
-  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-1) var(--spectra-space-2);
 }
 
 .accordion .accordion-header .icon {
@@ -19,7 +19,7 @@
 }
 
 .accordion .accordion-body {
-  margin-bottom: var(--spectra-space-2, 0.5rem);
+  margin-bottom: var(--spectra-space-2);
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.25s;

@@ -272,8 +272,8 @@ test("binds calendar colors, spacing, and sizes to global and nested tokens", as
         --spectra-color-background-subtle: rgb(1 2 3);
         --spectra-color-border: rgb(4 5 6);
         --spectra-color-border-dark: rgb(19 20 21);
-        --spectra-color-primary-dark: rgb(7 8 9);
-        --spectra-color-primary-darker: rgb(10 11 12);
+        --spectra-color-primary: rgb(7 8 9);
+        --spectra-color-primary-active: rgb(10 11 12);
         --spectra-color-secondary: rgb(13 14 15);
         --spectra-color-text: rgb(16 17 18);
         --spectra-color-text-muted: rgb(22 23 24);
@@ -288,8 +288,8 @@ test("binds calendar colors, spacing, and sizes to global and nested tokens", as
         --spectra-color-background-subtle: rgb(31 32 33);
         --spectra-color-border: rgb(34 35 36);
         --spectra-color-border-dark: rgb(49 50 51);
-        --spectra-color-primary-dark: rgb(37 38 39);
-        --spectra-color-primary-darker: rgb(40 41 42);
+        --spectra-color-primary: rgb(37 38 39);
+        --spectra-color-primary-active: rgb(40 41 42);
         --spectra-color-secondary: rgb(43 44 45);
         --spectra-color-text: rgb(46 47 48);
         --spectra-color-text-muted: rgb(52 53 54);

@@ -7,7 +7,7 @@ export const ui = {
     nav: {
       docs: "Docs",
       gallery: "Gallery",
-      tokens: "Tokens",
+      tokens: "Tokens & Gallery",
       searchPlaceholder: "Search components, tokens, guides…",
       searchShort: "Search…",
       switchLang: "한국어",
@@ -60,8 +60,8 @@ export const ui = {
     },
     footer: {
       derived:
-        "Derived from Spectre.css v0.5.9 by Yan Zhu. Released under the MIT License.",
-      builtWith: "Pure standard CSS · --spectra-* custom properties · Zero JS runtime",
+        "Derived from Spectre.css v0.5.9 by Yan Zhu (MIT).",
+      builtWith: "Pure CSS · --spectra-* tokens · Zero JS",
     },
   },
   ko: {
@@ -145,15 +145,10 @@ export const themePresets: Record<
     swatch: "#0284c7",
     vars: {
       "--spectra-color-primary": "#0284c7",
-      "--spectra-color-primary-dark": "#0369a1",
-      "--spectra-color-primary-darker": "#075985",
-      "--spectra-color-primary-darkest": "#0c4a6e",
       "--spectra-color-primary-hover": "#0369a1",
       "--spectra-color-primary-active": "#075985",
       "--spectra-color-focus-ring": "rgb(2 132 199 / 20%)",
       "--spectra-color-link": "#0284c7",
-      "--spectra-color-text-primary": "#0284c7",
-      "--spectra-color-toast-primary": "#0284c7",
     },
   },
   emerald: {
@@ -161,15 +156,10 @@ export const themePresets: Record<
     swatch: "#059669",
     vars: {
       "--spectra-color-primary": "#059669",
-      "--spectra-color-primary-dark": "#047857",
-      "--spectra-color-primary-darker": "#065f46",
-      "--spectra-color-primary-darkest": "#064e3b",
       "--spectra-color-primary-hover": "#047857",
       "--spectra-color-primary-active": "#065f46",
       "--spectra-color-focus-ring": "rgb(5 150 105 / 20%)",
       "--spectra-color-link": "#059669",
-      "--spectra-color-text-primary": "#059669",
-      "--spectra-color-toast-primary": "#059669",
     },
   },
   rose: {
@@ -177,15 +167,10 @@ export const themePresets: Record<
     swatch: "#e11d48",
     vars: {
       "--spectra-color-primary": "#e11d48",
-      "--spectra-color-primary-dark": "#be123c",
-      "--spectra-color-primary-darker": "#9f1239",
-      "--spectra-color-primary-darkest": "#881337",
       "--spectra-color-primary-hover": "#be123c",
       "--spectra-color-primary-active": "#9f1239",
       "--spectra-color-focus-ring": "rgb(225 29 72 / 20%)",
       "--spectra-color-link": "#e11d48",
-      "--spectra-color-text-primary": "#e11d48",
-      "--spectra-color-toast-primary": "#e11d48",
     },
   },
   amber: {
@@ -193,15 +178,10 @@ export const themePresets: Record<
     swatch: "#d97706",
     vars: {
       "--spectra-color-primary": "#d97706",
-      "--spectra-color-primary-dark": "#b45309",
-      "--spectra-color-primary-darker": "#92400e",
-      "--spectra-color-primary-darkest": "#78350f",
       "--spectra-color-primary-hover": "#b45309",
       "--spectra-color-primary-active": "#92400e",
       "--spectra-color-focus-ring": "rgb(217 119 6 / 20%)",
       "--spectra-color-link": "#d97706",
-      "--spectra-color-text-primary": "#d97706",
-      "--spectra-color-toast-primary": "#d97706",
     },
   },
   indigo: {
@@ -209,15 +189,10 @@ export const themePresets: Record<
     swatch: "#5755d9",
     vars: {
       "--spectra-color-primary": "#5755d9",
-      "--spectra-color-primary-dark": "#4b48d6",
-      "--spectra-color-primary-darker": "#3634d2",
-      "--spectra-color-primary-darkest": "#302ecd",
       "--spectra-color-primary-hover": "#4240d4",
       "--spectra-color-primary-active": "#3a38d2",
       "--spectra-color-focus-ring": "rgb(87 85 217 / 20%)",
       "--spectra-color-link": "#5755d9",
-      "--spectra-color-text-primary": "#5755d9",
-      "--spectra-color-toast-primary": "#5755d9",
     },
   },
 };

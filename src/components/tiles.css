@@ -15,16 +15,16 @@
 }
 
 .tile .tile-content:not(:first-child) {
-  padding-left: var(--spectra-space-2, 0.5rem);
+  padding-left: var(--spectra-space-2);
 }
 
 .tile .tile-content:not(:last-child) {
-  padding-right: var(--spectra-space-2, 0.5rem);
+  padding-right: var(--spectra-space-2);
 }
 
 .tile .tile-title,
 .tile .tile-subtitle {
-  line-height: var(--spectra-line-height, 1.25rem);
+  line-height: var(--spectra-line-height);
 }
 
 .tile.tile-centered {

@@ -17,5 +17,5 @@
 }
 
 .hero .hero-body {
-  padding: var(--spectra-space-2, 0.5rem);
+  padding: var(--spectra-space-2);
 }

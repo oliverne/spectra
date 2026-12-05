@@ -148,7 +148,7 @@ export const utilitiesCatalog: CatalogItem[] = [
       { name: ".divider[data-content]", description: { en: "Horizontal rule with optional label", ko: "라벨을 지원하는 가로 구분선" } },
       { name: ".divider-vert[data-content]", description: { en: "Vertical separator inside flex rows", ko: "Flex 행 내부 세로 구분선" } },
     ],
-    tokens: ["--spectra-color-border-light", "--spectra-color-text-muted"],
+    tokens: ["--spectra-color-secondary", "--spectra-color-text-muted"],
     examples: [
       {
         id: "divider-demo",

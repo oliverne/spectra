@@ -7,46 +7,44 @@
 
 .divider[data-content]::after,
 .divider-vert[data-content]::after {
-  background: var(--spectra-color-background, #ffffff);
-  color: var(--spectra-color-text-subtle, #a1a1aa);
+  background: var(--spectra-color-background);
+  color: var(--spectra-color-text-subtle);
   content: attr(data-content);
   display: inline-block;
-  font-size: var(--spectra-font-size-sm, 0.75rem);
-  padding: 0 var(--spectra-space-2, 0.5rem);
-  transform: translateY(
-    calc(var(--spectra-border-width, 1px) - var(--spectra-font-size-sm, 0.75rem))
-  );
+  font-size: var(--spectra-font-size-sm);
+  padding: 0 var(--spectra-space-2);
+  transform: translateY(calc(var(--spectra-border-width) - var(--spectra-font-size-sm)));
 }
 
 .divider {
-  border-top: var(--spectra-border-width, 1px) solid var(--spectra-color-border-light, #f4f4f5);
-  height: var(--spectra-border-width, 1px);
-  margin: var(--spectra-space-2, 0.5rem) 0;
+  border-top: var(--spectra-border-width) solid var(--spectra-color-secondary);
+  height: var(--spectra-border-width);
+  margin: var(--spectra-space-2) 0;
 }
 
 .divider[data-content] {
-  margin: var(--spectra-space-4, 1rem) 0;
+  margin: var(--spectra-space-4) 0;
 }
 
 .divider-vert {
   display: block;
-  padding: var(--spectra-space-4, 1rem);
+  padding: var(--spectra-space-4);
 }
 
 .divider-vert::before {
-  border-left: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
-  bottom: var(--spectra-space-2, 0.5rem);
+  border-left: var(--spectra-border-width) solid var(--spectra-color-border);
+  bottom: var(--spectra-space-2);
   content: "";
   display: block;
   left: 50%;
   position: absolute;
-  top: var(--spectra-space-2, 0.5rem);
+  top: var(--spectra-space-2);
   transform: translateX(-50%);
 }
 
 .divider-vert[data-content]::after {
   left: 50%;
-  padding: var(--spectra-space-1, 0.25rem) 0;
+  padding: var(--spectra-space-1) 0;
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);

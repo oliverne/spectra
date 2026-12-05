@@ -6,23 +6,23 @@
 
 .badge[data-badge]::after,
 .badge:not([data-badge])::after {
-  background: var(--spectra-badge-bg, var(--spectra-color-primary, #18181b));
+  background: var(--spectra-badge-bg, var(--spectra-color-primary));
   background-clip: padding-box;
   border-radius: 9999px;
-  box-shadow: 0 0 0 var(--spectra-border-width-lg, 2px) var(--spectra-color-background, #ffffff);
-  color: var(--spectra-badge-color, var(--spectra-color-on-accent, #fafafa));
+  box-shadow: 0 0 0 var(--spectra-border-width-lg) var(--spectra-color-background);
+  color: var(--spectra-badge-color, var(--spectra-color-on-accent));
   content: attr(data-badge);
   display: inline-block;
   transform: translate(-0.0625rem, -0.5rem);
 }
 
 .badge[data-badge]::after {
-  font-size: var(--spectra-font-size-sm, 0.75rem);
+  font-size: var(--spectra-font-size-sm);
   font-weight: 500;
   height: 1.125rem;
   line-height: 1;
   min-width: 1.125rem;
-  padding: var(--spectra-space-half, 0.125rem) var(--spectra-space-1, 0.25rem);
+  padding: var(--spectra-space-half) var(--spectra-space-1);
   text-align: center;
   white-space: nowrap;
 }
@@ -47,5 +47,5 @@
   top: 14.64%;
   right: 14.64%;
   transform: translate(50%, -50%);
-  z-index: var(--spectra-z-index-1, 100);
+  z-index: var(--spectra-z-index-1);
 }
