@@ -7,7 +7,7 @@
 .popover .popover-container {
   left: 50%;
   opacity: 0;
-  padding: var(--spectra-space-2, 0.4rem);
+  padding: var(--spectra-space-2, 0.5rem);
   position: absolute;
   top: 0;
   transform: translate(-50%, -50%) scale(0);
@@ -54,6 +54,10 @@
 }
 
 .popover .card {
-  border: 0;
-  box-shadow: var(--spectra-shadow-xl, 0 0.2rem 0.5rem rgb(48 55 66 / 30%));
+  border: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
+  box-shadow: var(
+    --spectra-shadow-xl,
+    0 10px 15px -3px rgb(0 0 0 / 10%),
+    0 4px 6px -4px rgb(0 0 0 / 6%)
+  );
 }

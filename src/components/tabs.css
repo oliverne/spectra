@@ -1,12 +1,12 @@
 /* Tabs */
 .tab {
   align-items: center;
-  border-bottom: var(--spectra-border-width, 0.05rem) solid var(--spectra-color-border, #dadee4);
+  border-bottom: var(--spectra-border-width, 1px) solid var(--spectra-color-border, #e4e4e7);
   display: flex;
   flex-wrap: wrap;
   list-style: none;
-  margin: var(--spectra-space-1, 0.2rem) 0
-    calc(var(--spectra-space-1, 0.2rem) - var(--spectra-border-width, 0.05rem)) 0;
+  margin: var(--spectra-space-1, 0.25rem) 0
+    calc(var(--spectra-space-1, 0.25rem) - var(--spectra-border-width, 1px)) 0;
 }
 
 .tab .tab-item {
@@ -14,25 +14,26 @@
 }
 
 .tab .tab-item a {
-  border-bottom: var(--spectra-border-width-lg, 0.1rem) solid transparent;
-  color: inherit;
+  border-bottom: var(--spectra-border-width-lg, 2px) solid transparent;
+  color: var(--spectra-color-text-muted, #71717a);
   display: block;
-  margin: 0 var(--spectra-space-2, 0.4rem) 0 0;
-  padding: var(--spectra-space-2, 0.4rem) var(--spectra-space-1, 0.2rem)
-    calc(var(--spectra-space-2, 0.4rem) - var(--spectra-border-width-lg, 0.1rem))
-    var(--spectra-space-1, 0.2rem);
+  font-weight: 500;
+  margin: 0 var(--spectra-space-2, 0.5rem) 0 0;
+  padding: var(--spectra-space-2, 0.5rem) var(--spectra-space-1, 0.25rem)
+    calc(var(--spectra-space-2, 0.5rem) - var(--spectra-border-width-lg, 2px))
+    var(--spectra-space-1, 0.25rem);
   text-decoration: none;
 }
 
 .tab .tab-item a:focus,
 .tab .tab-item a:hover {
-  color: var(--spectra-color-link, #5755d9);
+  color: var(--spectra-color-text, #09090b);
 }
 
 .tab .tab-item.active a,
 .tab .tab-item a.active {
-  border-bottom-color: var(--spectra-color-primary, #5755d9);
-  color: var(--spectra-color-link, #5755d9);
+  border-bottom-color: var(--spectra-color-primary, #18181b);
+  color: var(--spectra-color-text, #09090b);
 }
 
 .tab .tab-item.tab-action {
@@ -41,7 +42,7 @@
 }
 
 .tab .tab-item .btn-clear {
-  margin-top: calc(-1 * var(--spectra-space-1, 0.2rem));
+  margin-top: calc(-1 * var(--spectra-space-1, 0.25rem));
 }
 
 .tab.tab-block .tab-item {
@@ -55,8 +56,8 @@
 
 .tab.tab-block .tab-item .badge[data-badge]::after {
   position: absolute;
-  right: var(--spectra-space-half, 0.1rem);
-  top: var(--spectra-space-half, 0.1rem);
+  right: var(--spectra-space-half, 0.125rem);
+  top: var(--spectra-space-half, 0.125rem);
   transform: translate(0, 0);
 }
 

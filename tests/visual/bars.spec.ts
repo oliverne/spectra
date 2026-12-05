@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -31,82 +31,14 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 24px; padding: 12px; width: 720px; }
 `;
 
-const barSelectors = [
-  "#bar",
-  "#bar-25",
-  "#bar-50",
-  "#bar-last",
-  "#bar-sm",
-  "#bar-sm-item",
-  "#bar-slider",
-  "#slider-item",
-  "#slider-btn",
-  "#bar-slider-range",
-  "#range-item-a",
-  "#range-btn-a",
-  "#range-btn-b",
-];
-
-const styleProperties = [
-  "backgroundColor",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius",
-  "borderRadius",
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "boxShadow",
-  "color",
-  "display",
-  "flexShrink",
-  "flexWrap",
-  "fontSize",
-  "height",
-  "left",
-  "lineHeight",
-  "margin",
-  "padding",
-  "position",
-  "right",
-  "textAlign",
-  "top",
-  "transform",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function barStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: barSelectors, properties: styleProperties },
-  );
 }
 
 async function numericStyle(page: Page, selector: string, property: string) {
@@ -118,50 +50,29 @@ async function numericStyle(page: Page, selector: string, property: string) {
     );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy bar computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await barStyles(spectra)).toEqual(await barStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy bar sizes, segment radii, and slider states", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#bar")).toHaveCSS("display", "flex");
   await expect(page.locator("#bar")).toHaveCSS("flex-wrap", "nowrap");
-  await expect(page.locator("#bar")).toHaveCSS("background-color", "rgb(238, 240, 243)");
-  await expect(page.locator("#bar")).toHaveCSS("border-radius", "2px");
+  await expect(page.locator("#bar")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#bar")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("#bar")).toHaveCSS("height", "16px");
   await expect(page.locator("#bar-sm")).toHaveCSS("height", "4px");
 
-  await expect(page.locator("#bar-25")).toHaveCSS("background-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#bar-25")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#bar-25")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#bar-25")).toHaveCSS("color", "rgb(250, 250, 250)");
   await expect(page.locator("#bar-25")).toHaveCSS("display", "block");
   await expect(page.locator("#bar-25")).toHaveCSS("flex-shrink", "0");
-  await expect(page.locator("#bar-25")).toHaveCSS("font-size", "14px");
+  await expect(page.locator("#bar-25")).toHaveCSS("font-size", "12px");
   await expect(page.locator("#bar-25")).toHaveCSS("line-height", "16px");
   await expect(page.locator("#bar-25")).toHaveCSS("height", "16px");
   await expect(page.locator("#bar-25")).toHaveCSS("text-align", "center");
-  await expect(page.locator("#bar-25")).toHaveCSS("border-top-left-radius", "2px");
-  await expect(page.locator("#bar-25")).toHaveCSS("border-bottom-left-radius", "2px");
+  await expect(page.locator("#bar-25")).toHaveCSS("border-top-left-radius", "8px");
+  await expect(page.locator("#bar-25")).toHaveCSS("border-bottom-left-radius", "8px");
   await expect(page.locator("#bar-50")).toHaveCSS("border-top-left-radius", "0px");
-  await expect(page.locator("#bar-last")).toHaveCSS("border-top-right-radius", "2px");
-  await expect(page.locator("#bar-last")).toHaveCSS("border-bottom-right-radius", "2px");
+  await expect(page.locator("#bar-last")).toHaveCSS("border-top-right-radius", "8px");
+  await expect(page.locator("#bar-last")).toHaveCSS("border-bottom-right-radius", "8px");
   await expect(page.locator("#bar-last")).toHaveCSS("flex-shrink", "1");
 
   await expect(page.locator("#bar-slider")).toHaveCSS("height", "2px");
@@ -170,10 +81,10 @@ test("keeps legacy bar sizes, segment radii, and slider states", async ({ page }
   await expect(page.locator("#slider-item")).toHaveCSS("position", "absolute");
   await expect(page.locator("#slider-item")).toHaveCSS("left", "0px");
   await expect(page.locator("#slider-item")).toHaveCSS("padding", "0px");
-  await expect(page.locator("#range-item-a")).toHaveCSS("background-color", "rgb(238, 240, 243)");
+  await expect(page.locator("#range-item-a")).toHaveCSS("background-color", "rgb(244, 244, 245)");
   await expect(page.locator("#range-item-a")).toHaveCSS("z-index", "1");
 
-  await expect(page.locator("#slider-btn")).toHaveCSS("background-color", "rgb(87, 85, 217)");
+  await expect(page.locator("#slider-btn")).toHaveCSS("background-color", "rgb(24, 24, 27)");
   await expect(page.locator("#slider-btn")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator("#slider-btn")).toHaveCSS("border-radius", "50%");
   await expect(page.locator("#slider-btn")).toHaveCSS("height", "12px");
@@ -199,7 +110,7 @@ test("keeps legacy bar sizes, segment radii, and slider states", async ({ page }
     (element) => getComputedStyle(element).boxShadow,
   );
   await page.mouse.up();
-  expect(activeShadow).toContain("rgb(87, 85, 217)");
+  expect(activeShadow).toContain("rgb(24, 24, 27)");
   expect(activeShadow).not.toBe("none");
 });
 

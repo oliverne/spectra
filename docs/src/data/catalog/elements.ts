@@ -11,8 +11,8 @@ export const elementsCatalog: CatalogItem[] = [
       ko: "제목, 문단, 인라인 시맨틱 요소, 인용구 및 목록 스타일입니다.",
     },
     description: {
-      en: "Spectra provides clean typographic defaults built on a 20px root scale (`0.8rem` body) with customizable font family, text color, and heading scale tokens.",
-      ko: "Spectra는 20px 루트 스케일(`0.8rem` 본문)을 기반으로 글꼴, 텍스트 색상, 제목 크기 토큰으로 커스터마이징할 수 있는 타이포그래피 기본 스타일을 제공합니다.",
+      en: "Spectra provides clean typographic defaults built on a 16px root scale (`0.875rem` UI body) with tight-tracked headings and customizable font family, text color, and heading scale tokens.",
+      ko: "Spectra는 16px 루트 스케일(`0.875rem` 본문)을 기반으로 조밀한 자간의 제목과 글꼴, 텍스트 색상, 제목 크기 토큰으로 커스터마이징할 수 있는 타이포그래피 기본 스타일을 제공합니다.",
     },
     classes: [
       { name: "h1 – h6 / .h1 – .h6", description: { en: "Heading scale from 2rem down to 0.8rem", ko: "2rem부터 0.8rem까지의 제목 크기 체계" } },
@@ -121,21 +121,15 @@ export const elementsCatalog: CatalogItem[] = [
   <tbody>
     <tr class="active">
       <td><code>spectra.css</code></td>
-      <td>12.7 kB</td>
+      <td>12.8 kB</td>
       <td>Tokens, Elements, Layout, Components, Utilities</td>
       <td><span class="label label-success">Stable</span></td>
     </tr>
     <tr>
-      <td><code>spectra-exp.css</code></td>
-      <td>4.5 kB</td>
-      <td>12 Experimental CSS-only widgets</td>
-      <td><span class="label label-primary">Optional</span></td>
-    </tr>
-    <tr>
-      <td><code>spectra-icons.css</code></td>
-      <td>1.8 kB</td>
-      <td>39 Pure CSS icons</td>
-      <td><span class="label">Standalone</span></td>
+      <td><code>spectra-rtl.css</code></td>
+      <td>12.8 kB</td>
+      <td>Base + RTL directional overrides</td>
+      <td><span class="label label-primary">RTL</span></td>
     </tr>
   </tbody>
 </table>`,
@@ -145,7 +139,7 @@ export const elementsCatalog: CatalogItem[] = [
   {
     slug: "buttons",
     category: "elements",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Buttons", ko: "버튼" },
     summary: {
       en: "Button variants, semantic colors, sizes, states, and button groups.",
@@ -193,7 +187,7 @@ export const elementsCatalog: CatalogItem[] = [
   <button class="btn btn-primary btn-sm">Small</button>
   <button class="btn btn-primary">Default</button>
   <button class="btn btn-primary btn-lg">Large</button>
-  <button class="btn btn-action s-circle"><i class="icon icon-plus"></i></button>
+  <button class="btn btn-action s-circle">+</button>
 </div>
 <div class="btn-group">
   <button class="btn active">Day</button>
@@ -206,7 +200,7 @@ export const elementsCatalog: CatalogItem[] = [
   {
     slug: "forms",
     category: "elements",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Forms", ko: "폼 컨트롤" },
     summary: {
       en: "Inputs, selects, checkboxes, radios, switches, input groups, and validation.",
@@ -390,7 +384,7 @@ export const elementsCatalog: CatalogItem[] = [
         html: `<div class="columns">
   <div class="column col-6">
     <figure class="figure">
-      <div style="height:120px;border-radius:.2rem;background:linear-gradient(135deg,#5755d9,#818cf8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;">16:9 Preview</div>
+      <div style="height:120px;border-radius:.375rem;background:linear-gradient(135deg,#18181b,#3f3f46);display:flex;align-items:center;justify-content:center;color:#fafafa;font-weight:600;">16:9 Preview</div>
       <figcaption class="figure-caption text-center">Spectra Figure Caption</figcaption>
     </figure>
   </div>

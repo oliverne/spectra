@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -15,48 +15,14 @@ const fixtureCss = `
   #fixture .code { margin-bottom: 8px; }
 `;
 
-const codeSelectors = ["#code", "#block", "#block-code", "#block-empty", "#block-empty-code"];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function codeStyles(page: Page, selectors = codeSelectors) {
-  return page.evaluate((targets) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of targets) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        backgroundColor: style.backgroundColor,
-        borderRadius: style.borderRadius,
-        color: style.color,
-        display: style.display,
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        lineHeight: style.lineHeight,
-        overflowX: style.overflowX,
-        padding: style.padding,
-        position: style.position,
-        width: style.width,
-      };
-    }
-    return snapshot;
-  }, selectors);
 }
 
 async function beforeStyles(page: Page, selectors: string[]) {
@@ -91,38 +57,14 @@ async function numericStyle(page: Page, selector: string, property: string) {
     );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy code computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await codeStyles(spectra)).toEqual(await codeStyles(legacy));
-  expect(await beforeStyles(spectra, ["#block", "#block-empty"])).toEqual(
-    await beforeStyles(legacy, ["#block", "#block-empty"]),
-  );
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy inline and block code contracts", async ({ page }) => {
   await render(page, spectraCss);
 
-  await expect(page.locator("#code")).toHaveCSS("background-color", "rgb(252, 242, 242)");
-  await expect(page.locator("#code")).toHaveCSS("color", "rgb(215, 62, 72)");
-  await expect(page.locator("#code")).toHaveCSS("border-radius", "2px");
+  await expect(page.locator("#code")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#code")).toHaveCSS("color", "rgb(24, 24, 27)");
+  await expect(page.locator("#code")).toHaveCSS("border-radius", "6px");
   const codeFontSize = await numericStyle(page, "#code", "fontSize");
-  expect(codeFontSize).toBeCloseTo(13.6, 1);
+  expect(codeFontSize).toBeCloseTo(11.9, 1);
   expect((await numericStyle(page, "#code", "lineHeight")) / codeFontSize).toBeCloseTo(1.25, 2);
   await expect(page.locator("#code")).toHaveCSS("padding", "2px 4px");
   const codeFontFamily = await page
@@ -131,11 +73,11 @@ test("keeps legacy inline and block code contracts", async ({ page }) => {
   expect(codeFontFamily).toContain("monospace");
 
   await expect(page.locator("#block")).toHaveCSS("position", "relative");
-  await expect(page.locator("#block")).toHaveCSS("border-radius", "2px");
-  await expect(page.locator("#block")).toHaveCSS("color", "rgb(59, 67, 81)");
+  await expect(page.locator("#block")).toHaveCSS("border-radius", "8px");
+  await expect(page.locator("#block")).toHaveCSS("color", "rgb(9, 9, 11)");
 
-  await expect(page.locator("#block-code")).toHaveCSS("background-color", "rgb(247, 248, 249)");
-  await expect(page.locator("#block-code")).toHaveCSS("color", "rgb(59, 67, 81)");
+  await expect(page.locator("#block-code")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator("#block-code")).toHaveCSS("color", "rgb(9, 9, 11)");
   await expect(page.locator("#block-code")).toHaveCSS("display", "block");
   const blockFontSize = await numericStyle(page, "#block-code", "fontSize");
   expect((await numericStyle(page, "#block-code", "lineHeight")) / blockFontSize).toBeCloseTo(
@@ -151,9 +93,9 @@ test("keeps legacy inline and block code contracts", async ({ page }) => {
     beforeStyles(page, ["#block-empty"]),
   ]);
   expect(lang["#block"]).toEqual({
-    color: "rgb(188, 195, 206)",
+    color: "rgb(161, 161, 170)",
     content: '"HTML"',
-    fontSize: "14px",
+    fontSize: "12px",
     position: "absolute",
     right: "8px",
     top: "2px",

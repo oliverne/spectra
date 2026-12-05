@@ -22,6 +22,8 @@
 }
 
 .navbar .navbar-brand {
-  font-size: var(--spectra-font-size-lg, 0.9rem);
+  font-size: var(--spectra-font-size-lg, 1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }

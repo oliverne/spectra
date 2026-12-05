@@ -5,7 +5,6 @@ export type CategoryKey =
   | "elements"
   | "layout"
   | "components"
-  | "experimentals"
   | "utilities"
   | "rtl";
 

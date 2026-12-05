@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -64,52 +64,6 @@ const fixtureCss = `
   #fixture #mx-auto, #fixture #ml-auto, #fixture #mr-auto { flex: none; width: 40px; }
 `;
 
-const layoutSelectors = [
-  "#container",
-  "#grid-xs",
-  "#grid-sm",
-  "#grid-md",
-  "#grid-lg",
-  "#grid-xl",
-  "#columns",
-  "#cols",
-  "#gapless",
-  "#gapless-column",
-  "#oneline",
-  "#column",
-  "#col-1",
-  "#col-2",
-  "#col-3",
-  "#col-4",
-  "#col-5",
-  "#col-6",
-  "#col-7",
-  "#col-8",
-  "#col-9",
-  "#col-10",
-  "#col-11",
-  "#col-12",
-  "#col-auto",
-  "#col-xl-6",
-  "#col-lg-6",
-  "#col-md-6",
-  "#col-sm-6",
-  "#col-xs-6",
-  "#mx-auto",
-  "#ml-auto",
-  "#mr-auto",
-  "#show-xs",
-  "#show-sm",
-  "#show-md",
-  "#show-lg",
-  "#show-xl",
-  "#hide-xs",
-  "#hide-sm",
-  "#hide-md",
-  "#hide-lg",
-  "#hide-xl",
-];
-
 const responsiveBreakpoints = [
   ["xs", 480],
   ["sm", 600],
@@ -124,47 +78,14 @@ const breakpointViewports = responsiveBreakpoints.flatMap(([, breakpoint]) => [
   breakpoint + 1,
 ]);
 
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function layoutStyles(page: Page) {
-  return page.evaluate((selectors) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of selectors) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        display: style.display,
-        flexBasis: style.flexBasis,
-        flexGrow: style.flexGrow,
-        flexShrink: style.flexShrink,
-        flexWrap: style.flexWrap,
-        marginLeft: style.marginLeft,
-        marginRight: style.marginRight,
-        maxWidth: style.maxWidth,
-        overflowX: style.overflowX,
-        paddingLeft: style.paddingLeft,
-        paddingRight: style.paddingRight,
-        width: style.width,
-      };
-    }
-    return snapshot;
-  }, layoutSelectors);
 }
 
 function expectedVisibility(width: number) {
@@ -177,89 +98,18 @@ function expectedVisibility(width: number) {
   return expected;
 }
 
-// Lightning CSS stores numbers as float32 and serializes six significant digits, so legacy
-// percentages such as 8.33333333% arrive as 8.33333% in the new bundle. Affected column widths can
-// land one layout unit away from the legacy bundle once the browser snaps to its own 1/60px or
-// 1/64px grid, and the serialized computed values are rounded again. Compare resolved lengths with
-// this documented tolerance while keeping every other value exact.
-const layoutUnitTolerance = 0.05;
-
-function pixelValue(value: string | undefined) {
-  const match = /^(-?\d+(?:\.\d+)?)px$/.exec(value ?? "");
-  return match ? Number(match[1]) : null;
-}
-
-function expectComputedStylesToMatch(
-  spectraStyles: Record<string, Record<string, string>>,
-  legacyStyles: Record<string, Record<string, string>>,
-  label: string,
-) {
-  expect(Object.keys(spectraStyles).sort(), label).toEqual(Object.keys(legacyStyles).sort());
-  for (const selector of Object.keys(legacyStyles)) {
-    for (const [property, legacyValue] of Object.entries(legacyStyles[selector])) {
-      const spectraValue = spectraStyles[selector]?.[property];
-      const legacyPixels = pixelValue(legacyValue);
-      const spectraPixels = pixelValue(spectraValue);
-      if (legacyPixels === null || spectraPixels === null) {
-        expect(spectraValue, `${label} ${selector} ${property}`).toBe(legacyValue);
-      } else {
-        expect(
-          Math.abs(spectraPixels - legacyPixels),
-          `${label} ${selector} ${property}: ${spectraValue} vs ${legacyValue}`,
-        ).toBeLessThanOrEqual(layoutUnitTolerance);
-      }
-    }
-  }
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 720 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy layout computed styles at responsive boundaries", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
+test("applies responsive visibility at breakpoint boundaries", async ({ page }) => {
+  await render(page, spectraCss);
 
   for (const width of breakpointViewports) {
-    await Promise.all([
-      legacy.setViewportSize({ width, height: 720 }),
-      spectra.setViewportSize({ width, height: 720 }),
-    ]);
-    const [legacyStyles, spectraStyles] = await Promise.all([
-      layoutStyles(legacy),
-      layoutStyles(spectra),
-    ]);
-
-    expectComputedStylesToMatch(spectraStyles, legacyStyles, `computed styles at ${width}px`);
-
+    await page.setViewportSize({ width, height: 720 });
     for (const [selector, display] of Object.entries(expectedVisibility(width))) {
-      expect(spectraStyles[selector]?.display, `${selector} at ${width}px`).toBe(display);
+      await expect(page.locator(selector), `${selector} at ${width}px`).toHaveCSS(
+        "display",
+        display,
+      );
     }
   }
-
-  await context.close();
-});
-
-test("matches legacy layout pixels at responsive boundaries", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  for (const width of [480, 600, 840, 960, 1280, 1281]) {
-    await Promise.all([
-      legacy.setViewportSize({ width, height: 720 }),
-      spectra.setViewportSize({ width, height: 720 }),
-    ]);
-    const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-      legacy.locator("#fixture").screenshot(),
-      spectra.locator("#fixture").screenshot(),
-    ]);
-
-    expect(spectraScreenshot, `pixels at ${width}px`).toEqual(legacyScreenshot);
-  }
-
-  await context.close();
 });
 
 test("keeps legacy container sizes and default gutter", async ({ page }) => {

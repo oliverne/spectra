@@ -57,25 +57,25 @@ const previewHtml = `<div style="display:grid;gap:1rem;">
           <div class="control-group">
             <label class="control-label" for="tok-primary">
               <span>--spectra-color-primary</span>
-              <span data-val-primary>#5755d9</span>
+              <span data-val-primary>#18181b</span>
             </label>
-            <input id="tok-primary" class="control-input" type="color" value="#5755d9" data-tok-input="--spectra-color-primary" />
+            <input id="tok-primary" class="control-input" type="color" value="#18181b" data-tok-input="--spectra-color-primary" />
           </div>
 
           <div class="control-group">
             <label class="control-label" for="tok-radius">
               <span>--spectra-border-radius</span>
-              <span data-val-radius>0.1rem</span>
+              <span data-val-radius>0.5rem</span>
             </label>
-            <input id="tok-radius" class="control-input" type="range" min="0" max="0.75" step="0.05" value="0.1" data-tok-input="--spectra-border-radius" data-unit="rem" />
+            <input id="tok-radius" class="control-input" type="range" min="0" max="1" step="0.0625" value="0.5" data-tok-input="--spectra-border-radius" data-unit="rem" />
           </div>
 
           <div class="control-group">
             <label class="control-label" for="tok-font">
               <span>--spectra-font-size</span>
-              <span data-val-font>0.8rem</span>
+              <span data-val-font>0.875rem</span>
             </label>
-            <input id="tok-font" class="control-input" type="range" min="0.7" max="1.0" step="0.05" value="0.8" data-tok-input="--spectra-font-size" data-unit="rem" />
+            <input id="tok-font" class="control-input" type="range" min="0.75" max="1.125" step="0.0625" value="0.875" data-tok-input="--spectra-font-size" data-unit="rem" />
           </div>
 
           <div class="control-group" style="margin-bottom:0.75rem;">
@@ -84,9 +84,9 @@ const previewHtml = `<div style="display:grid;gap:1rem;">
               data-generated-css
               style="margin:0;padding:0.75rem;border-radius:0.375rem;border:1px solid var(--shell-border);background:var(--shell-bg);font-size:0.75rem;overflow-x:auto;"
             >:root &#123;
-  --spectra-color-primary: #5755d9;
-  --spectra-border-radius: 0.1rem;
-  --spectra-font-size: 0.8rem;
+  --spectra-color-primary: #18181b;
+  --spectra-border-radius: 0.5rem;
+  --spectra-font-size: 0.875rem;
 &#125;</pre>
           </div>
 
@@ -172,9 +172,9 @@ const previewHtml = `<div style="display:grid;gap:1rem;">
   const resetBtn = document.querySelector<HTMLButtonElement>("[data-reset-tokens]");
 
   function applyCustomTokens() {
-    const primary = primaryInput?.value || "#5755d9";
-    const radius = `${radiusInput?.value || "0.1"}rem`;
-    const font = `${fontInput?.value || "0.8"}rem`;
+    const primary = primaryInput?.value || "#18181b";
+    const radius = `${radiusInput?.value || "0.5"}rem`;
+    const font = `${fontInput?.value || "0.875"}rem`;
 
     const primaryLabel = document.querySelector("[data-val-primary]");
     const radiusLabel = document.querySelector("[data-val-radius]");
@@ -188,7 +188,10 @@ const previewHtml = `<div style="display:grid;gap:1rem;">
       "--spectra-color-primary-hover": primary,
       "--spectra-color-primary-active": primary,
       "--spectra-color-primary-dark": primary,
+      "--spectra-color-primary-darker": primary,
+      "--spectra-color-link": primary,
       "--spectra-color-text-primary": primary,
+      "--spectra-color-toast-primary": primary,
       "--spectra-border-radius": radius,
       "--spectra-font-size": font,
     };
@@ -205,9 +208,9 @@ const previewHtml = `<div style="display:grid;gap:1rem;">
   fontInput?.addEventListener("input", applyCustomTokens);
 
   resetBtn?.addEventListener("click", () => {
-    if (primaryInput) primaryInput.value = "#5755d9";
-    if (radiusInput) radiusInput.value = "0.1";
-    if (fontInput) fontInput.value = "0.8";
+    if (primaryInput) primaryInput.value = "#18181b";
+    if (radiusInput) radiusInput.value = "0.5";
+    if (fontInput) fontInput.value = "0.875";
     applyCustomTokens();
     window.dispatchEvent(new CustomEvent("spectra-theme", { detail: { preset: "default", vars: {} } }));
   });

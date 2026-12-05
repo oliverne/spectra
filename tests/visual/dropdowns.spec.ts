@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -43,92 +43,15 @@ const fixtureCss = `
   }
 `;
 
-const dropdownSelectors = [
-  "#plain-dropdown",
-  "#plain-toggle",
-  "#plain-menu",
-  "#plain-item",
-  "#group-dropdown",
-  "#btn-group",
-  "#group-first",
-  "#group-toggle",
-  "#group-menu",
-  "#right-dropdown",
-  "#right-toggle",
-  "#right-menu",
-];
-
-const styleProperties = [
-  "animationDuration",
-  "animationIterationCount",
-  "animationName",
-  "animationTimingFunction",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius",
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "display",
-  "left",
-  "maxHeight",
-  "overflowY",
-  "position",
-  "right",
-  "top",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function dropdownStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: dropdownSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy dropdown computed styles and pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await dropdownStyles(spectra)).toEqual(await dropdownStyles(legacy));
-  await Promise.all([legacy.waitForTimeout(300), spectra.waitForTimeout(300)]);
-  expect(await spectra.locator("#fixture").screenshot()).toEqual(
-    await legacy.locator("#fixture").screenshot(),
-  );
-  await context.close();
-});
 
 test("keeps legacy focus, active, hover, right, and button-group behavior", async ({ page }) => {
   await render(page, spectraCss);
@@ -174,8 +97,8 @@ test("keeps legacy focus, active, hover, right, and button-group behavior", asyn
   await expect(page.locator("#group-first")).toHaveCSS("border-top-right-radius", "0px");
   await expect(page.locator("#group-toggle")).toHaveCSS("border-top-left-radius", "0px");
   await expect(page.locator("#group-toggle")).toHaveCSS("border-bottom-left-radius", "0px");
-  await expect(page.locator("#group-toggle")).toHaveCSS("border-top-right-radius", "2px");
-  await expect(page.locator("#group-toggle")).toHaveCSS("border-bottom-right-radius", "2px");
+  await expect(page.locator("#group-toggle")).toHaveCSS("border-top-right-radius", "8px");
+  await expect(page.locator("#group-toggle")).toHaveCSS("border-bottom-right-radius", "8px");
 
   await expect(page.locator("#right-menu")).toHaveCSS("display", "block");
   await expect(page.locator("#right-menu")).toHaveCSS("right", "0px");
@@ -252,7 +175,7 @@ test("preserves a later external override", async ({ page }) => {
 
   await expect(page.locator("#plain-menu")).toHaveCSS("display", "block");
   await expect(page.locator("#plain-menu")).toHaveCSS("animation-name", "none");
-  await expect(page.locator("#plain-menu")).toHaveCSS("max-height", "200px");
+  await expect(page.locator("#plain-menu")).toHaveCSS("max-height", "160px");
   await expect(page.locator("#right-menu")).toHaveCSS("right", "5px");
   await expect(page.locator("#group-toggle")).toHaveCSS("border-top-right-radius", "9px");
 });

@@ -70,8 +70,8 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
         <h2 id="bundles">{isKo ? "번들 구성" : "Bundle Overview"}</h2>
         <p>
           {isKo
-            ? "Spectra는 목적에 따라 4개의 표준 CSS 번들을 제공합니다. 모든 번들은 Lightning CSS로 빌드되며 빌드 타임 전처리기가 필요하지 않습니다."
-            : "Spectra ships four focused standard CSS bundles built with Lightning CSS. No preprocessor or JS runtime is required."}
+            ? "Spectra는 목적에 따라 2개의 표준 CSS 번들을 제공합니다. 모든 번들은 Lightning CSS로 빌드되며 빌드 타임 전처리기가 필요하지 않습니다."
+            : "Spectra ships two focused standard CSS bundles built with Lightning CSS. No preprocessor or JS runtime is required."}
         </p>
         <div class="shell-table-wrap">
           <table class="shell-table">
@@ -85,23 +85,13 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
             <tbody>
               <tr>
                 <td><code>spectra.min.css</code></td>
-                <td>71.6 kB / 12.0 kB</td>
-                <td>{isKo ? "토큰, 기본 요소, 레이아웃, 20개 컴포넌트, 유틸리티" : "Tokens, base elements, layout, 20 components, utilities"}</td>
-              </tr>
-              <tr>
-                <td><code>spectra-exp.min.css</code></td>
-                <td>27.6 kB / 4.2 kB</td>
-                <td>{isKo ? "12개 실험적 CSS-only 위젯 (spectra.css와 함께 사용)" : "12 experimental CSS-only widgets (use alongside spectra.css)"}</td>
-              </tr>
-              <tr>
-                <td><code>spectra-icons.min.css</code></td>
-                <td>10.2 kB / 1.7 kB</td>
-                <td>{isKo ? "39개 순수 CSS 아이콘 (단독 사용 가능)" : "39 pure CSS icons (standalone compatible)"}</td>
+                <td>78.2 kB / 12.8 kB</td>
+                <td>{isKo ? "토큰, 기본 요소, 레이아웃, 24개 컴포넌트, 유틸리티" : "Tokens, base elements, layout, 24 components, utilities"}</td>
               </tr>
               <tr>
                 <td><code>spectra-rtl.min.css</code></td>
-                <td>99.4 kB / 15.5 kB</td>
-                <td>{isKo ? "기본 + 실험적 + RTL 방향 오버라이드 합본" : "Base + Experimentals + RTL directional overrides"}</td>
+                <td>78.3 kB / 12.8 kB</td>
+                <td>{isKo ? "기본 번들 + RTL 방향 오버라이드" : "Base bundle + RTL directional overrides"}</td>
               </tr>
             </tbody>
           </table>
@@ -112,7 +102,7 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
           lang="html"
           filename="index.html"
           locale={lang}
-          code={`<link rel="stylesheet" href="spectra.min.css" />\n<!-- Optional add-ons -->\n<link rel="stylesheet" href="spectra-exp.min.css" />\n<link rel="stylesheet" href="spectra-icons.min.css" />`}
+          code={`<link rel="stylesheet" href="spectra.min.css" />\n<!-- Or RTL bundle -->\n<!-- <link rel="stylesheet" href="spectra-rtl.min.css" /> -->`}
         />
 
         <h2 id="attribution">{isKo ? "원본 출처" : "Origin & License"}</h2>
@@ -138,7 +128,7 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
           lang="css"
           filename="theme.css"
           locale={lang}
-          code={`:root {\n  --spectra-color-primary: #0284c7;\n  --spectra-color-primary-hover: #0369a1;\n  --spectra-color-primary-active: #075985;\n  --spectra-color-focus: rgb(2 132 199 / 20%);\n  --spectra-border-radius: 0.25rem;\n}`}
+          code={`:root {\n  --spectra-color-primary: #0284c7;\n  --spectra-color-primary-hover: #0369a1;\n  --spectra-color-primary-active: #075985;\n  --spectra-color-focus-ring: rgb(2 132 199 / 20%);\n  --spectra-border-radius: 0.5rem;\n}`}
         />
 
         <h2 id="scoped-theme">{isKo ? "부분/중첩 테마" : "Scoped Container Theme"}</h2>
@@ -180,6 +170,9 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
             <strong>{isKo ? "Sass API 제거" : "Sass API removed"}</strong>: <code>_variables.scss</code>, <code>_mixins.scss</code> {isKo ? "대신 표준 CSS 및 --spectra-* 토큰 사용" : "replaced by standard CSS and --spectra-* tokens"}
           </li>
           <li>
+            <strong>{isKo ? "번들 정리" : "Streamlined bundles"}</strong>: {isKo ? "`spectra-exp.css`와 `spectra-icons.css`가 제거되었으며, Calendars, Meters, Progress, Timelines는 `spectra.css` 컴포넌트로 통합되었습니다." : "`spectra-exp.css` and `spectra-icons.css` were removed; Calendars, Meters, Progress, and Timelines are now included in `spectra.css`."}
+          </li>
+          <li>
             <strong>{isKo ? "구형 브라우저 지원 종료" : "Legacy browsers dropped"}</strong>: {isKo ? "IE10/11 및 EdgeHTML 지원 종료 (Safari 16.4+ 기준)" : "IE10/11 and EdgeHTML dropped in favor of modern CSS custom properties"}
           </li>
         </ul>
@@ -219,8 +212,8 @@ const headingsMap: Record<GuideSlug, { id: string; text: string }[]> = {
         <h2 id="verification">{isKo ? "검증 범위" : "Verification Matrix"}</h2>
         <p>
           {isKo
-            ? "Chromium, Firefox, WebKit 환경에서 Playwright 기반 633개 시각·계산 스타일 회귀 테스트가 자동 검증됩니다."
-            : "Every CSS module is verified against legacy Spectre.css baselines with 633 automated Playwright checks across Chromium, Firefox, and WebKit."}
+            ? "Chromium, Firefox, WebKit 환경에서 Playwright 기반 자동화된 시각·계산 스타일 회귀 테스트가 검증됩니다."
+            : "Every CSS module is verified against legacy Spectre.css baselines with automated Playwright checks across Chromium, Firefox, and WebKit."}
         </p>
       </>
     )

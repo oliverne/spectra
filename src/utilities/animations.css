@@ -12,7 +12,7 @@
 @keyframes slide-down {
   0% {
     opacity: 0;
-    transform: translateY(calc(-2 * var(--spectra-space-4, 0.8rem)));
+    transform: translateY(calc(-2 * var(--spectra-space-4, 1rem)));
   }
 
   100% {

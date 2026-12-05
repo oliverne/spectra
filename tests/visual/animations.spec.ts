@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -19,39 +19,14 @@ const fixtureCss = `
 
 const loadingSelectors = ["#loading", "#loading-lg"];
 
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function loadingStyles(page: Page, selectors = loadingSelectors) {
-  return page.evaluate((targets) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of targets) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        color: style.color,
-        minHeight: style.minHeight,
-        pointerEvents: style.pointerEvents,
-        position: style.position,
-      };
-    }
-    return snapshot;
-  }, selectors);
 }
 
 async function afterStyles(page: Page, selectors = loadingSelectors) {
@@ -113,29 +88,6 @@ async function probeStyles(page: Page) {
   });
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy loading styles, keyframes, and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await loadingStyles(spectra)).toEqual(await loadingStyles(legacy));
-  expect(await afterStyles(spectra)).toEqual(await afterStyles(legacy));
-  expect(await probeStyles(spectra)).toEqual(await probeStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy loading geometry and animation contract", async ({ page }) => {
   await render(page, spectraCss);
 
@@ -155,8 +107,8 @@ test("keeps legacy loading geometry and animation contract", async ({ page }) =>
     animationName: "loading",
     animationTimingFunction: "linear",
     backgroundColor: "rgba(0, 0, 0, 0)",
-    borderBottomColor: "rgb(87, 85, 217)",
-    borderLeftColor: "rgb(87, 85, 217)",
+    borderBottomColor: "rgb(24, 24, 27)",
+    borderLeftColor: "rgb(24, 24, 27)",
     borderRadius: "50%",
     borderRightColor: "rgba(0, 0, 0, 0)",
     borderTopColor: "rgba(0, 0, 0, 0)",

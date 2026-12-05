@@ -1,7 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
-
-const directions = ["top", "right", "bottom", "left"] as const;
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -29,87 +27,14 @@ const fixtureCss = `
   }
 `;
 
-const singleCss = `
-  #fixture {
-    align-items: center;
-    background: #fff;
-    display: flex;
-    height: 600px;
-    justify-content: center;
-    width: 900px;
-  }
-`;
-
-const tooltipSelectors = [
-  "#top",
-  "#right",
-  "#bottom",
-  "#left",
-  "#multiline",
-  "#disabled",
-  "#class-disabled",
-];
-
-const pseudoProperties = [
-  "backgroundColor",
-  "borderRadius",
-  "bottom",
-  "color",
-  "content",
-  "display",
-  "fontSize",
-  "height",
-  "left",
-  "maxWidth",
-  "opacity",
-  "overflow",
-  "padding",
-  "pointerEvents",
-  "position",
-  "right",
-  "textOverflow",
-  "top",
-  "transform",
-  "transitionDuration",
-  "transitionProperty",
-  "whiteSpace",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function tooltipStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element, "::after");
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: tooltipSelectors, properties: pseudoProperties },
-  );
 }
 
 async function afterStyle(page: Page, selector: string, property: string) {
@@ -134,52 +59,16 @@ async function afterTransform(page: Page, selector: string) {
   });
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy tooltip computed styles and hovered pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await tooltipStyles(spectra)).toEqual(await tooltipStyles(legacy));
-
-  for (const direction of directions) {
-    await Promise.all([
-      spectra.setContent(
-        `<style>${spectraCss}\n${singleCss}</style><div id="fixture"><button id="target" class="btn tooltip${
-          direction === "top" ? "" : ` tooltip-${direction}`
-        }" data-tooltip="Tooltip content" type="button">Target</button></div>`,
-      ),
-      legacy.setContent(
-        `<style>${legacyCss}\n${singleCss}</style><div id="fixture"><button id="target" class="btn tooltip${
-          direction === "top" ? "" : ` tooltip-${direction}`
-        }" data-tooltip="Tooltip content" type="button">Target</button></div>`,
-      ),
-    ]);
-    await Promise.all([spectra.locator("#target").hover(), legacy.locator("#target").hover()]);
-    await Promise.all([spectra.waitForTimeout(300), legacy.waitForTimeout(300)]);
-    expect(await spectra.locator("#fixture").screenshot(), `${direction} tooltip`).toEqual(
-      await legacy.locator("#fixture").screenshot(),
-    );
-  }
-
-  await context.close();
-});
-
 test("keeps legacy content, directions, hover, focus, and disabled behavior", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#top")).toHaveCSS("position", "relative");
   expect(await afterStyle(page, "#top", "content")).toBe('"Top Tooltip Text"');
-  expect(await afterStyle(page, "#top", "background-color")).toBe("rgba(48, 55, 66, 0.95)");
-  expect(await afterStyle(page, "#top", "color")).toBe("rgb(255, 255, 255)");
-  expect(await afterStyle(page, "#top", "border-radius")).toBe("2px");
+  expect(await afterStyle(page, "#top", "background-color")).toBe("rgb(24, 24, 27)");
+  expect(await afterStyle(page, "#top", "color")).toBe("rgb(250, 250, 250)");
+  expect(await afterStyle(page, "#top", "border-radius")).toBe("8px");
   expect(await afterStyle(page, "#top", "display")).toBe("block");
-  expect(await afterStyle(page, "#top", "font-size")).toBe("14px");
+  expect(await afterStyle(page, "#top", "font-size")).toBe("12px");
   expect(await afterStyle(page, "#top", "padding")).toBe("4px 8px");
   expect(await afterStyle(page, "#top", "max-width")).toBe("320px");
   expect(await afterStyle(page, "#top", "opacity")).toBe("0");

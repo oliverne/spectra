@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -65,111 +65,15 @@ const fixtureCss = `
   #calendar-title { font-size: 14px; }
 `;
 
-const calendarSelectors = [
-  "#calendar",
-  "#calendar-nav",
-  "#prev-month",
-  "#next-month",
-  "#calendar-title",
-  "#calendar-header",
-  "#calendar-body",
-  "#day-plain",
-  "#day-today",
-  "#day-active",
-  "#day-badge",
-  "#day-disabled",
-  "#day-prev",
-  "#day-next",
-  "#day-start",
-  "#day-range",
-  "#day-end",
-  "#day-button",
-  "#calendar-lg",
-  "#lg-body",
-  "#lg-event",
-];
-
-const styleProperties = [
-  "alignSelf",
-  "backgroundColor",
-  "borderBottomColor",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius",
-  "borderBottomWidth",
-  "borderLeftColor",
-  "borderLeftWidth",
-  "borderRightColor",
-  "borderRightWidth",
-  "borderTopColor",
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "borderTopWidth",
-  "color",
-  "cursor",
-  "display",
-  "flex",
-  "flexDirection",
-  "flexGrow",
-  "flexWrap",
-  "fontSize",
-  "height",
-  "justifyContent",
-  "lineHeight",
-  "margin",
-  "minWidth",
-  "opacity",
-  "overflow",
-  "overflowY",
-  "padding",
-  "pointerEvents",
-  "position",
-  "textAlign",
-  "textDecorationLine",
-  "textOverflow",
-  "transform",
-  "verticalAlign",
-  "whiteSpace",
-  "width",
-];
-
-let legacyBase: string;
-let legacyBundle: string;
 let spectraBase: string;
-let spectraBundle: string;
 
 test.beforeAll(async () => {
-  [legacyBase, legacyBundle, spectraBase, spectraBundle] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("tests/fixtures/legacy/spectre-exp.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-    readFile("dist/spectra-exp.css", "utf8"),
-  ]);
+  spectraBase = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string[], additionalCss = "") {
   await page.setContent(
     `<style>${css.join("\n")}\n${fixtureCss}\n${additionalCss}</style>${fixture}`,
-  );
-}
-
-async function calendarStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: calendarSelectors, properties: styleProperties },
   );
 }
 
@@ -192,63 +96,31 @@ async function pseudoStyles(
   );
 }
 
-async function withTwoPages(browser: Browser, legacyCss: string[], spectraCss: string[]) {
-  const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy calendar computed styles and pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(
-    browser,
-    [legacyBase, legacyBundle],
-    [spectraBase, spectraBundle],
-  );
-
-  expect(await calendarStyles(spectra)).toEqual(await calendarStyles(legacy));
-  expect(await spectra.locator("#fixture").screenshot()).toEqual(
-    await legacy.locator("#fixture").screenshot(),
-  );
-  await context.close();
-});
-
-test("renders the experimentals bundle standalone like the legacy bundle", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser, [legacyBundle], [spectraBundle]);
-
-  expect(await calendarStyles(spectra)).toEqual(await calendarStyles(legacy));
-  expect(await spectra.locator("#fixture").screenshot()).toEqual(
-    await legacy.locator("#fixture").screenshot(),
-  );
-  await context.close();
-});
-
 test("keeps the calendar grid, ranges, states, and large size", async ({ page }) => {
-  await render(page, [spectraBase, spectraBundle]);
+  await render(page, [spectraBase]);
 
   await expect(page.locator("#calendar")).toHaveCSS("display", "block");
   await expect(page.locator("#calendar")).toHaveCSS("border-bottom-width", "1px");
-  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-color", "rgb(218, 222, 228)");
-  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-left-radius", "2px");
+  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-color", "rgb(228, 228, 231)");
+  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-left-radius", "12px");
   await expect(page.locator("#calendar")).toHaveCSS("min-width", "280px");
 
   await expect(page.locator("#calendar-nav")).toHaveCSS("display", "flex");
   await expect(page.locator("#calendar-nav")).toHaveCSS("align-items", "center");
   await expect(page.locator("#calendar-nav")).toHaveCSS("padding", "8px");
-  await expect(page.locator("#calendar-nav")).toHaveCSS("font-size", "18px");
-  await expect(page.locator("#calendar-nav")).toHaveCSS("background-color", "rgb(247, 248, 249)");
-  await expect(page.locator("#calendar-nav")).toHaveCSS("border-top-left-radius", "2px");
+  await expect(page.locator("#calendar-nav")).toHaveCSS("font-size", "16px");
+  await expect(page.locator("#calendar-nav")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator("#calendar-nav")).toHaveCSS("border-top-left-radius", "12px");
 
   await expect(page.locator("#calendar-header")).toHaveCSS("text-align", "center");
-  await expect(page.locator("#calendar-header")).toHaveCSS("font-size", "14px");
-  await expect(page.locator("#calendar-header")).toHaveCSS("color", "rgb(188, 195, 206)");
+  await expect(page.locator("#calendar-header")).toHaveCSS("font-size", "12px");
+  await expect(page.locator("#calendar-header")).toHaveCSS("color", "rgb(113, 113, 122)");
   await expect(page.locator("#calendar-header")).toHaveCSS("border-bottom-width", "1px");
 
   await expect(page.locator("#calendar-body")).toHaveCSS("flex-wrap", "wrap");
   await expect(page.locator("#calendar-body")).toHaveCSS("justify-content", "center");
   await expect(page.locator("#calendar-body")).toHaveCSS("padding", "8px 0px");
-  await expect(page.locator("#calendar-body")).toHaveCSS("color", "rgb(102, 117, 140)");
+  await expect(page.locator("#calendar-body")).toHaveCSS("color", "rgb(9, 9, 11)");
 
   const columnRatio = await page.evaluate(() => {
     const header = document.querySelector("#calendar-header") as HTMLElement;
@@ -257,32 +129,32 @@ test("keeps the calendar grid, ranges, states, and large size", async ({ page })
   });
   expect(columnRatio).toBeCloseTo(0.1428, 4);
 
-  await expect(page.locator("#day-plain")).toHaveCSS("width", "28px");
-  await expect(page.locator("#day-plain")).toHaveCSS("height", "28px");
-  await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-left-radius", "50%");
+  await expect(page.locator("#day-plain")).toHaveCSS("width", "32px");
+  await expect(page.locator("#day-plain")).toHaveCSS("height", "32px");
+  await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-left-radius", "8px");
   await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-width", "1px");
   await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator("#day-plain")).toHaveCSS("font-size", "14px");
-  await expect(page.locator("#day-plain")).toHaveCSS("line-height", "20px");
+  await expect(page.locator("#day-plain")).toHaveCSS("font-size", "12px");
+  await expect(page.locator("#day-plain")).toHaveCSS("line-height", "28px");
   await expect(page.locator("#day-plain")).toHaveCSS("padding", "2px");
   await expect(page.locator("#day-plain")).toHaveCSS("text-align", "center");
-  await expect(page.locator("#day-plain")).toHaveCSS("color", "rgb(102, 117, 140)");
+  await expect(page.locator("#day-plain")).toHaveCSS("color", "rgb(9, 9, 11)");
 
-  await expect(page.locator("#day-today")).toHaveCSS("border-bottom-color", "rgb(229, 229, 249)");
-  await expect(page.locator("#day-today")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#day-today")).toHaveCSS("border-bottom-color", "rgb(212, 212, 216)");
+  await expect(page.locator("#day-today")).toHaveCSS("color", "rgb(24, 24, 27)");
 
-  await expect(page.locator("#day-active")).toHaveCSS("background-color", "rgb(75, 72, 214)");
-  await expect(page.locator("#day-active")).toHaveCSS("border-bottom-color", "rgb(54, 52, 210)");
-  await expect(page.locator("#day-active")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#day-active")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#day-active")).toHaveCSS("border-bottom-color", "rgb(9, 9, 11)");
+  await expect(page.locator("#day-active")).toHaveCSS("color", "rgb(250, 250, 250)");
 
   await page.locator("#day-plain").hover();
-  await expect(page.locator("#day-plain")).toHaveCSS("background-color", "rgb(254, 254, 255)");
-  await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-color", "rgb(229, 229, 249)");
-  await expect(page.locator("#day-plain")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#day-plain")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#day-plain")).toHaveCSS("border-bottom-color", "rgb(228, 228, 231)");
+  await expect(page.locator("#day-plain")).toHaveCSS("color", "rgb(24, 24, 27)");
   await page.locator("#day-plain").focus();
   await expect(page.locator("#day-plain")).toHaveCSS(
     "box-shadow",
-    "rgba(87, 85, 217, 0.2) 0px 0px 0px 2px",
+    "rgba(24, 24, 27, 0.15) 0px 0px 0px 3px",
   );
 
   await expect(page.locator("#day-disabled")).toHaveCSS("opacity", "0.25");
@@ -310,11 +182,11 @@ test("keeps the calendar grid, ranges, states, and large size", async ({ page })
     "right",
     "transform",
   ]);
-  expect(range.backgroundColor).toBe("rgb(241, 241, 252)");
-  expect(range.height).toBe("28px");
+  expect(range.backgroundColor).toBe("rgb(244, 244, 245)");
+  expect(range.height).toBe("32px");
   expect(range.left).toBe("0px");
   expect(range.right).toBe("0px");
-  expect(range.transform).toBe("matrix(1, 0, 0, 1, 0, -14)");
+  expect(range.transform).toBe("matrix(1, 0, 0, 1, 0, -16)");
 
   const rangeStart = await pseudoStyles(page, "#range-start-box", "::before", ["left", "right"]);
   const rangeEnd = await pseudoStyles(page, "#range-end-box", "::before", ["left", "right"]);
@@ -331,17 +203,17 @@ test("keeps the calendar grid, ranges, states, and large size", async ({ page })
   expect(rangeEnd.left).toBe("0px");
   expect(Number.parseFloat(rangeEnd.right)).toBeCloseTo(rangeGeometry.endWidth / 2, 0);
 
-  await expect(page.locator("#day-start")).toHaveCSS("background-color", "rgb(75, 72, 214)");
-  await expect(page.locator("#day-start")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(page.locator("#day-range")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#day-start")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#day-start")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(page.locator("#day-range")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await expect(page.locator("#calendar-lg")).toHaveCSS("display", "block");
   await expect(page.locator("#lg-body")).toHaveCSS("padding", "0px");
   await expect(page.locator("#lg-event")).toHaveCSS("display", "block");
   await expect(page.locator("#lg-event")).toHaveCSS("padding", "3px 4px");
   await expect(page.locator("#lg-event")).toHaveCSS("margin-top", "2px");
-  await expect(page.locator("#lg-event")).toHaveCSS("font-size", "14px");
-  await expect(page.locator("#lg-event")).toHaveCSS("border-bottom-left-radius", "2px");
+  await expect(page.locator("#lg-event")).toHaveCSS("font-size", "12px");
+  await expect(page.locator("#lg-event")).toHaveCSS("border-bottom-left-radius", "6px");
   await expect(page.locator("#lg-event")).toHaveCSS("text-overflow", "ellipsis");
   await expect(page.locator("#lg-event")).toHaveCSS("white-space", "nowrap");
 
@@ -361,7 +233,7 @@ test("keeps the calendar grid, ranges, states, and large size", async ({ page })
       seventhRightBorder: getComputedStyle(seventh).borderRightWidth,
     };
   });
-  expect(largeLayout.firstHeight).toBe(110);
+  expect(largeLayout.firstHeight).toBe(104);
   expect(largeLayout.firstBottomBorder).toBe("1px");
   expect(largeLayout.firstRightBorder).toBe("1px");
   expect(largeLayout.seventhRightBorder).toBe("0px");
@@ -382,44 +254,45 @@ test("keeps the calendar grid, ranges, states, and large size", async ({ page })
       startWidth: Number.parseFloat(startBefore.width),
     };
   });
-  expect(largeRange.startHeight).toBe(19);
-  expect(largeRange.startWidth).toBe(19);
+  expect(largeRange.startHeight).toBe(20);
+  expect(largeRange.startWidth).toBe(20);
   // `left: auto` resolves against the padding box, so allow the 1px width borders.
-  expect(Math.abs(largeRange.startLeft - (largeRange.startBoxWidth - 19))).toBeLessThanOrEqual(2);
+  expect(Math.abs(largeRange.startLeft - (largeRange.startBoxWidth - 20))).toBeLessThanOrEqual(2);
   expect(Math.abs(largeRange.endLeft)).toBeLessThanOrEqual(2);
 });
 
 test("binds calendar colors, spacing, and sizes to global and nested tokens", async ({ page }) => {
   await render(
     page,
-    [spectraBase, spectraBundle],
+    [spectraBase],
     `
       :root {
         --spectra-border-radius: 7px;
         --spectra-border-width: 2px;
         --spectra-color-background-subtle: rgb(1 2 3);
         --spectra-color-border: rgb(4 5 6);
+        --spectra-color-border-dark: rgb(19 20 21);
         --spectra-color-primary-dark: rgb(7 8 9);
         --spectra-color-primary-darker: rgb(10 11 12);
         --spectra-color-secondary: rgb(13 14 15);
-        --spectra-color-text-muted: rgb(16 17 18);
-        --spectra-color-text-secondary: rgb(19 20 21);
-        --spectra-color-text-subtle: rgb(22 23 24);
+        --spectra-color-text: rgb(16 17 18);
+        --spectra-color-text-muted: rgb(22 23 24);
         --spectra-font-size-sm: 11px;
         --spectra-space-1: 6px;
         --spectra-space-2: 5px;
       }
       .theme-a {
         --spectra-border-radius: 13px;
+        --spectra-border-radius-lg: 15px;
         --spectra-border-width: 3px;
         --spectra-color-background-subtle: rgb(31 32 33);
         --spectra-color-border: rgb(34 35 36);
+        --spectra-color-border-dark: rgb(49 50 51);
         --spectra-color-primary-dark: rgb(37 38 39);
         --spectra-color-primary-darker: rgb(40 41 42);
         --spectra-color-secondary: rgb(43 44 45);
-        --spectra-color-text-muted: rgb(46 47 48);
-        --spectra-color-text-secondary: rgb(49 50 51);
-        --spectra-color-text-subtle: rgb(52 53 54);
+        --spectra-color-text: rgb(46 47 48);
+        --spectra-color-text-muted: rgb(52 53 54);
         --spectra-font-size-sm: 15px;
         --spectra-space-1: 16px;
         --spectra-space-2: 15px;
@@ -429,7 +302,7 @@ test("binds calendar colors, spacing, and sizes to global and nested tokens", as
 
   await expect(page.locator("#calendar")).toHaveCSS("border-bottom-width", "2px");
   await expect(page.locator("#calendar")).toHaveCSS("border-bottom-color", "rgb(4, 5, 6)");
-  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-left-radius", "7px");
+  await expect(page.locator("#calendar")).toHaveCSS("border-bottom-left-radius", "11px");
   await expect(page.locator("#calendar-nav")).toHaveCSS("padding", "5px");
   await expect(page.locator("#calendar-nav")).toHaveCSS("background-color", "rgb(1, 2, 3)");
   await expect(page.locator("#calendar-header")).toHaveCSS("color", "rgb(22, 23, 24)");
@@ -469,7 +342,7 @@ test("binds calendar colors, spacing, and sizes to global and nested tokens", as
 
   await expect(page.locator("#a-calendar")).toHaveCSS("border-bottom-width", "3px");
   await expect(page.locator("#a-calendar")).toHaveCSS("border-bottom-color", "rgb(34, 35, 36)");
-  await expect(page.locator("#a-calendar")).toHaveCSS("border-bottom-left-radius", "13px");
+  await expect(page.locator("#a-calendar")).toHaveCSS("border-bottom-left-radius", "15px");
   await expect(page.locator("#a-nav")).toHaveCSS("padding", "15px");
   await expect(page.locator("#a-nav")).toHaveCSS("background-color", "rgb(31, 32, 33)");
   await expect(page.locator("#a-header")).toHaveCSS("color", "rgb(52, 53, 54)");
@@ -485,7 +358,7 @@ test("binds calendar colors, spacing, and sizes to global and nested tokens", as
 test("preserves a later external override", async ({ page }) => {
   await render(
     page,
-    [spectraBase, spectraBundle],
+    [spectraBase],
     `
       .calendar { border-radius: 9px; min-width: 300px; }
       .calendar .calendar-date { padding: 6px; }

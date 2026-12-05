@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const transparentGif = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
@@ -35,79 +35,14 @@ const fixtureCss = `
   #fixture img { background: rgb(0 0 0 / 8%); display: block; }
 `;
 
-const avatarSelectors = [
-  "#avatar-xl",
-  "#avatar-lg",
-  "#avatar",
-  "#avatar-sm",
-  "#avatar-xs",
-  "#avatar-img",
-  "#img",
-  "#avatar-icon",
-  "#icon-base",
-  "#icon",
-  "#presence-online",
-  "#presence-busy",
-  "#presence-away",
-  "#presence-offline",
-];
-
-const styleProperties = [
-  "backgroundColor",
-  "borderRadius",
-  "bottom",
-  "boxShadow",
-  "color",
-  "display",
-  "fontSize",
-  "fontWeight",
-  "height",
-  "left",
-  "lineHeight",
-  "margin",
-  "padding",
-  "position",
-  "right",
-  "top",
-  "transform",
-  "verticalAlign",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function avatarStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: avatarSelectors, properties: styleProperties },
-  );
 }
 
 async function initialPseudoStyles(page: Page): Promise<Record<string, string>> {
@@ -136,28 +71,6 @@ async function numericStyle(page: Page, selector: string, property: string) {
     );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy avatar computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await avatarStyles(spectra)).toEqual(await avatarStyles(legacy));
-  expect(await initialPseudoStyles(spectra)).toEqual(await initialPseudoStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy avatar sizes, initials, and presence states", async ({ page }) => {
   await render(page, spectraCss);
 
@@ -173,8 +86,8 @@ test("keeps legacy avatar sizes, initials, and presence states", async ({ page }
     expect(await numericStyle(page, selector, "fontSize")).toBeCloseTo(fontSize, 1);
   }
 
-  await expect(page.locator("#avatar")).toHaveCSS("background-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#avatar")).toHaveCSS("color", "rgba(255, 255, 255, 0.85)");
+  await expect(page.locator("#avatar")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#avatar")).toHaveCSS("color", "rgba(250, 250, 250, 0.85)");
   await expect(page.locator("#avatar")).toHaveCSS("border-radius", "50%");
   await expect(page.locator("#avatar")).toHaveCSS("font-weight", "300");
   await expect(page.locator("#avatar")).toHaveCSS("position", "relative");
@@ -192,19 +105,19 @@ test("keeps legacy avatar sizes, initials, and presence states", async ({ page }
 
   const initial = await initialPseudoStyles(page);
   expect(initial).toMatchObject({
-    color: "rgba(255, 255, 255, 0.85)",
+    color: "rgba(250, 250, 250, 0.85)",
     content: '"YZ"',
     position: "absolute",
     zIndex: "1",
   });
   expect(initial.transform).toMatch(/^matrix\(/);
 
-  await expect(page.locator("#presence-online")).toHaveCSS("background-color", "rgb(50, 182, 67)");
-  await expect(page.locator("#presence-busy")).toHaveCSS("background-color", "rgb(232, 86, 0)");
-  await expect(page.locator("#presence-away")).toHaveCSS("background-color", "rgb(255, 183, 0)");
+  await expect(page.locator("#presence-online")).toHaveCSS("background-color", "rgb(22, 163, 74)");
+  await expect(page.locator("#presence-busy")).toHaveCSS("background-color", "rgb(220, 38, 38)");
+  await expect(page.locator("#presence-away")).toHaveCSS("background-color", "rgb(217, 119, 6)");
   await expect(page.locator("#presence-offline")).toHaveCSS(
     "background-color",
-    "rgb(188, 195, 206)",
+    "rgb(161, 161, 170)",
   );
   await expect(page.locator("#presence-offline")).toHaveCSS("border-radius", "50%");
   await expect(page.locator("#presence-offline")).toHaveCSS("position", "absolute");

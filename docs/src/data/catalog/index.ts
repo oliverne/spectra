@@ -1,6 +1,5 @@
 import { componentsCatalog } from "./components";
 import { elementsCatalog } from "./elements";
-import { experimentalsCatalog } from "./experimentals";
 import { layoutCatalog } from "./layout";
 import { rtlCatalog } from "./rtl";
 import type { CatalogItem, CategoryKey } from "./types";
@@ -10,7 +9,6 @@ export const catalog: CatalogItem[] = [
   ...elementsCatalog,
   ...layoutCatalog,
   ...componentsCatalog,
-  ...experimentalsCatalog,
   ...utilitiesCatalog,
   ...rtlCatalog,
 ];
@@ -19,7 +17,6 @@ export const categoryOrder: CategoryKey[] = [
   "elements",
   "layout",
   "components",
-  "experimentals",
   "utilities",
   "rtl",
 ];

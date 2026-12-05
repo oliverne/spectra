@@ -1,138 +1,138 @@
 /* Text colors */
 .text-primary {
-  color: var(--spectra-color-text-primary, #5755d9) !important;
+  color: var(--spectra-color-text-primary, #18181b) !important;
 }
 
 a.text-primary:focus,
 a.text-primary:hover {
-  color: var(--spectra-color-text-primary-hover, #4240d4);
+  color: var(--spectra-color-text-primary-hover, #27272a);
 }
 
 a.text-primary:visited {
-  color: var(--spectra-color-text-primary-visited, #6c6ade);
+  color: var(--spectra-color-text-primary-visited, #3f3f46);
 }
 
 .text-secondary {
-  color: var(--spectra-color-text-secondary, #e5e5f9) !important;
+  color: var(--spectra-color-text-secondary, #e4e4e7) !important;
 }
 
 a.text-secondary:focus,
 a.text-secondary:hover {
-  color: var(--spectra-color-text-secondary-hover, #d1d0f4);
+  color: var(--spectra-color-text-secondary-hover, #d4d4d8);
 }
 
 a.text-secondary:visited {
-  color: var(--spectra-color-text-secondary-visited, #fafafe);
+  color: var(--spectra-color-text-secondary-visited, #f4f4f5);
 }
 
 .text-gray {
-  color: var(--spectra-color-text-gray, #bcc3ce) !important;
+  color: var(--spectra-color-text-gray, #71717a) !important;
 }
 
 a.text-gray:focus,
 a.text-gray:hover {
-  color: var(--spectra-color-text-gray-hover, #adb6c4);
+  color: var(--spectra-color-text-gray-hover, #52525b);
 }
 
 a.text-gray:visited {
-  color: var(--spectra-color-text-gray-visited, #cbd0d9);
+  color: var(--spectra-color-text-gray-visited, #a1a1aa);
 }
 
 .text-light {
-  color: var(--spectra-color-text-light, #fff) !important;
+  color: var(--spectra-color-text-light, #fafafa) !important;
 }
 
 a.text-light:focus,
 a.text-light:hover {
-  color: var(--spectra-color-text-light-hover, #f2f2f2);
+  color: var(--spectra-color-text-light-hover, #e4e4e7);
 }
 
 a.text-light:visited {
-  color: var(--spectra-color-text-light-visited, #fff);
+  color: var(--spectra-color-text-light-visited, #fafafa);
 }
 
 .text-dark {
-  color: var(--spectra-color-text-dark, #3b4351) !important;
+  color: var(--spectra-color-text-dark, #09090b) !important;
 }
 
 a.text-dark:focus,
 a.text-dark:hover {
-  color: var(--spectra-color-text-dark-hover, #303742);
+  color: var(--spectra-color-text-dark-hover, #18181b);
 }
 
 a.text-dark:visited {
-  color: var(--spectra-color-text-dark-visited, #455060);
+  color: var(--spectra-color-text-dark-visited, #27272a);
 }
 
 .text-success {
-  color: var(--spectra-color-text-success, #32b643) !important;
+  color: var(--spectra-color-text-success, #16a34a) !important;
 }
 
 a.text-success:focus,
 a.text-success:hover {
-  color: var(--spectra-color-text-success-hover, #2da23c);
+  color: var(--spectra-color-text-success-hover, #15803d);
 }
 
 a.text-success:visited {
-  color: var(--spectra-color-text-success-visited, #39c94b);
+  color: var(--spectra-color-text-success-visited, #15803d);
 }
 
 .text-warning {
-  color: var(--spectra-color-text-warning, #ffb700) !important;
+  color: var(--spectra-color-text-warning, #d97706) !important;
 }
 
 a.text-warning:focus,
 a.text-warning:hover {
-  color: var(--spectra-color-text-warning-hover, #e6a500);
+  color: var(--spectra-color-text-warning-hover, #b45309);
 }
 
 a.text-warning:visited {
-  color: var(--spectra-color-text-warning-visited, #ffbe1a);
+  color: var(--spectra-color-text-warning-visited, #b45309);
 }
 
 .text-error {
-  color: var(--spectra-color-text-error, #e85600) !important;
+  color: var(--spectra-color-text-error, #dc2626) !important;
 }
 
 a.text-error:focus,
 a.text-error:hover {
-  color: var(--spectra-color-text-error-hover, #cf4d00);
+  color: var(--spectra-color-text-error-hover, #b91c1c);
 }
 
 a.text-error:visited {
-  color: var(--spectra-color-text-error-visited, #ff6003);
+  color: var(--spectra-color-text-error-visited, #b91c1c);
 }
 
 /* Background colors */
 .bg-primary {
-  background: var(--spectra-color-primary, #5755d9) !important;
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-primary, #18181b) !important;
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .bg-secondary {
-  background: var(--spectra-color-secondary, #f1f1fc) !important;
+  background: var(--spectra-color-secondary, #f4f4f5) !important;
 }
 
 .bg-dark {
-  background: var(--spectra-color-dark, #303742) !important;
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-dark, #09090b) !important;
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .bg-gray {
-  background: var(--spectra-color-background-subtle, #f7f8f9) !important;
+  background: var(--spectra-color-background-subtle, #fafafa) !important;
 }
 
 .bg-success {
-  background: var(--spectra-color-success, #32b643) !important;
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-success, #16a34a) !important;
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .bg-warning {
-  background: var(--spectra-color-warning, #ffb700) !important;
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-warning, #d97706) !important;
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .bg-error {
-  background: var(--spectra-color-error, #e85600) !important;
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-error, #dc2626) !important;
+  color: var(--spectra-color-on-accent, #fafafa);
 }

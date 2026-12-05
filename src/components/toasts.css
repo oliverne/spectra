@@ -1,37 +1,42 @@
 /* Toasts */
 .toast {
-  background: var(--spectra-color-toast-dark, rgb(48 55 66 / 95%));
-  border: var(--spectra-border-width, 0.05rem) solid var(--spectra-color-dark, #303742);
-  border-color: var(--spectra-color-dark, #303742);
-  border-radius: var(--spectra-border-radius, 0.1rem);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-toast-dark, #18181b);
+  border: var(--spectra-border-width, 1px) solid var(--spectra-color-dark, #09090b);
+  border-color: var(--spectra-color-dark, #09090b);
+  border-radius: var(--spectra-border-radius-lg, 0.75rem);
+  box-shadow: var(
+    --spectra-shadow-lg,
+    0 4px 6px -1px rgb(0 0 0 / 8%),
+    0 2px 4px -2px rgb(0 0 0 / 6%)
+  );
+  color: var(--spectra-color-on-accent, #fafafa);
   display: block;
-  padding: var(--spectra-space-2, 0.4rem);
+  padding: var(--spectra-space-3, 0.75rem) var(--spectra-space-4, 1rem);
   width: 100%;
 }
 
 .toast.toast-primary {
-  background: var(--spectra-color-toast-primary, rgb(87 85 217 / 95%));
-  border-color: var(--spectra-color-primary, #5755d9);
+  background: var(--spectra-color-toast-primary, #18181b);
+  border-color: var(--spectra-color-primary, #18181b);
 }
 
 .toast.toast-success {
-  background: var(--spectra-color-toast-success, rgb(50 182 67 / 95%));
-  border-color: var(--spectra-color-success, #32b643);
+  background: var(--spectra-color-toast-success, #16a34a);
+  border-color: var(--spectra-color-success, #16a34a);
 }
 
 .toast.toast-warning {
-  background: var(--spectra-color-toast-warning, rgb(255 183 0 / 95%));
-  border-color: var(--spectra-color-warning, #ffb700);
+  background: var(--spectra-color-toast-warning, #d97706);
+  border-color: var(--spectra-color-warning, #d97706);
 }
 
 .toast.toast-error {
-  background: var(--spectra-color-toast-error, rgb(232 86 0 / 95%));
-  border-color: var(--spectra-color-error, #e85600);
+  background: var(--spectra-color-toast-error, #dc2626);
+  border-color: var(--spectra-color-error, #dc2626);
 }
 
 .toast a {
-  color: var(--spectra-color-on-accent, #fff);
+  color: var(--spectra-color-on-accent, #fafafa);
   text-decoration: underline;
 }
 
@@ -43,7 +48,7 @@
 }
 
 .toast .btn-clear {
-  margin: var(--spectra-space-half, 0.1rem);
+  margin: var(--spectra-space-half, 0.125rem);
 }
 
 .toast p:last-child {

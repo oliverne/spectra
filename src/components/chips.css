@@ -1,16 +1,17 @@
 /* Chips */
 .chip {
   align-items: center;
-  background: var(--spectra-chip-bg, var(--spectra-color-background-muted, #eef0f3));
-  border-radius: 5rem;
+  background: var(--spectra-chip-bg, var(--spectra-color-background-muted, #f4f4f5));
+  border-radius: 9999px;
   display: inline-flex;
-  font-size: 90%;
-  height: calc(3 * var(--spectra-space-2, 0.4rem));
-  line-height: var(--spectra-space-4, 0.8rem);
-  margin: var(--spectra-space-half, 0.1rem);
+  font-size: var(--spectra-font-size-sm, 0.75rem);
+  font-weight: 500;
+  height: calc(3 * var(--spectra-space-2, 0.5rem));
+  line-height: var(--spectra-space-4, 1rem);
+  margin: var(--spectra-space-half, 0.125rem);
   max-width: var(--spectra-control-width-sm, 320px);
   overflow: hidden;
-  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
   text-decoration: none;
   text-overflow: ellipsis;
   vertical-align: middle;
@@ -18,13 +19,13 @@
 }
 
 .chip.active {
-  background: var(--spectra-chip-active-bg, var(--spectra-color-primary, #5755d9));
-  color: var(--spectra-chip-active-color, var(--spectra-color-on-accent, #fff));
+  background: var(--spectra-chip-active-bg, var(--spectra-color-primary, #18181b));
+  color: var(--spectra-chip-active-color, var(--spectra-color-on-accent, #fafafa));
 }
 
 .chip .avatar {
-  margin-left: calc(-1 * var(--spectra-space-2, 0.4rem));
-  margin-right: var(--spectra-space-1, 0.2rem);
+  margin-left: calc(-1 * var(--spectra-space-2, 0.5rem));
+  margin-right: var(--spectra-space-1, 0.25rem);
 }
 
 .chip .btn-clear {

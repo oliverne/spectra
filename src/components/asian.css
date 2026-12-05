@@ -75,7 +75,7 @@ html:lang(ko),
 :lang(ja) u,
 .lang-cjk ins,
 .lang-cjk u {
-  border-bottom: var(--spectra-border-width, 0.05rem) solid;
+  border-bottom: var(--spectra-border-width, 1px) solid;
   text-decoration: none;
 }
 

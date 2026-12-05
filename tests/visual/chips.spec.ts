@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -18,70 +18,14 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 8px; justify-items: start; padding: 12px; width: 640px; }
 `;
 
-const chipSelectors = [
-  "#chip",
-  "#chip-active",
-  "#chip-clear",
-  "#clear",
-  "#chip-avatar",
-  "#chip-avatar-el",
-  "#chip-long",
-];
-
-const styleProperties = [
-  "alignItems",
-  "backgroundColor",
-  "borderRadius",
-  "color",
-  "display",
-  "fontSize",
-  "height",
-  "lineHeight",
-  "margin",
-  "maxWidth",
-  "overflow",
-  "padding",
-  "textDecorationLine",
-  "textOverflow",
-  "transform",
-  "verticalAlign",
-  "whiteSpace",
-  "width",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function chipStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: chipSelectors, properties: styleProperties },
-  );
 }
 
 async function numericStyle(page: Page, selector: string, property: string) {
@@ -93,33 +37,12 @@ async function numericStyle(page: Page, selector: string, property: string) {
     );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy chip computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await chipStyles(spectra)).toEqual(await chipStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy chip layout, active state, avatar, and clear button", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#chip")).toHaveCSS("align-items", "center");
-  await expect(page.locator("#chip")).toHaveCSS("background-color", "rgb(238, 240, 243)");
-  await expect(page.locator("#chip")).toHaveCSS("border-radius", "100px");
+  await expect(page.locator("#chip")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#chip")).toHaveCSS("border-radius", "9999px");
   await expect(page.locator("#chip")).toHaveCSS("height", "24px");
   await expect(page.locator("#chip")).toHaveCSS("line-height", "16px");
   await expect(page.locator("#chip")).toHaveCSS("margin", "2px");
@@ -130,10 +53,10 @@ test("keeps legacy chip layout, active state, avatar, and clear button", async (
   await expect(page.locator("#chip")).toHaveCSS("text-overflow", "ellipsis");
   await expect(page.locator("#chip")).toHaveCSS("vertical-align", "middle");
   await expect(page.locator("#chip")).toHaveCSS("white-space", "nowrap");
-  expect(await numericStyle(page, "#chip", "fontSize")).toBeCloseTo(14.4, 1);
+  expect(await numericStyle(page, "#chip", "fontSize")).toBeCloseTo(12, 1);
 
-  await expect(page.locator("#chip-active")).toHaveCSS("background-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#chip-active")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#chip-active")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#chip-active")).toHaveCSS("color", "rgb(250, 250, 250)");
 
   await expect(page.locator("#chip-avatar-el")).toHaveCSS("margin-left", "-8px");
   await expect(page.locator("#chip-avatar-el")).toHaveCSS("margin-right", "4px");

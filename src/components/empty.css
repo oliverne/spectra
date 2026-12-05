@@ -1,21 +1,22 @@
 /* Empty states (or Blank slates) */
 .empty {
-  background: var(--spectra-color-background-subtle, #f7f8f9);
-  border-radius: var(--spectra-border-radius, 0.1rem);
-  color: var(--spectra-color-text-muted, #66758c);
-  padding: calc(4 * var(--spectra-space-4, 0.8rem)) calc(2 * var(--spectra-space-4, 0.8rem));
+  background: var(--spectra-color-background-subtle, #fafafa);
+  border: var(--spectra-border-width, 1px) dashed var(--spectra-color-border, #e4e4e7);
+  border-radius: var(--spectra-border-radius-lg, 0.75rem);
+  color: var(--spectra-color-text-muted, #71717a);
+  padding: calc(4 * var(--spectra-space-4, 1rem)) calc(2 * var(--spectra-space-4, 1rem));
   text-align: center;
 }
 
 .empty .empty-icon {
-  margin-bottom: var(--spectra-space-4, 0.8rem);
+  margin-bottom: var(--spectra-space-4, 1rem);
 }
 
 .empty .empty-title,
 .empty .empty-subtitle {
-  margin: var(--spectra-space-2, 0.4rem) auto;
+  margin: var(--spectra-space-2, 0.5rem) auto;
 }
 
 .empty .empty-action {
-  margin-top: var(--spectra-space-4, 0.8rem);
+  margin-top: var(--spectra-space-4, 1rem);
 }

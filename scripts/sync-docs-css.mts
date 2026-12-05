@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { copyFile, mkdir, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildAll } from "./build-css.mts";
@@ -10,6 +10,13 @@ const docsSpectraOutput = path.join(repositoryRoot, "docs/public/spectra");
 export async function syncDocsCss() {
   await buildAll();
   await mkdir(docsSpectraOutput, { recursive: true });
+
+  const existingFiles = await readdir(docsSpectraOutput);
+  await Promise.all(
+    existingFiles
+      .filter((name) => name.endsWith(".css"))
+      .map((file) => unlink(path.join(docsSpectraOutput, file))),
+  );
 
   const entries = await readdir(distOutput);
   const cssFiles = entries.filter((name) => name.endsWith(".css"));

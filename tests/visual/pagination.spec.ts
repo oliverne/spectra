@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -30,99 +30,15 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 720px; }
 `;
 
-const paginationSelectors = [
-  "#pagination",
-  "#page-prev",
-  "#prev-link",
-  "#prev-subtitle",
-  "#prev-title",
-  "#page-1",
-  "#link-1",
-  "#page-gap",
-  "#gap",
-  "#page-active",
-  "#active-link",
-  "#page-disabled",
-  "#disabled-link",
-  "#page-next",
-  "#next-link",
-  "#next-subtitle",
-  "#next-title",
-];
-
-const styleProperties = [
-  "backgroundColor",
-  "borderRadius",
-  "color",
-  "cursor",
-  "display",
-  "flexBasis",
-  "flexGrow",
-  "flexShrink",
-  "listStyleType",
-  "margin",
-  "opacity",
-  "padding",
-  "pointerEvents",
-  "textAlign",
-  "textDecorationLine",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function paginationStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: paginationSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy pagination computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await paginationStyles(spectra)).toEqual(await paginationStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
 
 test("keeps legacy page items, active and disabled states, and prev/next", async ({ page }) => {
   await render(page, spectraCss);
@@ -132,21 +48,21 @@ test("keeps legacy page items, active and disabled states, and prev/next", async
   await expect(page.locator("#pagination")).toHaveCSS("margin", "4px 0px");
   await expect(page.locator("#pagination")).toHaveCSS("padding", "4px 0px");
 
-  await expect(page.locator("#page-1")).toHaveCSS("margin", "4px 1px");
+  await expect(page.locator("#page-1")).toHaveCSS("margin", "4px 2px");
 
   await expect(page.locator("#gap")).toHaveCSS("display", "inline-block");
   await expect(page.locator("#gap")).toHaveCSS("padding", "4px");
 
-  await expect(page.locator("#link-1")).toHaveCSS("border-radius", "2px");
+  await expect(page.locator("#link-1")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("#link-1")).toHaveCSS("display", "inline-block");
   await expect(page.locator("#link-1")).toHaveCSS("padding", "4px 8px");
   await expect(page.locator("#link-1")).toHaveCSS("text-decoration-line", "none");
 
   await page.locator("#link-1").hover();
-  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(24, 24, 27)");
 
-  await expect(page.locator("#active-link")).toHaveCSS("background-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#active-link")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#active-link")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#active-link")).toHaveCSS("color", "rgb(250, 250, 250)");
 
   await expect(page.locator("#disabled-link")).toHaveCSS("cursor", "default");
   await expect(page.locator("#disabled-link")).toHaveCSS("opacity", "0.5");

@@ -20,12 +20,7 @@ export type EntryBuild = {
 
 // Build order is fixed: every entry resolves its imports from source, so the bundles never
 // consume each other's output.
-export const cssEntries = [
-  "src/spectra.css",
-  "src/spectra-exp.css",
-  "src/spectra-icons.css",
-  "src/spectra-rtl.css",
-] as const;
+export const cssEntries = ["src/spectra.css", "src/spectra-rtl.css"] as const;
 
 function relativeToRepository(filename: string) {
   return path.relative(repositoryRoot, filename).split(path.sep).join("/");

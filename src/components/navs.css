@@ -3,31 +3,32 @@
   display: flex;
   flex-direction: column;
   list-style: none;
-  margin: var(--spectra-space-1, 0.2rem) 0;
+  margin: var(--spectra-space-1, 0.25rem) 0;
 }
 
 .nav .nav-item a {
-  color: var(--spectra-color-text-muted, #66758c);
-  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  color: var(--spectra-color-text-muted, #71717a);
+  font-weight: 500;
+  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
   text-decoration: none;
 }
 
 .nav .nav-item a:focus,
 .nav .nav-item a:hover {
-  color: var(--spectra-color-primary, #5755d9);
+  color: var(--spectra-color-primary, #18181b);
 }
 
 .nav .nav-item.active > a {
-  color: var(--spectra-color-text-emphasis, #505c6e);
-  font-weight: bold;
+  color: var(--spectra-color-text-emphasis, #18181b);
+  font-weight: 600;
 }
 
 .nav .nav-item.active > a:focus,
 .nav .nav-item.active > a:hover {
-  color: var(--spectra-color-primary, #5755d9);
+  color: var(--spectra-color-primary, #18181b);
 }
 
 .nav .nav {
-  margin-bottom: var(--spectra-space-2, 0.4rem);
-  margin-left: var(--spectra-space-4, 0.8rem);
+  margin-bottom: var(--spectra-space-2, 0.5rem);
+  margin-left: var(--spectra-space-4, 1rem);
 }

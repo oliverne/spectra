@@ -1,11 +1,11 @@
 /* Meters */
 .meter {
   appearance: none;
-  background: var(--spectra-color-background-subtle, #f7f8f9);
+  background: var(--spectra-color-background-subtle, #fafafa);
   border: 0;
-  border-radius: var(--spectra-border-radius, 0.1rem);
+  border-radius: var(--spectra-border-radius, 0.5rem);
   display: block;
-  height: var(--spectra-space-4, 0.8rem);
+  height: var(--spectra-space-4, 1rem);
   width: 100%;
 }
 
@@ -17,40 +17,40 @@
 .meter::-webkit-meter-optimum-value,
 .meter::-webkit-meter-suboptimum-value,
 .meter::-webkit-meter-even-less-good-value {
-  border-radius: var(--spectra-border-radius, 0.1rem);
+  border-radius: var(--spectra-border-radius, 0.5rem);
 }
 
 .meter::-webkit-meter-bar {
-  background: var(--spectra-color-background-subtle, #f7f8f9);
+  background: var(--spectra-color-background-subtle, #fafafa);
 }
 
 .meter::-webkit-meter-optimum-value {
-  background: var(--spectra-color-success, #32b643);
+  background: var(--spectra-color-success, #16a34a);
 }
 
 .meter::-webkit-meter-suboptimum-value {
-  background: var(--spectra-color-warning, #ffb700);
+  background: var(--spectra-color-warning, #d97706);
 }
 
 .meter::-webkit-meter-even-less-good-value {
-  background: var(--spectra-color-error, #e85600);
+  background: var(--spectra-color-error, #dc2626);
 }
 
 .meter::-moz-meter-bar,
 .meter:-moz-meter-optimum,
 .meter:-moz-meter-sub-optimum,
 .meter:-moz-meter-sub-sub-optimum {
-  border-radius: var(--spectra-border-radius, 0.1rem);
+  border-radius: var(--spectra-border-radius, 0.5rem);
 }
 
 .meter:-moz-meter-optimum::-moz-meter-bar {
-  background: var(--spectra-color-success, #32b643);
+  background: var(--spectra-color-success, #16a34a);
 }
 
 .meter:-moz-meter-sub-optimum::-moz-meter-bar {
-  background: var(--spectra-color-warning, #ffb700);
+  background: var(--spectra-color-warning, #d97706);
 }
 
 .meter:-moz-meter-sub-sub-optimum::-moz-meter-bar {
-  background: var(--spectra-color-error, #e85600);
+  background: var(--spectra-color-error, #dc2626);
 }

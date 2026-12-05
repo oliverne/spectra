@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -44,115 +44,45 @@ const fixtureCss = `
   #fixture .table td, #fixture .table th { background: transparent; }
 `;
 
-const tableSelectors = [
-  "#plain",
-  "#plain-td",
-  "#plain-th",
-  "#striped",
-  "#striped-odd",
-  "#striped-even",
-  "#striped-odd-2",
-  "#active-row",
-  "#active-striped-row",
-  "#hover-row",
-  "#scroll",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function tableStyles(page: Page) {
-  return page.evaluate((selectors) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of selectors) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        backgroundColor: style.backgroundColor,
-        borderBottomColor: style.borderBottomColor,
-        borderBottomStyle: style.borderBottomStyle,
-        borderBottomWidth: style.borderBottomWidth,
-        borderCollapse: style.borderCollapse,
-        borderSpacing: style.borderSpacing,
-        display: style.display,
-        overflowX: style.overflowX,
-        padding: style.padding,
-        paddingBottom: style.paddingBottom,
-        textAlign: style.textAlign,
-        whiteSpace: style.whiteSpace,
-        width: style.width,
-      };
-    }
-    return snapshot;
-  }, tableSelectors);
-}
+test("applies neutral striped, active, and hover row backgrounds", async ({ page }) => {
+  await render(page, spectraCss);
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy table computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await tableStyles(spectra)).toEqual(await tableStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
-test("matches legacy striped, active, and hover row backgrounds", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  await expect(spectra.locator("#striped-odd")).toHaveCSS("background-color", "rgb(247, 248, 249)");
-  await expect(spectra.locator("#striped-even")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(spectra.locator("#active-row")).toHaveCSS("background-color", "rgb(238, 240, 243)");
-  await expect(spectra.locator("#active-striped-row")).toHaveCSS(
+  await expect(page.locator("#striped-odd")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator("#striped-even")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator("#active-row")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#active-striped-row")).toHaveCSS(
     "background-color",
-    "rgb(238, 240, 243)",
+    "rgb(244, 244, 245)",
   );
 
-  await Promise.all([legacy.locator("#hover-row").hover(), spectra.locator("#hover-row").hover()]);
-  expect(await tableStyles(spectra)).toEqual(await tableStyles(legacy));
-  await expect(spectra.locator("#hover-row")).toHaveCSS("background-color", "rgb(238, 240, 243)");
-  await context.close();
+  await page.locator("#hover-row").hover();
+  await expect(page.locator("#hover-row")).toHaveCSS("background-color", "rgb(250, 250, 250)");
 });
 
-test("keeps legacy table borders, padding, and scroll behavior", async ({ page }) => {
+test("keeps table borders, padding, and scroll behavior", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#plain")).toHaveCSS("border-collapse", "collapse");
   await expect(page.locator("#plain")).toHaveCSS("text-align", "left");
   await expect(page.locator("#plain")).toHaveCSS("width", "616px");
-  await expect(page.locator("#plain-td")).toHaveCSS("padding", "12px 8px");
+  await expect(page.locator("#plain-td")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#plain-td")).toHaveCSS("border-bottom-width", "1px");
-  await expect(page.locator("#plain-td")).toHaveCSS("border-bottom-color", "rgb(218, 222, 228)");
-  await expect(page.locator("#plain-th")).toHaveCSS("border-bottom-width", "2px");
+  await expect(page.locator("#plain-td")).toHaveCSS("border-bottom-color", "rgb(228, 228, 231)");
+  await expect(page.locator("#plain-th")).toHaveCSS("border-bottom-width", "1px");
+  await expect(page.locator("#plain-th")).toHaveCSS("font-weight", "500");
   await expect(page.locator("#scroll")).toHaveCSS("display", "block");
   await expect(page.locator("#scroll")).toHaveCSS("overflow-x", "auto");
-  await expect(page.locator("#scroll")).toHaveCSS("padding-bottom", "15px");
+  await expect(page.locator("#scroll")).toHaveCSS("padding-bottom", "12px");
   await expect(page.locator("#scroll")).toHaveCSS("white-space", "nowrap");
 });
 
@@ -164,7 +94,7 @@ test("supports global and nested table token overrides", async ({ page }) => {
       :root {
         --spectra-color-background-subtle: rgb(1 2 3);
         --spectra-color-background-muted: rgb(4 5 6);
-        --spectra-border-width-lg: 5px;
+        --spectra-border-width: 5px;
       }
       .theme-a {
         --spectra-color-background-subtle: rgb(7 8 9);

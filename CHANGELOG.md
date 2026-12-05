@@ -2,11 +2,11 @@
 
 ## Spectra v0.1.0
 
-- **Pure Standard CSS**: Rewrote all core, experimental, icon, and RTL stylesheets from Sass into flat standard CSS without cascade layers.
+- **Pure Standard CSS**: Rewrote core, promoted component, and RTL stylesheets from Sass into flat standard CSS without cascade layers.
 - **Runtime Design Tokens (`--spectra-*`)**: Added CSS custom properties in `src/tokens.css` for colors, spacing, typography, radii, shadows, and z-index layers.
 - **Modern Build Pipeline**: Replaced Gulp, Node Sass, CSScomb, and Pug with Lightning CSS, Biome, Vitest, Playwright, and an Astro documentation site (`docs/`).
-- **Package & Outputs**: Renamed package to `spectra.css` and outputs to `dist/spectra{,-exp,-icons,-rtl}{,.min}.css` with source maps.
-- **Breaking Changes**: Removed Sass variables/mixins and dropped IE 10/11 and EdgeHTML support (targeting Chrome/Edge/Firefox last 2 versions, Firefox ESR, and Safari/iOS Safari 16.4+). Public class names and default appearance from Spectre.css v0.5.9 are preserved.
+- **Package & Outputs**: Renamed package to `spectra.css` and outputs to `dist/spectra{,-rtl}{,.min}.css` with source maps. Promoted `calendars`, `meters`, `progress`, and `timelines` into `spectra.css`, and removed `spectra-icons.css` and the remaining experimental modules.
+- **Breaking Changes**: Removed Sass variables/mixins, `spectra-icons.css`, and `spectra-exp.css`, and dropped IE 10/11 and EdgeHTML support (targeting Chrome/Edge/Firefox last 2 versions, Firefox ESR, and Safari/iOS Safari 16.4+). Public class names and default appearance for retained components from Spectre.css v0.5.9 are preserved.
 
 ---
 

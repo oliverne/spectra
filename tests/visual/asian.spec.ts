@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -33,104 +33,26 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 640px; }
 `;
 
-const asianSelectors = [
-  "#zh-span",
-  "#zh-ins",
-  "#zh-u",
-  "#zh-del-2",
-  "#ja-ins",
-  "#ja-u",
-  "#ja-del-2",
-  "#ko-span",
-  "#zh-hant-span",
-  "#zh-hans-span",
-  "#class-zh",
-  "#class-zh-hant",
-  "#class-zh-hans",
-  "#class-ja",
-  "#class-ko",
-  "#cjk-ins",
-  "#cjk-del-2",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function asianStyles(page: Page) {
-  return page.evaluate((selectors) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of selectors) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        borderBottomStyle: style.borderBottomStyle,
-        borderBottomWidth: style.borderBottomWidth,
-        fontFamily: style.fontFamily,
-        marginLeft: style.marginLeft,
-        textDecorationLine: style.textDecorationLine,
-      };
-    }
-    return snapshot;
-  }, asianSelectors);
-}
+test("applies language element font families from the root", async ({ page }) => {
+  await render(page, spectraCss);
+  await page.evaluate(() => {
+    document.documentElement.lang = "ja";
+  });
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 720 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy CJK computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await asianStyles(spectra)).toEqual(await asianStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
-test("applies language element font families from the root", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 960, height: 720 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  await Promise.all([
-    legacy.evaluate(() => {
-      document.documentElement.lang = "ja";
-    }),
-    spectra.evaluate(() => {
-      document.documentElement.lang = "ja";
-    }),
-  ]);
-
-  const [legacyFont, spectraFont] = await Promise.all([
-    legacy.evaluate(() => getComputedStyle(document.documentElement).fontFamily),
-    spectra.evaluate(() => getComputedStyle(document.documentElement).fontFamily),
-  ]);
-  expect(spectraFont).toEqual(legacyFont);
+  const spectraFont = await page.evaluate(
+    () => getComputedStyle(document.documentElement).fontFamily,
+  );
   expect(spectraFont).toContain("Hiragino Sans");
-  await context.close();
 });
 
 test("keeps CJK language classes and CJK punctuation rules", async ({ page }) => {
@@ -144,7 +66,7 @@ test("keeps CJK language classes and CJK punctuation rules", async ({ page }) =>
   await expect(page.locator("#ja-ins")).toHaveCSS("border-bottom-style", "solid");
   await expect(page.locator("#ja-ins")).toHaveCSS("border-bottom-width", "1px");
   await expect(page.locator("#ja-u")).toHaveCSS("text-decoration-line", "none");
-  await expect(page.locator("#ja-del-2")).toHaveCSS("margin-left", "2px");
+  await expect(page.locator("#ja-del-2")).toHaveCSS("margin-left", "1.75px");
 });
 
 test("supports global and nested CJK font-family token overrides", async ({ page }) => {

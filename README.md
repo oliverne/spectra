@@ -3,9 +3,9 @@
 **Spectra** (`spectra.css`) is a lightweight, responsive, pure CSS UI framework derived from [Spectre.css](https://github.com/picturepan2/spectre) v0.5.9.
 
 - **Pure Standard CSS** — No Sass compiler, no cascade layers, and zero JavaScript runtime required.
-- **Runtime Design Tokens (`--spectra-*`)** — Customize colors, spacing, typography, radii, and shadows globally on `:root` or per-container without rebuilding.
-- **Preserved Public Classes** — Keeps Spectre.css class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) and default visual appearance.
-- **Four Modular Bundles** — `spectra.css` (core), `spectra-exp.css` (12 CSS-only experimentals), `spectra-icons.css` (standalone pure CSS icons), and `spectra-rtl.css` (RTL bundle).
+- **shadcn/ui-Inspired Design Tokens (`--spectra-*`)** — Monochrome neutral palette, 16px root, 4px spacing grid, crisp 1px borders, and subtle radii/shadows customizable globally on `:root` or per-container without rebuilding.
+- **Preserved Public Classes** — Keeps Spectre.css class names (`.btn`, `.card`, `.columns`, `.modal`, etc.).
+- **Two Modular Bundles** — `spectra.css` (core + 24 components including Calendars, Meters, Progress, and Timelines) and `spectra-rtl.css` (RTL bundle).
 
 ## Installation & Usage
 
@@ -19,10 +19,7 @@ Import from your bundler or CSS:
 
 ```css
 @import "spectra.css";
-/* Optional add-ons */
-@import "spectra.css/dist/spectra-exp.min.css";
-@import "spectra.css/dist/spectra-icons.min.css";
-/* Or RTL combined bundle */
+/* Or RTL bundle */
 @import "spectra.css/dist/spectra-rtl.min.css";
 ```
 
@@ -30,10 +27,7 @@ Or include the built files from `dist/` in your HTML `<head>`:
 
 ```html
 <link rel="stylesheet" href="dist/spectra.min.css" />
-<!-- Optional add-ons -->
-<link rel="stylesheet" href="dist/spectra-exp.min.css" />
-<link rel="stylesheet" href="dist/spectra-icons.min.css" />
-<!-- Or RTL combined bundle -->
+<!-- Or RTL bundle -->
 <link rel="stylesheet" href="dist/spectra-rtl.min.css" />
 ```
 
@@ -46,8 +40,8 @@ Override design tokens in your own stylesheet loaded after `spectra.css`:
   --spectra-color-primary: #0284c7;
   --spectra-color-primary-hover: #0369a1;
   --spectra-color-primary-active: #075985;
-  --spectra-color-focus: rgb(2 132 199 / 20%);
-  --spectra-border-radius: 0.25rem;
+  --spectra-color-focus-ring: rgb(2 132 199 / 20%);
+  --spectra-border-radius: 0.5rem;
 }
 ```
 
@@ -78,7 +72,8 @@ pnpm test:visual      # Build docs/CSS and run Playwright CSS parity & docs site
 
 - **Package & file names**: Replace `spectre.css` / `spectre*.css` with `spectra.css` / `spectra*.css`.
 - **No Sass API**: `_variables.scss` and `_mixins.scss` have been removed. Customize styles at runtime with `--spectra-*` CSS custom properties instead of Sass variables.
-- **Preserved public classes**: Existing class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) and default visual styles remain unchanged.
+- **Preserved public classes**: Existing class names (`.btn`, `.card`, `.columns`, `.modal`, etc.) remain unchanged; default visual tokens now follow a neutral, monochrome 16px-root design system.
+- **Streamlined Bundles**: `spectra-exp.css` and `spectra-icons.css` were removed. Calendars, Meters, Progress, and Timelines were promoted into `spectra.css`.
 - **Browser baseline**: IE 10/11 and EdgeHTML are no longer supported.
 
 ## Browser Support

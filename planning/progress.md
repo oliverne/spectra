@@ -1,9 +1,21 @@
 # 진행 상태
 
-갱신일: 2026-12-04
+갱신일: 2026-12-05
 
 ## 현재
 
+- **shadcn/ui 기반 뉴트럴 디자인 토큰 및 컴포넌트 스타일 전환 완료(2026-12-05)**:
+  - **디자인 토큰(`src/tokens.css`)**: 16px 루트 스케일(`--spectra-font-size-root: 16px`, 본문 `0.875rem`/14px, `sm` `0.75rem`, `lg` `1rem`), 4px(`0.25rem`) 기반 간격(`--spectra-space-half`~`--spectra-space-6`), `Geist`/`Inter` + `system-ui` 및 `Geist Mono` 폰트 스택, Zinc 무채색 팔레트(`#18181b` primary, `#09090b` text, `#71717a` muted, `#e4e4e7` border, `#fafafa`/`#f4f4f5` surface), 1px/2px border, `6px`/`8px`/`12px` border-radius 계층(`--spectra-border-radius-{sm,,lg}`), 절제된 4단계 그림자(`--spectra-shadow-{xs,sm,lg,xl}`), `32px`/`36px`/`40px` 컨트롤 높이로 전환.
+  - **컴포넌트·베이스·레이아웃 CSS(`src/`)**: `base.css`, `typography.css`, `buttons.css`, `forms.css`, `cards.css`, `tables.css`, `codes.css`, `labels.css`, `badges.css`, `chips.css`, `menus.css`, `modals.css`, `popovers.css`, `panels.css`, `toasts.css`, `tooltips.css`, `empty.css`, `tabs.css`, `navs.css`, `pagination.css`, `calendars.css`, `hero.css`, `navbar.css` 및 잔여 컴포넌트/유틸리티의 fallback 값을 16px 루트와 shadcn/ui 문법(outline 기본 버튼, 3px 포커스 링, 12px 카드/모달/패널 라운드, 9999px pill 라벨/배지/칩, antialiased, tight-tracked semibold 제목)에 맞게 갱신. 표준 CSS·평탄한 selector·`--spectra-*` API·제로 JS 런타임·원본 출처 보존.
+  - **문서 사이트(`docs/`) 및 `README.md`**: `docs/src/i18n/ui.ts`(기본 프리셋 `Neutral (Default)` `#18181b` + `Indigo` 프리셋 추가 + `--spectra-color-focus-ring` 수정), `docs/src/views/TokensView.astro`(기본값 `#18181b`/`0.5rem`/`0.875rem`), `docs/src/styles/shell.css`, `docs/src/data/catalog/{elements,components}.ts`, `docs/src/views/{GuideView,LandingView}.astro`, `README.md` 현행화.
+  - **시각·계약 테스트(`tests/visual/`)**: `tests/visual/design-tokens.spec.ts` 신규 추가, 레거시 `spectre.css` 픽셀 비교 블록 제거 및 38개 컴포넌트·레이아웃·유틸리티 스펙을 신규 16px 뉴트럴 디자인 계약으로 전환.
+  - **검증**: `pnpm check`(98 files, 오류 0건, 기존 레거시 CSS 경고 118건), `pnpm build`(`dist/spectra.css` 96,427B / min 83,278B, `dist/spectra-rtl.css` 96,571B / min 83,409B), `pnpm build:docs`(4개 CSS 동기화 + 105개 정적 페이지), `pnpm test`(2개 파일 13개 통과), `pnpm test:visual`(Chromium/Firefox/WebKit 378개 통과, 20.8s).
+- **번들 정리 및 컴포넌트 승격 완료(2026-12-05)**:
+  - **아이콘 번들 제거**: `src/spectra-icons.css`, `src/icons/*`, `dist/spectra-icons.*`, `docs/public/spectra/spectra-icons*`, 문서 `/icons/` 및 `/ko/icons/` 라우트·뷰·데이터, `tests/fixtures/legacy/spectre-icons.css`, `tests/visual/icons.spec.ts` 제거.
+  - **실험적 번들 정리 및 4개 컴포넌트 승격**: `calendars.css`, `meters.css`, `progress.css`, `timelines.css`를 `src/experimentals/`에서 `src/components/`로 이동하고 `src/spectra.css`에 포함. 나머지 8개(`autocomplete`, `carousels`, `comparison-sliders`, `filters`, `off-canvas`, `parallax`, `sliders`, `viewer-360`)와 `src/spectra-exp.css`, `dist/spectra-exp.*`, 관련 테스트·카탈로그·전용 토큰 7개(`--spectra-color-indicator`, `--spectra-color-indicator-soft`, `--spectra-color-backdrop-dark`, `--spectra-color-backdrop-dark-soft`, `--spectra-color-text-shadow`, `--spectra-color-on-accent-faint`, `--spectra-shadow-xxl`) 제거.
+  - **RTL 번들 정리**: `src/spectra-rtl.css`에서 `@import "./spectra-exp.css";`와 `.off-canvas` 오버라이드 제거(`.table { text-align: right; }`만 유지).
+  - **빌드·문서·테스트 현행화**: `scripts/build-css.mts`, `scripts/sync-docs-css.mts`(기존 `.css` 정리 후 복사), Astro 카탈로그(`components.ts`, `elements.ts`, `rtl.ts`, `navigation.ts`, `ui.ts`, `previewDoc.ts`, `Header.astro`, `LandingView.astro`, `GalleryView.astro`, `GuideView.astro`), `README.md`, `CHANGELOG.md`, `tests/build/css-build.test.ts`, `tests/docs/docs-site.test.ts`, `tests/visual/{docs-site,rtl,calendars,meters,progress,timelines}.spec.ts` 갱신.
+  - **검증**: `pnpm build`(6개 산출물), `pnpm build:docs`(4개 CSS 동기화 + 105개 정적 페이지), `pnpm check`(97 files, 오류 0건, 경고 118건), `pnpm test`(2개 파일 13개 통과), `pnpm test:visual`(Chromium/Firefox/WebKit 489개 통과, 28.9s).
 - **메타데이터·문서 정리 완료(2026-12-04)**:
   - `package.json`: `"sideEffects": ["*.css"]` 추가, `check` 스크립트에 `docs/package.json` 포함, `test:visual`이 `pnpm build:docs`를 선행하도록 수정해 `docs/dist/` 부재 시 실패 방지.
   - `docs/package.json`: 미설치 도구(`astro check`)를 호출하던 불필요한 `check` 스크립트 제거.

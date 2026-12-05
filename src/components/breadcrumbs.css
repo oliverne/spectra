@@ -1,27 +1,27 @@
 /* Breadcrumbs */
 .breadcrumb {
   list-style: none;
-  margin: var(--spectra-space-1, 0.2rem) 0;
-  padding: var(--spectra-space-1, 0.2rem) 0;
+  margin: var(--spectra-space-1, 0.25rem) 0;
+  padding: var(--spectra-space-1, 0.25rem) 0;
 }
 
 .breadcrumb .breadcrumb-item {
-  color: var(--spectra-color-text-muted, #66758c);
+  color: var(--spectra-color-text-muted, #71717a);
   display: inline-block;
   margin: 0;
-  padding: var(--spectra-space-1, 0.2rem) 0;
+  padding: var(--spectra-space-1, 0.25rem) 0;
 }
 
 .breadcrumb .breadcrumb-item:not(:last-child) {
-  margin-right: var(--spectra-space-1, 0.2rem);
+  margin-right: var(--spectra-space-1, 0.25rem);
 }
 
 .breadcrumb .breadcrumb-item:not(:last-child) a {
-  color: var(--spectra-color-text-muted, #66758c);
+  color: var(--spectra-color-text-muted, #71717a);
 }
 
 .breadcrumb .breadcrumb-item:not(:first-child)::before {
-  color: var(--spectra-color-text-muted, #66758c);
+  color: var(--spectra-color-text-muted, #71717a);
   content: "/";
-  padding-right: var(--spectra-space-2, 0.4rem);
+  padding-right: var(--spectra-space-2, 0.5rem);
 }

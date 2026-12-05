@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -22,65 +22,15 @@ const fixtureCss = `
   #fixture .hero-body { background: rgb(59 67 81 / 12%); }
 `;
 
-const heroSelectors = ["#hero", "#hero-sm", "#hero-lg", "#hero-body"];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function heroStyles(page: Page) {
-  return page.evaluate((selectors) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of selectors) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        display: style.display,
-        flexDirection: style.flexDirection,
-        justifyContent: style.justifyContent,
-        padding: style.padding,
-        paddingBottom: style.paddingBottom,
-        paddingTop: style.paddingTop,
-      };
-    }
-    return snapshot;
-  }, heroSelectors);
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 720 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy hero computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await heroStyles(spectra)).toEqual(await heroStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
 
 test("keeps legacy hero sizes and default body spacing", async ({ page }) => {
   await render(page, spectraCss);
@@ -88,12 +38,12 @@ test("keeps legacy hero sizes and default body spacing", async ({ page }) => {
   await expect(page.locator("#hero")).toHaveCSS("display", "flex");
   await expect(page.locator("#hero")).toHaveCSS("flex-direction", "column");
   await expect(page.locator("#hero")).toHaveCSS("justify-content", "space-between");
-  await expect(page.locator("#hero")).toHaveCSS("padding-top", "80px");
-  await expect(page.locator("#hero")).toHaveCSS("padding-bottom", "80px");
-  await expect(page.locator("#hero-sm")).toHaveCSS("padding-top", "40px");
-  await expect(page.locator("#hero-sm")).toHaveCSS("padding-bottom", "40px");
-  await expect(page.locator("#hero-lg")).toHaveCSS("padding-top", "160px");
-  await expect(page.locator("#hero-lg")).toHaveCSS("padding-bottom", "160px");
+  await expect(page.locator("#hero")).toHaveCSS("padding-top", "64px");
+  await expect(page.locator("#hero")).toHaveCSS("padding-bottom", "64px");
+  await expect(page.locator("#hero-sm")).toHaveCSS("padding-top", "32px");
+  await expect(page.locator("#hero-sm")).toHaveCSS("padding-bottom", "32px");
+  await expect(page.locator("#hero-lg")).toHaveCSS("padding-top", "96px");
+  await expect(page.locator("#hero-lg")).toHaveCSS("padding-bottom", "96px");
   await expect(page.locator("#hero-body")).toHaveCSS("padding", "8px");
 });
 
@@ -120,7 +70,7 @@ test("supports global and nested hero token overrides", async ({ page }) => {
   await expect(page.locator("#a-body")).toHaveCSS("padding-top", "14px");
   await expect(page.locator("#b-body")).toHaveCSS("padding-top", "18px");
   await expect(page.locator("#after-body")).toHaveCSS("padding-top", "10px");
-  await expect(page.locator("#after-hero")).toHaveCSS("padding-top", "80px");
+  await expect(page.locator("#after-hero")).toHaveCSS("padding-top", "64px");
 });
 
 test("preserves a later external override", async ({ page }) => {

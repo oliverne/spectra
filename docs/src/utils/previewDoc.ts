@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/ui";
 
-export type BundleName = "base" | "exp" | "icons" | "rtl";
+export type BundleName = "base" | "rtl";
 
 export interface PreviewDocOptions {
   id: string;
@@ -24,16 +24,8 @@ export function buildPreviewSrcdoc({
   const stylesheetLinks: string[] = [];
   if (bundles.includes("rtl")) {
     stylesheetLinks.push('<link rel="stylesheet" href="/spectra/spectra-rtl.css" />');
-  } else {
-    if (bundles.includes("base")) {
-      stylesheetLinks.push('<link rel="stylesheet" href="/spectra/spectra.css" />');
-    }
-    if (bundles.includes("exp")) {
-      stylesheetLinks.push('<link rel="stylesheet" href="/spectra/spectra-exp.css" />');
-    }
-  }
-  if (bundles.includes("icons")) {
-    stylesheetLinks.push('<link rel="stylesheet" href="/spectra/spectra-icons.css" />');
+  } else if (bundles.includes("base")) {
+    stylesheetLinks.push('<link rel="stylesheet" href="/spectra/spectra.css" />');
   }
 
   const paddingStyle = padded ? "padding: 1.25rem;" : "padding: 0;";

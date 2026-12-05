@@ -31,31 +31,30 @@ async function collectHtmlFiles(directory: string): Promise<string[]> {
 
 describe("Astro documentation build", () => {
   test("includes all synced Spectra CSS bundles in docs/dist/spectra/", async () => {
-    const bundles = [
-      "spectra.css",
-      "spectra.min.css",
-      "spectra-exp.css",
-      "spectra-exp.min.css",
-      "spectra-icons.css",
-      "spectra-icons.min.css",
-      "spectra-rtl.css",
-      "spectra-rtl.min.css",
-    ];
+    const bundles = ["spectra.css", "spectra.min.css", "spectra-rtl.css", "spectra-rtl.min.css"];
 
     for (const bundle of bundles) {
       expect(await exists(path.join(docsDist, "spectra", bundle)), bundle).toBe(true);
     }
+
+    for (const removed of [
+      "spectra-exp.css",
+      "spectra-exp.min.css",
+      "spectra-icons.css",
+      "spectra-icons.min.css",
+    ]) {
+      expect(await exists(path.join(docsDist, "spectra", removed)), removed).toBe(false);
+    }
   });
 
-  test("generates all 123 expected EN and KO static routes", async () => {
+  test("generates all 105 expected EN and KO static routes", async () => {
     const htmlFiles = await collectHtmlFiles(docsDist);
-    expect(htmlFiles.length).toBe(123);
+    expect(htmlFiles.length).toBe(105);
 
     const requiredRoutes = [
       "index.html",
       "gallery/index.html",
       "tokens/index.html",
-      "icons/index.html",
       "docs/getting-started/index.html",
       "docs/theming/index.html",
       "docs/migration/index.html",
@@ -63,13 +62,12 @@ describe("Astro documentation build", () => {
       "docs/elements/buttons/index.html",
       "docs/layout/grid/index.html",
       "docs/components/modals/index.html",
-      "docs/experimentals/calendars/index.html",
+      "docs/components/calendars/index.html",
       "docs/utilities/colors/index.html",
       "docs/rtl/rtl/index.html",
       "ko/index.html",
       "ko/gallery/index.html",
       "ko/tokens/index.html",
-      "ko/icons/index.html",
       "ko/docs/getting-started/index.html",
       "ko/docs/elements/buttons/index.html",
       "ko/docs/rtl/rtl/index.html",

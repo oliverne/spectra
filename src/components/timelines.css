@@ -1,17 +1,17 @@
 /* Timelines */
 .timeline .timeline-item {
   display: flex;
-  margin-bottom: calc(var(--spectra-space-3, 0.6rem) * 2);
+  margin-bottom: calc(var(--spectra-space-3, 0.75rem) * 2);
   position: relative;
 }
 
 .timeline .timeline-item::before {
-  background: var(--spectra-color-border, #dadee4);
+  background: var(--spectra-color-border, #e4e4e7);
   content: "";
   height: 100%;
   left: 11px;
   position: absolute;
-  top: calc(var(--spectra-space-3, 0.6rem) * 2);
+  top: calc(var(--spectra-space-3, 0.75rem) * 2);
   width: 2px;
 }
 
@@ -21,35 +21,35 @@
 
 .timeline .timeline-item .timeline-content {
   flex: 1 1 auto;
-  padding: 2px 0 2px var(--spectra-space-4, 0.8rem);
+  padding: 2px 0 2px var(--spectra-space-4, 1rem);
 }
 
 .timeline .timeline-item .timeline-icon {
   align-items: center;
   border-radius: 50%;
-  color: var(--spectra-color-on-accent, #fff);
+  color: var(--spectra-color-on-accent, #fafafa);
   display: flex;
-  height: calc(var(--spectra-space-3, 0.6rem) * 2);
+  height: calc(var(--spectra-space-3, 0.75rem) * 2);
   justify-content: center;
   text-align: center;
-  width: calc(var(--spectra-space-3, 0.6rem) * 2);
+  width: calc(var(--spectra-space-3, 0.75rem) * 2);
 }
 
 .timeline .timeline-item .timeline-icon::before {
-  border: var(--spectra-border-width-lg, 0.1rem) solid var(--spectra-color-primary, #5755d9);
+  border: var(--spectra-border-width-lg, 2px) solid var(--spectra-color-primary, #18181b);
   border-radius: 50%;
   content: "";
   display: block;
-  height: var(--spectra-space-2, 0.4rem);
-  left: var(--spectra-space-2, 0.4rem);
+  height: var(--spectra-space-2, 0.5rem);
+  left: var(--spectra-space-2, 0.5rem);
   position: absolute;
-  top: var(--spectra-space-2, 0.4rem);
-  width: var(--spectra-space-2, 0.4rem);
+  top: var(--spectra-space-2, 0.5rem);
+  width: var(--spectra-space-2, 0.5rem);
 }
 
 .timeline .timeline-item .timeline-icon.icon-lg {
-  background: var(--spectra-color-primary, #5755d9);
-  line-height: var(--spectra-line-height, 1.2rem);
+  background: var(--spectra-color-primary, #18181b);
+  line-height: var(--spectra-line-height, 1.25rem);
 }
 
 .timeline .timeline-item .timeline-icon.icon-lg::before {

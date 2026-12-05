@@ -74,63 +74,63 @@
 }
 
 .m-1 {
-  margin: var(--spectra-space-1, 0.2rem) !important;
+  margin: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .mb-1 {
-  margin-bottom: var(--spectra-space-1, 0.2rem) !important;
+  margin-bottom: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .ml-1 {
-  margin-left: var(--spectra-space-1, 0.2rem) !important;
+  margin-left: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .mr-1 {
-  margin-right: var(--spectra-space-1, 0.2rem) !important;
+  margin-right: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .mt-1 {
-  margin-top: var(--spectra-space-1, 0.2rem) !important;
+  margin-top: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .mx-1 {
-  margin-left: var(--spectra-space-1, 0.2rem) !important;
-  margin-right: var(--spectra-space-1, 0.2rem) !important;
+  margin-left: var(--spectra-space-1, 0.25rem) !important;
+  margin-right: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .my-1 {
-  margin-bottom: var(--spectra-space-1, 0.2rem) !important;
-  margin-top: var(--spectra-space-1, 0.2rem) !important;
+  margin-bottom: var(--spectra-space-1, 0.25rem) !important;
+  margin-top: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .m-2 {
-  margin: var(--spectra-space-2, 0.4rem) !important;
+  margin: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .mb-2 {
-  margin-bottom: var(--spectra-space-2, 0.4rem) !important;
+  margin-bottom: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .ml-2 {
-  margin-left: var(--spectra-space-2, 0.4rem) !important;
+  margin-left: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .mr-2 {
-  margin-right: var(--spectra-space-2, 0.4rem) !important;
+  margin-right: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .mt-2 {
-  margin-top: var(--spectra-space-2, 0.4rem) !important;
+  margin-top: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .mx-2 {
-  margin-left: var(--spectra-space-2, 0.4rem) !important;
-  margin-right: var(--spectra-space-2, 0.4rem) !important;
+  margin-left: var(--spectra-space-2, 0.5rem) !important;
+  margin-right: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .my-2 {
-  margin-bottom: var(--spectra-space-2, 0.4rem) !important;
-  margin-top: var(--spectra-space-2, 0.4rem) !important;
+  margin-bottom: var(--spectra-space-2, 0.5rem) !important;
+  margin-top: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .p-0 {
@@ -164,61 +164,61 @@
 }
 
 .p-1 {
-  padding: var(--spectra-space-1, 0.2rem) !important;
+  padding: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .pb-1 {
-  padding-bottom: var(--spectra-space-1, 0.2rem) !important;
+  padding-bottom: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .pl-1 {
-  padding-left: var(--spectra-space-1, 0.2rem) !important;
+  padding-left: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .pr-1 {
-  padding-right: var(--spectra-space-1, 0.2rem) !important;
+  padding-right: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .pt-1 {
-  padding-top: var(--spectra-space-1, 0.2rem) !important;
+  padding-top: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .px-1 {
-  padding-left: var(--spectra-space-1, 0.2rem) !important;
-  padding-right: var(--spectra-space-1, 0.2rem) !important;
+  padding-left: var(--spectra-space-1, 0.25rem) !important;
+  padding-right: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .py-1 {
-  padding-bottom: var(--spectra-space-1, 0.2rem) !important;
-  padding-top: var(--spectra-space-1, 0.2rem) !important;
+  padding-bottom: var(--spectra-space-1, 0.25rem) !important;
+  padding-top: var(--spectra-space-1, 0.25rem) !important;
 }
 
 .p-2 {
-  padding: var(--spectra-space-2, 0.4rem) !important;
+  padding: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .pb-2 {
-  padding-bottom: var(--spectra-space-2, 0.4rem) !important;
+  padding-bottom: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .pl-2 {
-  padding-left: var(--spectra-space-2, 0.4rem) !important;
+  padding-left: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .pr-2 {
-  padding-right: var(--spectra-space-2, 0.4rem) !important;
+  padding-right: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .pt-2 {
-  padding-top: var(--spectra-space-2, 0.4rem) !important;
+  padding-top: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .px-2 {
-  padding-left: var(--spectra-space-2, 0.4rem) !important;
-  padding-right: var(--spectra-space-2, 0.4rem) !important;
+  padding-left: var(--spectra-space-2, 0.5rem) !important;
+  padding-right: var(--spectra-space-2, 0.5rem) !important;
 }
 
 .py-2 {
-  padding-bottom: var(--spectra-space-2, 0.4rem) !important;
-  padding-top: var(--spectra-space-2, 0.4rem) !important;
+  padding-bottom: var(--spectra-space-2, 0.5rem) !important;
+  padding-top: var(--spectra-space-2, 0.5rem) !important;
 }

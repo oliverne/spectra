@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -174,114 +174,10 @@ const fixtureCss = `
   #fixture > * { margin-bottom: 8px; }
 `;
 
-const styleProperties = [
-  "appearance",
-  "backgroundColor",
-  "backgroundClip",
-  "backgroundImage",
-  "backgroundPosition",
-  "backgroundRepeat",
-  "backgroundSize",
-  "borderBottomColor",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius",
-  "borderBottomStyle",
-  "borderBottomWidth",
-  "borderLeftColor",
-  "borderLeftStyle",
-  "borderLeftWidth",
-  "borderRadius",
-  "borderRightColor",
-  "borderRightStyle",
-  "borderRightWidth",
-  "borderTopColor",
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "borderTopStyle",
-  "borderTopWidth",
-  "boxShadow",
-  "color",
-  "cursor",
-  "display",
-  "flex",
-  "flexWrap",
-  "fontSize",
-  "fontWeight",
-  "height",
-  "left",
-  "lineHeight",
-  "margin",
-  "marginBottom",
-  "marginLeft",
-  "marginTop",
-  "maxWidth",
-  "minHeight",
-  "opacity",
-  "outlineStyle",
-  "padding",
-  "paddingBottom",
-  "paddingLeft",
-  "paddingRight",
-  "position",
-  "right",
-  "top",
-  "transform",
-  "transitionDuration",
-  "transitionProperty",
-  "verticalAlign",
-  "whiteSpace",
-  "width",
-  "zIndex",
-] as const;
-
-const pseudoProperties = [
-  "backgroundColor",
-  "borderColor",
-  "borderBottomWidth",
-  "borderLeftWidth",
-  "borderRadius",
-  "borderTopWidth",
-  "content",
-  "height",
-  "left",
-  "marginLeft",
-  "marginTop",
-  "position",
-  "top",
-  "transform",
-  "width",
-] as const;
-
-let legacyCss: string;
 let spectraCss: string;
 
-/*
- * WebKit reports rem-based computed values on single <select> controls against
- * the initial 16px root when :root declares custom properties. The rendered
- * control matches the 20px root, so the screenshot comparison remains exact;
- * only the reported computed values are skipped on WebKit.
- */
-const webkitSelectSelectors = new Set([
-  "#error-class",
-  "#select",
-  "#select-sm",
-  "#select-lg",
-  "#group-select",
-  "#input-group-select",
-  "#disabled-select",
-]);
-
-function comparableSelectors(browserName: string, selectors: string[]) {
-  return browserName === "webkit"
-    ? selectors.filter((selector) => !webkitSelectSelectors.has(selector))
-    : selectors;
-}
-
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
@@ -294,300 +190,36 @@ async function render(page: Page, css: string, additionalCss = "") {
   });
 }
 
-async function styles(page: Page, selectors: string[]) {
-  return page.evaluate(
-    ({ selectors, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of selectors) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        const values: Record<string, string> = {};
-        for (const property of properties) {
-          values[property] = style[property as keyof CSSStyleDeclaration] as string;
-        }
-        snapshot[selector] = values;
-      }
-      return snapshot;
-    },
-    { selectors, properties: styleProperties },
-  );
-}
+test("applies shadcn/ui-inspired form control sizes, borders, and states", async ({ page }) => {
+  await render(page, spectraCss);
 
-async function pseudoStyles(page: Page, selectors: string[]) {
-  return page.evaluate(
-    ({ selectors, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of selectors) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element, "::before");
-        const values: Record<string, string> = {};
-        for (const property of properties) {
-          values[property] = style[property as keyof CSSStyleDeclaration] as string;
-        }
-        snapshot[selector] = values;
-      }
-      return snapshot;
-    },
-    { selectors, properties: pseudoProperties },
-  );
-}
+  await expect(page.locator("#input")).toHaveCSS("height", "36px");
+  await expect(page.locator("#input")).toHaveCSS("border-radius", "8px");
+  await expect(page.locator("#input")).toHaveCSS("border-top-color", "rgb(228, 228, 231)");
+  await expect(page.locator("#input-sm")).toHaveCSS("height", "32px");
+  await expect(page.locator("#input-lg")).toHaveCSS("height", "40px");
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 1200 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
+  await page.locator("#input").focus();
+  await expect(page.locator("#input")).toHaveCSS("border-color", "rgb(24, 24, 27)");
 
-test("matches legacy form control styles and representative pixels", async ({
-  browser,
-  browserName,
-}) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-  const selectors = [
-    "#group",
-    "#fieldset",
-    "#legend",
-    "#label",
-    "#label-sm",
-    "#label-lg",
-    "#input",
-    "#input-sm",
-    "#input-lg",
-    "#input-inline",
-    "#input-file",
-    "#textarea",
-    "#hint",
-    "#success-input",
-    "#success-hint",
-    "#error-input",
-    "#error-hint",
-    "#success-class",
-    "#error-class",
-    "#select",
-    "#select-sm",
-    "#select-lg",
-    "#select-multiple",
-    "#select-multiple-option",
-    "#select-size",
-    "#icon-left",
-    "#icon-left-icon",
-    "#input-icon-left",
-    "#icon-right",
-    "#icon-right-icon",
-    "#input-icon-right",
-    "#horizontal",
-    "#horizontal-group",
-    "#inline",
-    "#inline-input",
-  ];
+  await page.locator("#pattern").fill("invalid");
+  await expect(page.locator("#pattern")).toHaveCSS("border-color", "rgb(220, 38, 38)");
 
-  expect(await styles(spectra, comparableSelectors(browserName, selectors))).toEqual(
-    await styles(legacy, comparableSelectors(browserName, selectors)),
-  );
+  await expect(page.locator("#disabled-input")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#readonly-input")).toHaveCSS("background-color", "rgb(250, 250, 250)");
 
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
-test("matches legacy check, radio, and switch states", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-  const selectors = [
-    "#checkbox",
-    "#checkbox-input",
-    "#checkbox-icon",
-    "#checkbox-checked",
-    "#checkbox-checked-input",
-    "#checkbox-checked-icon",
-    "#checkbox-indeterminate",
-    "#checkbox-indeterminate-icon",
-    "#checkbox-sm",
-    "#checkbox-sm-icon",
-    "#checkbox-lg",
-    "#checkbox-lg-icon",
-    "#radio",
-    "#radio-icon",
-    "#radio-checked",
-    "#radio-checked-icon",
-    "#switch",
-    "#switch-icon",
-    "#switch-checked",
-    "#switch-checked-icon",
-    "#error-checkbox-icon",
-    "#error-radio-icon",
-    "#error-switch-icon",
-    "#error-checkbox-indeterminate-icon",
-  ];
-
-  expect(await styles(spectra, selectors)).toEqual(await styles(legacy, selectors));
-  expect(
-    await pseudoStyles(spectra, [
-      "#checkbox-checked-icon",
-      "#checkbox-indeterminate-icon",
-      "#radio-checked-icon",
-      "#switch-icon",
-      "#switch-checked-icon",
-      "#error-checkbox-indeterminate-icon",
-    ]),
-  ).toEqual(
-    await pseudoStyles(legacy, [
-      "#checkbox-checked-icon",
-      "#checkbox-indeterminate-icon",
-      "#radio-checked-icon",
-      "#switch-icon",
-      "#switch-checked-icon",
-      "#error-checkbox-indeterminate-icon",
-    ]),
-  );
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
-test("matches legacy focus, pressed, disabled, readonly, and validation states", async ({
-  browser,
-  browserName,
-}) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  await Promise.all([legacy.locator("#input").focus(), spectra.locator("#input").focus()]);
-  expect(await styles(spectra, ["#input"])).toEqual(await styles(legacy, ["#input"]));
-  await expect(spectra.locator("#input")).toHaveCSS("border-color", "rgb(87, 85, 217)");
-
-  await Promise.all([
-    legacy.locator("#checkbox-checked-input").focus(),
-    spectra.locator("#checkbox-checked-input").focus(),
-  ]);
-  expect(await styles(spectra, ["#checkbox-checked-icon"])).toEqual(
-    await styles(legacy, ["#checkbox-checked-icon"]),
-  );
-
-  const checkboxBox = await spectra.locator("#checkbox-input").boundingBox();
-  const legacyCheckboxBox = await legacy.locator("#checkbox-input").boundingBox();
-  if (!checkboxBox || !legacyCheckboxBox) {
-    throw new Error("checkbox input is not hit-testable");
-  }
-  await Promise.all([
-    legacy.mouse.move(
-      legacyCheckboxBox.x + legacyCheckboxBox.width / 2,
-      legacyCheckboxBox.y + legacyCheckboxBox.height / 2,
-    ),
-    spectra.mouse.move(
-      checkboxBox.x + checkboxBox.width / 2,
-      checkboxBox.y + checkboxBox.height / 2,
-    ),
-  ]);
-  await Promise.all([legacy.mouse.down(), spectra.mouse.down()]);
-  expect(await styles(spectra, ["#checkbox-icon"])).toEqual(
-    await styles(legacy, ["#checkbox-icon"]),
-  );
-  await Promise.all([legacy.mouse.up(), spectra.mouse.up()]);
-
-  await Promise.all([
-    legacy.locator("#pattern").fill("invalid"),
-    spectra.locator("#pattern").fill("invalid"),
-  ]);
-  expect(await styles(spectra, ["#pattern", "#pattern-hint"])).toEqual(
-    await styles(legacy, ["#pattern", "#pattern-hint"]),
-  );
-  await expect(spectra.locator("#pattern")).toHaveCSS("border-color", "rgb(232, 86, 0)");
-  await Promise.all([legacy.locator("#pattern").focus(), spectra.locator("#pattern").focus()]);
-  expect(await styles(spectra, ["#pattern", "#pattern-hint"])).toEqual(
-    await styles(legacy, ["#pattern", "#pattern-hint"]),
-  );
-
-  expect(
-    await styles(
-      spectra,
-      comparableSelectors(browserName, [
-        "#disabled-input",
-        "#disabled-class-input",
-        "#disabled-select",
-        "#readonly-input",
-        "#disabled-checkbox-icon",
-        "#disabled-switch-icon",
-      ]),
-    ),
-  ).toEqual(
-    await styles(
-      legacy,
-      comparableSelectors(browserName, [
-        "#disabled-input",
-        "#disabled-class-input",
-        "#disabled-select",
-        "#readonly-input",
-        "#disabled-checkbox-icon",
-        "#disabled-switch-icon",
-      ]),
-    ),
-  );
-  await expect(spectra.locator("#disabled-input")).toHaveCSS(
+  await expect(page.locator("#checkbox-checked-icon")).toHaveCSS(
     "background-color",
-    "rgb(238, 240, 243)",
+    "rgb(24, 24, 27)",
   );
-  await expect(spectra.locator("#readonly-input")).toHaveCSS(
+  await expect(page.locator("#radio-checked-icon")).toHaveCSS(
     "background-color",
-    "rgb(247, 248, 249)",
+    "rgb(24, 24, 27)",
   );
-  await context.close();
-});
-
-test("matches legacy input groups", async ({ browser, browserName }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-  const selectors = [
-    "#input-group",
-    "#addon",
-    "#group-input",
-    "#group-btn",
-    "#input-group-sm",
-    "#addon-sm",
-    "#group-input-sm",
-    "#input-group-lg",
-    "#addon-lg",
-    "#group-input-lg",
-    "#input-group-select",
-    "#group-select",
-    "#input-group-borders",
-    "#group-first",
-    "#group-middle",
-    "#group-last",
-    "#input-group-inline",
-    "#group-inline-input",
-  ];
-
-  expect(await styles(spectra, comparableSelectors(browserName, selectors))).toEqual(
-    await styles(legacy, comparableSelectors(browserName, selectors)),
+  await expect(page.locator("#switch-checked-icon")).toHaveCSS(
+    "background-color",
+    "rgb(24, 24, 27)",
   );
-
-  await Promise.all([
-    legacy.locator("#group-middle").focus(),
-    spectra.locator("#group-middle").focus(),
-  ]);
-  expect(await styles(spectra, ["#group-middle"])).toEqual(await styles(legacy, ["#group-middle"]));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
 });
 
 test("supports global and nested control token overrides", async ({ page }) => {
@@ -597,8 +229,8 @@ test("supports global and nested control token overrides", async ({ page }) => {
     `
       :root {
         --spectra-color-primary: rgb(1 2 3);
-        --spectra-color-border-dark: rgb(4 5 6);
-        --spectra-color-text-subtle: rgb(7 8 9);
+        --spectra-color-border: rgb(4 5 6);
+        --spectra-color-text-muted: rgb(7 8 9);
         --spectra-color-focus-ring: rgb(10 11 12 / 30%);
         --spectra-color-success-surface: rgb(13 14 15);
         --spectra-color-error-surface: rgb(16 17 18);
@@ -606,8 +238,8 @@ test("supports global and nested control token overrides", async ({ page }) => {
         --spectra-control-padding-y: 3px;
       }
       .theme-a {
-        --spectra-color-border-dark: rgb(20 21 22);
-        --spectra-color-text-subtle: rgb(23 24 25);
+        --spectra-color-border: rgb(20 21 22);
+        --spectra-color-text-muted: rgb(23 24 25);
         --spectra-control-padding-x: 9px;
         --spectra-color-success-surface: rgb(26 27 28);
       }

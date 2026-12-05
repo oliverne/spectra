@@ -2,29 +2,30 @@
 .pagination {
   display: flex;
   list-style: none;
-  margin: var(--spectra-space-1, 0.2rem) 0;
-  padding: var(--spectra-space-1, 0.2rem) 0;
+  margin: var(--spectra-space-1, 0.25rem) 0;
+  padding: var(--spectra-space-1, 0.25rem) 0;
 }
 
 .pagination .page-item {
-  margin: var(--spectra-space-1, 0.2rem) 0.05rem;
+  margin: var(--spectra-space-1, 0.25rem) 0.125rem;
 }
 
 .pagination .page-item span {
   display: inline-block;
-  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-1, 0.2rem);
+  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-1, 0.25rem);
 }
 
 .pagination .page-item a {
-  border-radius: var(--spectra-border-radius, 0.1rem);
+  border-radius: var(--spectra-border-radius, 0.5rem);
   display: inline-block;
-  padding: var(--spectra-space-1, 0.2rem) var(--spectra-space-2, 0.4rem);
+  font-weight: 500;
+  padding: var(--spectra-space-1, 0.25rem) var(--spectra-space-2, 0.5rem);
   text-decoration: none;
 }
 
 .pagination .page-item a:focus,
 .pagination .page-item a:hover {
-  color: var(--spectra-color-primary, #5755d9);
+  color: var(--spectra-color-primary, #18181b);
 }
 
 .pagination .page-item.disabled a {
@@ -34,8 +35,8 @@
 }
 
 .pagination .page-item.active a {
-  background: var(--spectra-color-primary, #5755d9);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-primary, #18181b);
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .pagination .page-item.page-prev,

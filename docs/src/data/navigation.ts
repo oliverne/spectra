@@ -41,11 +41,7 @@ export function getNavGroups(lang: Locale): NavGroup[] {
       items: items.map((item) => ({
         label: item.title[lang],
         href: localizePath(`/docs/${cat}/${item.slug}/`, lang),
-        badge: item.bundles.includes("exp")
-          ? "Exp"
-          : item.bundles.includes("rtl")
-            ? "RTL"
-            : undefined,
+        badge: item.bundles.includes("rtl") ? "RTL" : undefined,
       })),
     });
   }
@@ -82,12 +78,6 @@ export function getSearchItems(lang: Locale): SearchItem[] {
       category: t.siteName,
       href: localizePath("/tokens/", lang),
       keywords: "css custom properties theme variables",
-    },
-    {
-      title: t.nav.icons,
-      category: t.siteName,
-      href: localizePath("/icons/", lang),
-      keywords: "pure css icons svg-free",
     },
   ];
 

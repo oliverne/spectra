@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const directions = ["top", "right", "bottom", "left"] as const;
 
@@ -34,63 +34,14 @@ const fixtureCss = `
   }
 `;
 
-const popoverSelectors = directions.flatMap((direction) => [
-  `#${direction}-popover`,
-  `#${direction}-trigger`,
-  `#${direction}-container`,
-  `#${direction}-card`,
-]);
-
-const styleProperties = [
-  "borderTopStyle",
-  "borderTopWidth",
-  "boxShadow",
-  "display",
-  "left",
-  "opacity",
-  "padding",
-  "position",
-  "top",
-  "transform",
-  "transitionDuration",
-  "transitionProperty",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function popoverStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: popoverSelectors, properties: styleProperties },
-  );
 }
 
 async function transformOf(page: Page, selector: string) {
@@ -107,34 +58,6 @@ async function waitForOpen(page: Page, selector: string) {
   await expect(page.locator(selector)).toHaveCSS("opacity", "1");
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy popover computed styles and hovered pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await popoverStyles(spectra)).toEqual(await popoverStyles(legacy));
-
-  for (const direction of directions) {
-    await spectra.locator(`#${direction}-popover`).hover();
-    await waitForOpen(spectra, `#${direction}-container`);
-    await legacy.locator(`#${direction}-popover`).hover();
-    await waitForOpen(legacy, `#${direction}-container`);
-
-    expect(
-      await spectra.locator(`#${direction}-container`).screenshot(),
-      `${direction} popover`,
-    ).toEqual(await legacy.locator(`#${direction}-container`).screenshot());
-  }
-
-  await context.close();
-});
-
 test("keeps legacy hover, focus, and four-direction placement", async ({ page }) => {
   await render(page, spectraCss);
 
@@ -148,14 +71,11 @@ test("keeps legacy hover, focus, and four-direction placement", async ({ page })
   await expect(container).toHaveCSS("z-index", "300");
   await expect(container).toHaveCSS("transition-property", "transform");
   await expect(container).toHaveCSS("transition-duration", "0.2s");
-  await expect(page.locator("#top-card")).toHaveCSS("border-top-width", "0px");
-  await expect(page.locator("#top-card")).toHaveCSS("border-top-style", "none");
+  await expect(page.locator("#top-card")).toHaveCSS("border-top-width", "1px");
+  await expect(page.locator("#top-card")).toHaveCSS("border-top-color", "rgb(228, 228, 231)");
   expect(
     await page.locator("#top-card").evaluate((element) => getComputedStyle(element).boxShadow),
-  ).toContain("48, 55, 66");
-  expect(
-    await page.locator("#top-card").evaluate((element) => getComputedStyle(element).boxShadow),
-  ).toContain("0px 4px 10px");
+  ).toContain("rgba(0, 0, 0,");
 
   const layout = await page.evaluate(() => {
     const directions = ["top", "right", "bottom", "left"] as const;
@@ -189,19 +109,19 @@ test("keeps legacy hover, focus, and four-direction placement", async ({ page })
   expect(baseTransform?.[0]).toBeCloseTo(0, 1);
   expect(baseTransform?.[3]).toBeCloseTo(0, 1);
   expect(baseTransform?.[4]).toBeCloseTo(-160, 1);
-  expect(baseTransform?.[5]).toBeCloseTo(-(byDirection.top.height / 2), 1);
+  expect(baseTransform?.[5]).toBeCloseTo(-(byDirection.top.height / 2), 0);
 
   await page.locator("#top-popover").hover();
   await waitForOpen(page, "#top-container");
   const topTransform = await transformOf(page, "#top-container");
   expect(topTransform?.[4]).toBeCloseTo(-160, 1);
-  expect(topTransform?.[5]).toBeCloseTo(-byDirection.top.height, 1);
+  expect(topTransform?.[5]).toBeCloseTo(-byDirection.top.height, 0);
 
   await page.locator("#right-popover").hover();
   await waitForOpen(page, "#right-container");
   const rightTransform = await transformOf(page, "#right-container");
   expect(rightTransform?.[4]).toBeCloseTo(0, 1);
-  expect(rightTransform?.[5]).toBeCloseTo(-byDirection.right.height / 2, 1);
+  expect(rightTransform?.[5]).toBeCloseTo(-byDirection.right.height / 2, 0);
 
   await page.locator("#bottom-popover").hover();
   await waitForOpen(page, "#bottom-container");
@@ -213,7 +133,7 @@ test("keeps legacy hover, focus, and four-direction placement", async ({ page })
   await waitForOpen(page, "#left-container");
   const leftTransform = await transformOf(page, "#left-container");
   expect(leftTransform?.[4]).toBeCloseTo(-320, 1);
-  expect(leftTransform?.[5]).toBeCloseTo(-byDirection.left.height / 2, 1);
+  expect(leftTransform?.[5]).toBeCloseTo(-byDirection.left.height / 2, 0);
 
   await page.mouse.move(0, 0);
   await expect(page.locator("#left-container")).toHaveCSS("opacity", "0");

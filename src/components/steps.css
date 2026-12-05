@@ -3,20 +3,20 @@
   display: flex;
   flex-wrap: nowrap;
   list-style: none;
-  margin: var(--spectra-space-1, 0.2rem) 0;
+  margin: var(--spectra-space-1, 0.25rem) 0;
   width: 100%;
 }
 
 .step .step-item {
   flex: 1 1 0;
   margin-top: 0;
-  min-height: var(--spectra-space-5, 1rem);
+  min-height: var(--spectra-space-5, 1.25rem);
   position: relative;
   text-align: center;
 }
 
 .step .step-item:not(:first-child)::before {
-  background: var(--spectra-color-primary, #5755d9);
+  background: var(--spectra-color-primary, #18181b);
   content: "";
   height: 2px;
   left: -50%;
@@ -26,40 +26,40 @@
 }
 
 .step .step-item a {
-  color: var(--spectra-color-primary, #5755d9);
+  color: var(--spectra-color-primary, #18181b);
   display: inline-block;
   padding: 20px 10px 0;
   text-decoration: none;
 }
 
 .step .step-item a::before {
-  background: var(--spectra-color-primary, #5755d9);
-  border: var(--spectra-border-width-lg, 0.1rem) solid var(--spectra-color-background, #fff);
+  background: var(--spectra-color-primary, #18181b);
+  border: var(--spectra-border-width-lg, 2px) solid var(--spectra-color-background, #ffffff);
   border-radius: 50%;
   content: "";
   display: block;
-  height: var(--spectra-space-3, 0.6rem);
+  height: var(--spectra-space-3, 0.75rem);
   left: 50%;
   position: absolute;
-  top: var(--spectra-space-1, 0.2rem);
+  top: var(--spectra-space-1, 0.25rem);
   transform: translateX(-50%);
-  width: var(--spectra-space-3, 0.6rem);
+  width: var(--spectra-space-3, 0.75rem);
   z-index: var(--spectra-z-index-active, 1);
 }
 
 .step .step-item.active a::before {
-  background: var(--spectra-color-background, #fff);
-  border: var(--spectra-border-width-lg, 0.1rem) solid var(--spectra-color-primary, #5755d9);
+  background: var(--spectra-color-background, #ffffff);
+  border: var(--spectra-border-width-lg, 2px) solid var(--spectra-color-primary, #18181b);
 }
 
 .step .step-item.active ~ .step-item::before {
-  background: var(--spectra-color-border, #dadee4);
+  background: var(--spectra-color-border, #e4e4e7);
 }
 
 .step .step-item.active ~ .step-item a {
-  color: var(--spectra-color-text-subtle, #bcc3ce);
+  color: var(--spectra-color-text-subtle, #a1a1aa);
 }
 
 .step .step-item.active ~ .step-item a::before {
-  background: var(--spectra-color-border, #dadee4);
+  background: var(--spectra-color-border, #e4e4e7);
 }

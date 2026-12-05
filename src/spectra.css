@@ -35,6 +35,10 @@
 @import "./components/tiles.css";
 @import "./components/toasts.css";
 @import "./components/tooltips.css";
+@import "./components/calendars.css";
+@import "./components/meters.css";
+@import "./components/progress.css";
+@import "./components/timelines.css";
 /* Utility classes keep the legacy src/spectre.scss order: animations, then src/_utilities.scss. */
 @import "./utilities/animations.css";
 @import "./utilities/colors.css";

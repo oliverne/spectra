@@ -13,15 +13,7 @@ interface Props {
 const { lang, item } = Astro.props;
 const t = ui[lang];
 
-const bundleNames = item.bundles.map((b) =>
-  b === "base"
-    ? "spectra.css"
-    : b === "exp"
-      ? "spectra-exp.css"
-      : b === "icons"
-        ? "spectra-icons.css"
-        : "spectra-rtl.css",
-);
+const bundleNames = item.bundles.map((b) => (b === "base" ? "spectra.css" : "spectra-rtl.css"));
 
 const headings = [
   { id: "examples", text: t.docs.examplesHeading },

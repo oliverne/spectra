@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -45,90 +45,15 @@ const fixtureCss = `
   .accordion-body { background: rgb(0 0 0 / 4%); }
 `;
 
-const accordionSelectors = [
-  "#radio-header-1",
-  "#radio-icon-1",
-  "#radio-body-1",
-  "#radio-header-2",
-  "#radio-icon-2",
-  "#radio-body-2",
-  "#check-header",
-  "#check-icon",
-  "#check-body",
-  "#details-header",
-  "#details-icon",
-  "#details-body",
-  "#details-open-header",
-  "#details-open-icon",
-  "#details-open-body",
-];
-
-const styleProperties = [
-  "display",
-  "marginBottom",
-  "maxHeight",
-  "overflow",
-  "padding",
-  "transform",
-  "transitionDuration",
-  "transitionProperty",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function accordionStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: accordionSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy accordion computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await accordionStyles(spectra)).toEqual(await accordionStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
 
 test("keeps legacy checked, toggle, and details behavior", async ({ page }) => {
   await render(page, spectraCss);
@@ -140,7 +65,7 @@ test("keeps legacy checked, toggle, and details behavior", async ({ page }) => {
   await expect(page.locator("#radio-icon-1")).toHaveCSS("transform", /matrix\(0, 1, -1, 0, 0, 0\)/);
   await expect(page.locator("#radio-body-1")).toHaveCSS("margin-bottom", "8px");
   await expect(page.locator("#radio-body-1")).toHaveCSS("overflow", "hidden");
-  await expect(page.locator("#radio-body-1")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#radio-body-1")).toHaveCSS("max-height", "800px");
   await expect(page.locator("#radio-body-1")).toHaveCSS("transition-property", "max-height");
   await expect(page.locator("#radio-body-1")).toHaveCSS("transition-duration", "0.25s");
 
@@ -148,14 +73,14 @@ test("keeps legacy checked, toggle, and details behavior", async ({ page }) => {
   await expect(page.locator("#radio-body-2")).toHaveCSS("max-height", "0px");
 
   await page.locator("#radio-header-2").click();
-  await expect(page.locator("#radio-body-2")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#radio-body-2")).toHaveCSS("max-height", "800px");
   await expect(page.locator("#radio-icon-2")).toHaveCSS("transform", /matrix\(0, 1, -1, 0, 0, 0\)/);
   await expect(page.locator("#radio-body-1")).toHaveCSS("max-height", "0px");
   await expect(page.locator("#radio-icon-1")).toHaveCSS("transform", "none");
 
   await expect(page.locator("#check-body")).toHaveCSS("max-height", "0px");
   await page.locator("#check-header").click();
-  await expect(page.locator("#check-body")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#check-body")).toHaveCSS("max-height", "800px");
   await expect(page.locator("#check-icon")).toHaveCSS("transform", /matrix\(0, 1, -1, 0, 0, 0\)/);
   await page.locator("#check-header").click();
   await expect(page.locator("#check-body")).toHaveCSS("max-height", "0px");
@@ -164,14 +89,14 @@ test("keeps legacy checked, toggle, and details behavior", async ({ page }) => {
   await expect(page.locator("#details-body")).toHaveCSS("max-height", "0px");
   await expect(page.locator("#details-icon")).toHaveCSS("transform", "none");
   await page.locator("#details-header").click();
-  await expect(page.locator("#details-body")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#details-body")).toHaveCSS("max-height", "800px");
   await expect(page.locator("#details-icon")).toHaveCSS("transform", /matrix\(0, 1, -1, 0, 0, 0\)/);
   await page.locator("#details-header").click();
   expect(
     await page.locator("#accordion-details").evaluate((element) => element.hasAttribute("open")),
   ).toBe(false);
 
-  await expect(page.locator("#details-open-body")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#details-open-body")).toHaveCSS("max-height", "800px");
   await expect(page.locator("#details-open-icon")).toHaveCSS(
     "transform",
     /matrix\(0, 1, -1, 0, 0, 0\)/,
@@ -217,7 +142,7 @@ test("supports global and nested accordion spacing overrides", async ({ page }) 
 
   await expect(page.locator("#global-header")).toHaveCSS("padding", "5px 9px");
   await expect(page.locator("#global-body")).toHaveCSS("margin-bottom", "9px");
-  await expect(page.locator("#global-body")).toHaveCSS("max-height", "1000px");
+  await expect(page.locator("#global-body")).toHaveCSS("max-height", "800px");
 
   await expect(page.locator("#a-header")).toHaveCSS("padding", "15px 25px");
   await expect(page.locator("#a-body")).toHaveCSS("margin-bottom", "25px");
@@ -243,7 +168,7 @@ test("preserves a later external override", async ({ page }) => {
   await expect(page.locator("#radio-header-1")).toHaveCSS("padding", "1px 2px");
   await expect(page.locator("#radio-body-1")).toHaveCSS("margin-bottom", "3px");
   await expect(page.locator("#radio-body-1")).toHaveCSS("background-color", "rgb(7, 8, 9)");
-  await expect(page.locator("#radio-body-1")).toHaveCSS("max-height", "60px");
+  await expect(page.locator("#radio-body-1")).toHaveCSS("max-height", "48px");
   await expect(page.locator("#radio-icon-1")).toHaveCSS(
     "transform",
     /matrix\(-1, 0, 0, -1, 0, 0\)/,

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -34,128 +34,46 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 640px; }
 `;
 
-const typographySelectors = [
-  "#h1",
-  "#h2",
-  "#h3",
-  "#h4",
-  "#h5",
-  "#h6",
-  "#h1-class",
-  "#p",
-  "#a",
-  "#ins",
-  "#u",
-  "#abbr",
-  "#kbd",
-  "#mark",
-  "#blockquote",
-  "#blockquote-p",
-  "#ul",
-  "#ul-li",
-  "#ul-ul",
-  "#ol",
-  "#ol-ol",
-  "#dl",
-  "#dt",
-  "#dd",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function typographyStyles(page: Page) {
-  return page.evaluate((selectors) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of selectors) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        backgroundColor: style.backgroundColor,
-        borderBottom: style.borderBottom,
-        borderRadius: style.borderRadius,
-        color: style.color,
-        cursor: style.cursor,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        lineHeight: style.lineHeight,
-        listStyle: style.listStyle,
-        listStyleType: style.listStyleType,
-        margin: style.margin,
-        marginBottom: style.marginBottom,
-        marginLeft: style.marginLeft,
-        marginTop: style.marginTop,
-        padding: style.padding,
-        textDecoration: style.textDecoration,
-      };
-    }
-    return snapshot;
-  }, typographySelectors);
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy typography computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await typographyStyles(spectra)).toEqual(await typographyStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy heading sizes, emphasis, and list defaults", async ({ page }) => {
   await render(page, spectraCss);
 
-  await expect(page.locator("#h1")).toHaveCSS("font-size", "40px");
-  await expect(page.locator("#h2")).toHaveCSS("font-size", "32px");
-  await expect(page.locator("#h3")).toHaveCSS("font-size", "28px");
-  await expect(page.locator("#h4")).toHaveCSS("font-size", "24px");
-  await expect(page.locator("#h5")).toHaveCSS("font-size", "20px");
+  await expect(page.locator("#h1")).toHaveCSS("font-size", "36px");
+  await expect(page.locator("#h2")).toHaveCSS("font-size", "30px");
+  await expect(page.locator("#h3")).toHaveCSS("font-size", "24px");
+  await expect(page.locator("#h4")).toHaveCSS("font-size", "20px");
+  await expect(page.locator("#h5")).toHaveCSS("font-size", "18px");
   await expect(page.locator("#h6")).toHaveCSS("font-size", "16px");
-  await expect(page.locator("#h1")).toHaveCSS("font-weight", "500");
-  await expect(page.locator("#h1")).toHaveCSS("line-height", "48px");
-  await expect(page.locator("#h1-class")).toHaveCSS("font-weight", "500");
-  await expect(page.locator("#p")).toHaveCSS("margin-bottom", "24px");
+  await expect(page.locator("#h1")).toHaveCSS("font-weight", "700");
+  const h1LineHeight = await page
+    .locator("#h1")
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).lineHeight));
+  expect(h1LineHeight).toBeCloseTo(41.4, 2);
+  await expect(page.locator("#h1-class")).toHaveCSS("font-weight", "700");
+  await expect(page.locator("#p")).toHaveCSS("margin-bottom", "20px");
   await expect(page.locator("#abbr")).toHaveCSS("cursor", "help");
   await expect(page.locator("#abbr")).toHaveCSS("border-bottom-style", "dotted");
-  await expect(page.locator("#kbd")).toHaveCSS("background-color", "rgb(48, 55, 66)");
-  await expect(page.locator("#kbd")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(page.locator("#mark")).toHaveCSS("background-color", "rgb(255, 233, 179)");
-  await expect(page.locator("#mark")).toHaveCSS("border-bottom-color", "rgb(255, 211, 103)");
+  await expect(page.locator("#kbd")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#kbd")).toHaveCSS("color", "rgb(113, 113, 122)");
+  await expect(page.locator("#mark")).toHaveCSS("background-color", "rgb(254, 249, 195)");
+  await expect(page.locator("#mark")).toHaveCSS("border-bottom-color", "rgb(253, 224, 71)");
   await expect(page.locator("#blockquote")).toHaveCSS("border-left-width", "2px");
-  await expect(page.locator("#blockquote")).toHaveCSS("border-left-color", "rgb(218, 222, 228)");
+  await expect(page.locator("#blockquote")).toHaveCSS("border-left-color", "rgb(228, 228, 231)");
   await expect(page.locator("#blockquote-p")).toHaveCSS("margin-bottom", "0px");
   await expect(page.locator("#ul")).toHaveCSS("list-style-type", "disc");
   await expect(page.locator("#ul-ul")).toHaveCSS("list-style-type", "circle");
   await expect(page.locator("#ol")).toHaveCSS("list-style-type", "decimal");
   await expect(page.locator("#ol-ol")).toHaveCSS("list-style-type", "lower-alpha");
-  await expect(page.locator("#dt")).toHaveCSS("font-weight", "700");
+  await expect(page.locator("#dt")).toHaveCSS("font-weight", "600");
 });
 
 test("supports global and nested typography token overrides", async ({ page }) => {
@@ -201,7 +119,7 @@ test("preserves a later external override", async ({ page }) => {
     `,
   );
 
-  await expect(page.locator("#h1-class")).toHaveCSS("font-size", "60px");
+  await expect(page.locator("#h1-class")).toHaveCSS("font-size", "48px");
   await expect(page.locator("#p")).toHaveCSS("margin-bottom", "5px");
   await expect(page.locator("#kbd")).toHaveCSS("background-color", "rgb(11, 12, 13)");
   await expect(page.locator("#kbd")).toHaveCSS("color", "rgb(14, 15, 16)");

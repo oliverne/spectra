@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -27,80 +27,15 @@ const fixtureCss = `
   #fixture #centered, #fixture #centered .tile-content { min-width: 0; }
 `;
 
-const tileSelectors = [
-  "#tile",
-  "#icon",
-  "#content",
-  "#title",
-  "#subtitle",
-  "#action",
-  "#centered",
-  "#centered-content",
-  "#centered-title",
-  "#centered-subtitle",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function tileStyles(page: Page, selectors = tileSelectors) {
-  return page.evaluate((targets) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of targets) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        alignContent: style.alignContent,
-        alignItems: style.alignItems,
-        display: style.display,
-        flex: style.flex,
-        lineHeight: style.lineHeight,
-        marginBottom: style.marginBottom,
-        overflow: style.overflow,
-        padding: style.padding,
-        textOverflow: style.textOverflow,
-        whiteSpace: style.whiteSpace,
-      };
-    }
-    return snapshot;
-  }, selectors);
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy tile computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await tileStyles(spectra)).toEqual(await tileStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
 
 test("keeps legacy tile content spacing and centering", async ({ page }) => {
   await render(page, spectraCss);
@@ -112,8 +47,8 @@ test("keeps legacy tile content spacing and centering", async ({ page }) => {
   await expect(page.locator("#action")).toHaveCSS("flex", "0 0 auto");
   await expect(page.locator("#content")).toHaveCSS("flex", "1 1 auto");
   await expect(page.locator("#content")).toHaveCSS("padding", "0px 8px");
-  await expect(page.locator("#title")).toHaveCSS("line-height", "24px");
-  await expect(page.locator("#subtitle")).toHaveCSS("line-height", "24px");
+  await expect(page.locator("#title")).toHaveCSS("line-height", "20px");
+  await expect(page.locator("#subtitle")).toHaveCSS("line-height", "20px");
 
   await expect(page.locator("#centered")).toHaveCSS("align-items", "center");
   await expect(page.locator("#centered-content")).toHaveCSS("overflow", "hidden");
@@ -155,13 +90,13 @@ test("supports global and nested tile token overrides", async ({ page }) => {
 
   await expect(page.locator("#global-content")).toHaveCSS("padding-left", "11px");
   await expect(page.locator("#global-content")).toHaveCSS("padding-right", "0px");
-  await expect(page.locator("#global-title")).toHaveCSS("line-height", "60px");
+  await expect(page.locator("#global-title")).toHaveCSS("line-height", "48px");
 
   await expect(page.locator("#a-content")).toHaveCSS("padding-left", "15px");
-  await expect(page.locator("#a-title")).toHaveCSS("line-height", "80px");
+  await expect(page.locator("#a-title")).toHaveCSS("line-height", "64px");
 
   await expect(page.locator("#after-content")).toHaveCSS("padding-left", "11px");
-  await expect(page.locator("#after-title")).toHaveCSS("line-height", "60px");
+  await expect(page.locator("#after-title")).toHaveCSS("line-height", "48px");
 });
 
 test("preserves a later external override", async ({ page }) => {

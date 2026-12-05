@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -16,117 +16,14 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 720px; }
 `;
 
-const stepSelectors = [
-  "#step",
-  "#step-1",
-  "#step-2",
-  "#step-3",
-  "#step-4",
-  "#step-link-1",
-  "#step-link-2",
-  "#step-link-3",
-  "#step-link-4",
-];
-
-const styleProperties = [
-  "color",
-  "display",
-  "flexBasis",
-  "flexGrow",
-  "flexShrink",
-  "flexWrap",
-  "fontWeight",
-  "listStyleType",
-  "margin",
-  "marginTop",
-  "minHeight",
-  "padding",
-  "position",
-  "textAlign",
-  "textDecorationLine",
-  "width",
-];
-
-const pseudoTargets = [
-  { key: "step-2-before", selector: "#step-2", pseudo: "::before" },
-  { key: "step-link-1-before", selector: "#step-link-1", pseudo: "::before" },
-  { key: "step-link-2-before", selector: "#step-link-2", pseudo: "::before" },
-  { key: "step-3-before", selector: "#step-3", pseudo: "::before" },
-  { key: "step-link-3-before", selector: "#step-link-3", pseudo: "::before" },
-  { key: "step-link-4-before", selector: "#step-link-4", pseudo: "::before" },
-];
-
-const pseudoProperties = [
-  "backgroundColor",
-  "borderBottomWidth",
-  "borderRadius",
-  "borderTopColor",
-  "borderTopWidth",
-  "content",
-  "display",
-  "height",
-  "left",
-  "position",
-  "top",
-  "transform",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function stepStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: stepSelectors, properties: styleProperties },
-  );
-}
-
-async function pseudoStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const { key, selector, pseudo } of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[key] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element, pseudo);
-        snapshot[key] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: pseudoTargets, properties: pseudoProperties },
-  );
 }
 
 async function pseudoStyle(
@@ -159,28 +56,6 @@ async function pseudoStyle(
   );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy step computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await stepStyles(spectra)).toEqual(await stepStyles(legacy));
-  expect(await pseudoStyles(spectra)).toEqual(await pseudoStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy step connectors, active marker, and following states", async ({ page }) => {
   await render(page, spectraCss);
 
@@ -197,7 +72,7 @@ test("keeps legacy step connectors, active marker, and following states", async 
 
   const connector = await pseudoStyle(page, "#step-2", "::before");
   expect(connector).toMatchObject({
-    backgroundColor: "rgb(87, 85, 217)",
+    backgroundColor: "rgb(24, 24, 27)",
     content: '""',
     height: "2px",
     position: "absolute",
@@ -216,14 +91,14 @@ test("keeps legacy step connectors, active marker, and following states", async 
   expect(connectorGeometry.left).toBeCloseTo(-connectorGeometry.itemWidth / 2, 1);
   expect(connectorGeometry.width).toBeCloseTo(connectorGeometry.itemWidth, 1);
 
-  await expect(page.locator("#step-link-2")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#step-link-2")).toHaveCSS("color", "rgb(24, 24, 27)");
   await expect(page.locator("#step-link-2")).toHaveCSS("display", "inline-block");
   await expect(page.locator("#step-link-2")).toHaveCSS("padding", "20px 10px 0px");
   await expect(page.locator("#step-link-2")).toHaveCSS("text-decoration-line", "none");
 
   const marker = await pseudoStyle(page, "#step-link-1", "::before");
   expect(marker).toMatchObject({
-    backgroundColor: "rgb(87, 85, 217)",
+    backgroundColor: "rgb(24, 24, 27)",
     borderTopColor: "rgb(255, 255, 255)",
     borderTopWidth: "2px",
     content: '""',
@@ -250,20 +125,20 @@ test("keeps legacy step connectors, active marker, and following states", async 
   const activeMarker = await pseudoStyle(page, "#step-link-2", "::before");
   expect(activeMarker).toMatchObject({
     backgroundColor: "rgb(255, 255, 255)",
-    borderTopColor: "rgb(87, 85, 217)",
+    borderTopColor: "rgb(24, 24, 27)",
     borderTopWidth: "2px",
   });
 
-  await expect(page.locator("#step-link-3")).toHaveCSS("color", "rgb(188, 195, 206)");
-  await expect(page.locator("#step-link-4")).toHaveCSS("color", "rgb(188, 195, 206)");
+  await expect(page.locator("#step-link-3")).toHaveCSS("color", "rgb(161, 161, 170)");
+  await expect(page.locator("#step-link-4")).toHaveCSS("color", "rgb(161, 161, 170)");
   expect(await pseudoStyle(page, "#step-3", "::before")).toMatchObject({
-    backgroundColor: "rgb(218, 222, 228)",
+    backgroundColor: "rgb(228, 228, 231)",
   });
   expect(await pseudoStyle(page, "#step-link-3", "::before")).toMatchObject({
-    backgroundColor: "rgb(218, 222, 228)",
+    backgroundColor: "rgb(228, 228, 231)",
   });
   expect(await pseudoStyle(page, "#step-link-1", "::before")).toMatchObject({
-    backgroundColor: "rgb(87, 85, 217)",
+    backgroundColor: "rgb(24, 24, 27)",
   });
 });
 

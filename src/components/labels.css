@@ -1,42 +1,44 @@
 /* Labels */
 .label {
-  background: var(--spectra-color-background-muted, #eef0f3);
-  border-radius: var(--spectra-border-radius, 0.1rem);
-  color: var(--spectra-color-text-soft, #455060);
+  background: var(--spectra-color-background-muted, #f4f4f5);
+  border-radius: var(--spectra-border-radius, 0.5rem);
+  color: var(--spectra-color-text-soft, #27272a);
   display: inline-block;
+  font-size: var(--spectra-font-size-sm, 0.75rem);
+  font-weight: 500;
   line-height: 1.25;
-  padding: var(--spectra-space-half, 0.1rem) var(--spectra-space-1, 0.2rem);
+  padding: var(--spectra-space-half, 0.125rem) var(--spectra-space-2, 0.5rem);
 }
 
 /* Label rounded */
 .label.label-rounded {
-  border-radius: 5rem;
-  padding-left: var(--spectra-space-2, 0.4rem);
-  padding-right: var(--spectra-space-2, 0.4rem);
+  border-radius: 9999px;
+  padding-left: var(--spectra-space-2, 0.5rem);
+  padding-right: var(--spectra-space-2, 0.5rem);
 }
 
 /* Label colors */
 .label.label-primary {
-  background: var(--spectra-color-primary, #5755d9);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-primary, #18181b);
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .label.label-secondary {
-  background: var(--spectra-color-secondary, #f1f1fc);
-  color: var(--spectra-color-primary, #5755d9);
+  background: var(--spectra-color-secondary, #f4f4f5);
+  color: var(--spectra-color-primary, #18181b);
 }
 
 .label.label-success {
-  background: var(--spectra-color-success, #32b643);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-success, #16a34a);
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .label.label-warning {
-  background: var(--spectra-color-warning, #ffb700);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-warning, #d97706);
+  color: var(--spectra-color-on-accent, #fafafa);
 }
 
 .label.label-error {
-  background: var(--spectra-color-error, #e85600);
-  color: var(--spectra-color-on-accent, #fff);
+  background: var(--spectra-color-error, #dc2626);
+  color: var(--spectra-color-on-accent, #fafafa);
 }

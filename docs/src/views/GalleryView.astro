@@ -16,7 +16,7 @@ const blocks = [
   {
     title: isKo ? "인증 및 워크스페이스 폼" : "Sign-in & Workspace Form",
     href: localizePath("/docs/elements/forms/", lang),
-    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    bundles: ["base"] as ("base" | "rtl")[],
     minHeight: 330,
     html: `<div class="card">
   <div class="card-header">
@@ -47,7 +47,7 @@ const blocks = [
   {
     title: isKo ? "팀 로스터 및 배지" : "Team Roster & Presence",
     href: localizePath("/docs/components/tiles/", lang),
-    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    bundles: ["base"] as ("base" | "rtl")[],
     minHeight: 330,
     html: `<div class="panel" style="height:290px;">
   <div class="panel-header"><div class="panel-title h6">Contributors</div></div>
@@ -76,26 +76,26 @@ const blocks = [
   {
     title: isKo ? "배포 상태 및 메트릭" : "Deployment Metrics & Toasts",
     href: localizePath("/docs/components/toasts/", lang),
-    bundles: ["base", "exp"] as ("base" | "exp" | "icons")[],
+    bundles: ["base"] as ("base" | "rtl")[],
     minHeight: 310,
     html: `<div style="display:grid;gap:.85rem;">
-  <div class="toast toast-success"><button class="btn btn-clear float-right"></button>All 633 visual parity tests passed.</div>
+  <div class="toast toast-success"><button class="btn btn-clear float-right"></button>All visual parity tests passed.</div>
   <div class="card" style="padding:.85rem;">
     <div style="display:flex;justify-content:space-between;margin-bottom:.35rem;">
-      <strong>Core Bundle Budget</strong><span class="text-gray">12.0 / 15 kB</span>
+      <strong>Core Bundle Budget</strong><span class="text-gray">12.8 / 15 kB</span>
     </div>
     <div class="bar bar-sm" style="margin-bottom:.75rem;"><div class="bar-item" style="width:80%;"></div></div>
     <div style="display:flex;justify-content:space-between;margin-bottom:.35rem;">
-      <strong>Range Slider</strong><span class="text-gray">65%</span>
+      <strong>Progress</strong><span class="text-gray">65%</span>
     </div>
-    <input class="slider" type="range" min="0" max="100" value="65" />
+    <progress class="progress" value="65" max="100"></progress>
   </div>
 </div>`,
   },
   {
     title: isKo ? "워크플로우 스텝 & 아코디언" : "Workflow Steps & Accordions",
     href: localizePath("/docs/components/accordions/", lang),
-    bundles: ["base", "icons"] as ("base" | "exp" | "icons")[],
+    bundles: ["base"] as ("base" | "rtl")[],
     minHeight: 310,
     html: `<div style="display:grid;gap:1rem;">
   <ul class="step">
@@ -104,11 +104,11 @@ const blocks = [
     <li class="step-item"><a href="#3">Ship</a></li>
   </ul>
   <details class="accordion" open>
-    <summary class="accordion-header"><i class="icon icon-arrow-right mr-1"></i> Zero JS Interactions</summary>
-    <div class="accordion-body"><p>Tabs, accordions, modals, and filters work with pure CSS.</p></div>
+    <summary class="accordion-header">▸ Zero JS Interactions</summary>
+    <div class="accordion-body"><p>Tabs, accordions, and modals work with pure CSS.</p></div>
   </details>
   <details class="accordion">
-    <summary class="accordion-header"><i class="icon icon-arrow-right mr-1"></i> Token Overrides</summary>
+    <summary class="accordion-header">▸ Token Overrides</summary>
     <div class="accordion-body"><p>Switch presets above to see every widget update instantly.</p></div>
   </details>
 </div>`,

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -29,106 +29,21 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 24px; justify-items: start; padding: 12px; width: 640px; }
 `;
 
-const menuSelectors = [
-  "#menu",
-  "#menu-item-1",
-  "#link-1",
-  "#menu-item-active",
-  "#link-active",
-  "#menu-badge",
-  "#menu-label",
-  "#menu-item-check",
-  "#menu-check",
-  "#menu-item-4",
-  "#link-4",
-  "#menu-nav",
-  "#nav-menu-item",
-  "#nav-menu-link",
-];
-
-const styleProperties = [
-  "alignItems",
-  "backgroundColor",
-  "borderRadius",
-  "boxShadow",
-  "color",
-  "display",
-  "height",
-  "listStyleType",
-  "margin",
-  "marginRight",
-  "marginTop",
-  "minWidth",
-  "padding",
-  "position",
-  "right",
-  "textDecorationLine",
-  "top",
-  "transform",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function menuStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: menuSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy menu computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await menuStyles(spectra)).toEqual(await menuStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy menu panel, item links, badges, and form controls", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#menu")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-  await expect(page.locator("#menu")).toHaveCSS("border-radius", "2px");
+  await expect(page.locator("#menu")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("#menu")).toHaveCSS("list-style-type", "none");
   await expect(page.locator("#menu")).toHaveCSS("margin", "0px");
   await expect(page.locator("#menu")).toHaveCSS("min-width", "180px");
@@ -137,7 +52,7 @@ test("keeps legacy menu panel, item links, badges, and form controls", async ({ 
   await expect(page.locator("#menu")).toHaveCSS("z-index", "300");
   expect(
     await page.locator("#menu").evaluate((element) => getComputedStyle(element).boxShadow),
-  ).toContain("48, 55, 66");
+  ).toContain("rgba(0, 0, 0,");
 
   await expect(page.locator("#menu-nav")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(page.locator("#menu-nav")).toHaveCSS("box-shadow", "none");
@@ -147,23 +62,23 @@ test("keeps legacy menu panel, item links, badges, and form controls", async ({ 
   await expect(page.locator("#menu-item-1")).toHaveCSS("position", "relative");
   await expect(page.locator("#menu-item-1")).toHaveCSS("text-decoration-line", "none");
 
-  await expect(page.locator("#link-1")).toHaveCSS("border-radius", "2px");
-  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(59, 67, 81)");
+  await expect(page.locator("#link-1")).toHaveCSS("border-radius", "6px");
+  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(9, 9, 11)");
   await expect(page.locator("#link-1")).toHaveCSS("display", "block");
   await expect(page.locator("#link-1")).toHaveCSS("margin", "0px -8px");
   await expect(page.locator("#link-1")).toHaveCSS("padding", "4px 8px");
   await expect(page.locator("#link-1")).toHaveCSS("text-decoration-line", "none");
 
-  await expect(page.locator("#link-active")).toHaveCSS("background-color", "rgb(241, 241, 252)");
-  await expect(page.locator("#link-active")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#link-active")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#link-active")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await page.locator("#link-1").hover();
-  await expect(page.locator("#link-1")).toHaveCSS("background-color", "rgb(241, 241, 252)");
-  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#link-1")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#link-1")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await page.locator("#link-4").focus();
-  await expect(page.locator("#link-4")).toHaveCSS("background-color", "rgb(241, 241, 252)");
-  await expect(page.locator("#link-4")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#link-4")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#link-4")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await expect(page.locator("#menu-check")).toHaveCSS("margin", "2px 0px");
   await expect(page.locator("#menu-item-check")).toHaveCSS("margin-top", "4px");
@@ -242,7 +157,7 @@ test("supports global and nested menu token overrides", async ({ page }) => {
   expect(
     await page.locator("#global").evaluate((element) => getComputedStyle(element).boxShadow),
   ).toContain("rgb(10, 11, 12)");
-  await expect(page.locator("#global-link")).toHaveCSS("border-radius", "7px");
+  await expect(page.locator("#global-link")).toHaveCSS("border-radius", "5px");
   await expect(page.locator("#global-link")).toHaveCSS("margin", "0px -9px");
   await expect(page.locator("#global-link")).toHaveCSS("padding", "5px 9px");
   await expect(page.locator("#global-check")).toHaveCSS("margin", "2px 0px");

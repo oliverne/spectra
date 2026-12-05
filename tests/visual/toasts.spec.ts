@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -21,94 +21,15 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 12px; padding: 12px; width: 720px; }
 `;
 
-const toastSelectors = [
-  "#toast",
-  "#toast-clear",
-  "#toast-title",
-  "#toast-text",
-  "#toast-link",
-  "#toast-last",
-  "#toast-plain",
-  "#toast-primary",
-  "#toast-success",
-  "#toast-warning",
-  "#toast-error",
-];
-
-const styleProperties = [
-  "backgroundColor",
-  "borderBottomColor",
-  "borderBottomLeftRadius",
-  "borderBottomRightRadius",
-  "borderBottomStyle",
-  "borderBottomWidth",
-  "borderTopColor",
-  "borderTopLeftRadius",
-  "borderTopRightRadius",
-  "borderTopStyle",
-  "borderTopWidth",
-  "color",
-  "display",
-  "margin",
-  "marginBottom",
-  "opacity",
-  "padding",
-  "textDecorationLine",
-  "width",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function toastStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: toastSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy toast computed styles and pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await toastStyles(spectra)).toEqual(await toastStyles(legacy));
-  expect(await spectra.locator("#fixture").screenshot()).toEqual(
-    await legacy.locator("#fixture").screenshot(),
-  );
-  await context.close();
-});
 
 test("keeps legacy variants, links, clear button, and last paragraph behavior", async ({
   page,
@@ -116,36 +37,24 @@ test("keeps legacy variants, links, clear button, and last paragraph behavior", 
   await render(page, spectraCss);
 
   await expect(page.locator("#toast")).toHaveCSS("display", "block");
-  await expect(page.locator("#toast")).toHaveCSS("padding", "8px");
+  await expect(page.locator("#toast")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#toast")).toHaveCSS("border-top-width", "1px");
   await expect(page.locator("#toast")).toHaveCSS("border-top-style", "solid");
-  await expect(page.locator("#toast")).toHaveCSS("border-top-color", "rgb(48, 55, 66)");
-  await expect(page.locator("#toast")).toHaveCSS("border-radius", "2px");
-  await expect(page.locator("#toast")).toHaveCSS("background-color", "rgba(48, 55, 66, 0.95)");
-  await expect(page.locator("#toast")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#toast")).toHaveCSS("border-top-color", "rgb(9, 9, 11)");
+  await expect(page.locator("#toast")).toHaveCSS("border-radius", "12px");
+  await expect(page.locator("#toast")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#toast")).toHaveCSS("color", "rgb(250, 250, 250)");
 
-  await expect(page.locator("#toast-primary")).toHaveCSS(
-    "background-color",
-    "rgba(87, 85, 217, 0.95)",
-  );
-  await expect(page.locator("#toast-primary")).toHaveCSS("border-top-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#toast-success")).toHaveCSS(
-    "background-color",
-    "rgba(50, 182, 67, 0.95)",
-  );
-  await expect(page.locator("#toast-success")).toHaveCSS("border-top-color", "rgb(50, 182, 67)");
-  await expect(page.locator("#toast-warning")).toHaveCSS(
-    "background-color",
-    "rgba(255, 183, 0, 0.95)",
-  );
-  await expect(page.locator("#toast-warning")).toHaveCSS("border-top-color", "rgb(255, 183, 0)");
-  await expect(page.locator("#toast-error")).toHaveCSS(
-    "background-color",
-    "rgba(232, 86, 0, 0.95)",
-  );
-  await expect(page.locator("#toast-error")).toHaveCSS("border-top-color", "rgb(232, 86, 0)");
+  await expect(page.locator("#toast-primary")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#toast-primary")).toHaveCSS("border-top-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#toast-success")).toHaveCSS("background-color", "rgb(22, 163, 74)");
+  await expect(page.locator("#toast-success")).toHaveCSS("border-top-color", "rgb(22, 163, 74)");
+  await expect(page.locator("#toast-warning")).toHaveCSS("background-color", "rgb(217, 119, 6)");
+  await expect(page.locator("#toast-warning")).toHaveCSS("border-top-color", "rgb(217, 119, 6)");
+  await expect(page.locator("#toast-error")).toHaveCSS("background-color", "rgb(220, 38, 38)");
+  await expect(page.locator("#toast-error")).toHaveCSS("border-top-color", "rgb(220, 38, 38)");
 
-  await expect(page.locator("#toast-link")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#toast-link")).toHaveCSS("color", "rgb(250, 250, 250)");
   await expect(page.locator("#toast-link")).toHaveCSS("text-decoration-line", "underline");
   await page.locator("#toast-link").hover();
   await expect(page.locator("#toast-link")).toHaveCSS("opacity", "0.75");
@@ -185,6 +94,7 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
       }
       .theme-a {
         --spectra-border-radius: 13px;
+        --spectra-border-radius-lg: 15px;
         --spectra-color-dark: rgb(41 42 43);
         --spectra-color-error: rgb(44 45 46);
         --spectra-color-on-accent: rgb(47 48 49);
@@ -216,15 +126,15 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
 
   await expect(page.locator("#global")).toHaveCSS("background-color", "rgba(20, 21, 22, 0.5)");
   await expect(page.locator("#global")).toHaveCSS("border-top-color", "rgb(1, 2, 3)");
-  await expect(page.locator("#global")).toHaveCSS("border-radius", "7px");
-  await expect(page.locator("#global")).toHaveCSS("padding", "5px");
+  await expect(page.locator("#global")).toHaveCSS("border-radius", "11px");
+  await expect(page.locator("#global")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#global")).toHaveCSS("color", "rgb(7, 8, 9)");
   await expect(page.locator("#global-link")).toHaveCSS("color", "rgb(7, 8, 9)");
 
   await expect(page.locator("#a")).toHaveCSS("background-color", "rgba(60, 61, 62, 0.4)");
   await expect(page.locator("#a")).toHaveCSS("border-top-color", "rgb(41, 42, 43)");
-  await expect(page.locator("#a")).toHaveCSS("border-radius", "13px");
-  await expect(page.locator("#a")).toHaveCSS("padding", "25px");
+  await expect(page.locator("#a")).toHaveCSS("border-radius", "15px");
+  await expect(page.locator("#a")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#a")).toHaveCSS("color", "rgb(47, 48, 49)");
   await expect(page.locator("#a-link")).toHaveCSS("color", "rgb(47, 48, 49)");
   await expect(page.locator("#a-primary")).toHaveCSS("background-color", "rgba(66, 67, 68, 0.6)");
@@ -234,8 +144,8 @@ test("binds toast colors and spacing to global and nested tokens", async ({ page
 
   await expect(page.locator("#after")).toHaveCSS("background-color", "rgba(20, 21, 22, 0.5)");
   await expect(page.locator("#after")).toHaveCSS("border-top-color", "rgb(1, 2, 3)");
-  await expect(page.locator("#after")).toHaveCSS("border-radius", "7px");
-  await expect(page.locator("#after")).toHaveCSS("padding", "5px");
+  await expect(page.locator("#after")).toHaveCSS("border-radius", "11px");
+  await expect(page.locator("#after")).toHaveCSS("padding", "12px 16px");
   await expect(page.locator("#after-link")).toHaveCSS("color", "rgb(7, 8, 9)");
 
   await expect(page.locator("#warn")).toHaveCSS("background-color", "rgba(32, 33, 34, 0.9)");

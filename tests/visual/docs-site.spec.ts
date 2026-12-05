@@ -63,10 +63,9 @@ const routesToCheck = [
   "/ko/",
   "/gallery/",
   "/tokens/",
-  "/icons/",
   "/docs/getting-started/",
   "/docs/elements/buttons/",
-  "/docs/experimentals/calendars/",
+  "/docs/components/calendars/",
   "/docs/rtl/rtl/",
 ];
 

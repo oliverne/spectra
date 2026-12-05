@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -17,75 +17,14 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 24px; justify-items: start; padding: 12px; width: 640px; }
 `;
 
-const badgeSelectors = [
-  "#badge-text",
-  "#badge-dot",
-  "#badge-8",
-  "#badge-888",
-  "#btn-badge",
-  "#btn-primary-badge",
-  "#avatar-badge",
-];
-
-const pseudoProperties = [
-  "backgroundColor",
-  "backgroundClip",
-  "borderRadius",
-  "boxShadow",
-  "color",
-  "content",
-  "display",
-  "fontSize",
-  "height",
-  "minWidth",
-  "padding",
-  "position",
-  "right",
-  "textAlign",
-  "top",
-  "transform",
-  "whiteSpace",
-  "width",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function badgeStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-        const pseudo = getComputedStyle(element, "::after");
-        snapshot[`${selector}::after`] = Object.fromEntries(
-          properties.map((property) => [property, pseudo[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: badgeSelectors, properties: pseudoProperties },
-  );
 }
 
 async function badgePseudo(page: Page, selector: string): Promise<Record<string, string>> {
@@ -127,27 +66,6 @@ async function numericPseudoStyle(page: Page, selector: string, property: string
   );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy badge computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await badgeStyles(spectra)).toEqual(await badgeStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy badge dots, counts, and overlay positions", async ({ page }) => {
   await render(page, spectraCss);
 
@@ -155,8 +73,8 @@ test("keeps legacy badge dots, counts, and overlay positions", async ({ page }) 
   await expect(page.locator("#badge-text")).toHaveCSS("white-space", "nowrap");
 
   expect(await badgePseudo(page, "#badge-dot")).toMatchObject({
-    backgroundColor: "rgb(87, 85, 217)",
-    borderRadius: "10px",
+    backgroundColor: "rgb(24, 24, 27)",
+    borderRadius: "9999px",
     display: "inline-block",
     height: "6px",
     minWidth: "6px",
@@ -167,20 +85,18 @@ test("keeps legacy badge dots, counts, and overlay positions", async ({ page }) 
   expect((await badgePseudo(page, "#badge-dot")).boxShadow).toContain("rgb(255, 255, 255)");
 
   expect(await badgePseudo(page, "#badge-8")).toMatchObject({
-    backgroundColor: "rgb(87, 85, 217)",
-    borderRadius: "10px",
-    color: "rgb(255, 255, 255)",
+    backgroundColor: "rgb(24, 24, 27)",
+    borderRadius: "9999px",
+    color: "rgb(250, 250, 250)",
     content: '"8"',
-    fontSize: "14px",
+    fontSize: "12px",
     height: "18px",
     minWidth: "18px",
     padding: "2px 4px",
     textAlign: "center",
     whiteSpace: "nowrap",
   });
-  expect((await badgePseudo(page, "#badge-8")).transform).toMatch(
-    /^matrix\(1, 0, 0, 1, -1, -10\)$/,
-  );
+  expect((await badgePseudo(page, "#badge-8")).transform).toMatch(/^matrix\(1, 0, 0, 1, -1, -8\)$/);
   expect((await badgePseudo(page, "#badge-888")).content).toBe('"888"');
 
   expect(await badgePseudo(page, "#btn-badge")).toMatchObject({

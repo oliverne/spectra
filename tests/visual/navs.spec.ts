@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -20,87 +20,15 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 640px; }
 `;
 
-const navSelectors = [
-  "#nav",
-  "#nav-item-1",
-  "#nav-link-1",
-  "#nav-item-active",
-  "#nav-link-active",
-  "#nav-nested",
-  "#nested-item",
-  "#nested-link",
-  "#nav-item-3",
-  "#nav-link-3",
-];
-
-const styleProperties = [
-  "color",
-  "display",
-  "flexDirection",
-  "fontWeight",
-  "listStyleType",
-  "margin",
-  "marginBottom",
-  "marginLeft",
-  "padding",
-  "textDecorationLine",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
-
-async function navStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: navSelectors, properties: styleProperties },
-  );
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy nav computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await navStyles(spectra)).toEqual(await navStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
 
 test("keeps legacy nav levels, active weight, and link states", async ({ page }) => {
   await render(page, spectraCss);
@@ -110,24 +38,24 @@ test("keeps legacy nav levels, active weight, and link states", async ({ page })
   await expect(page.locator("#nav")).toHaveCSS("list-style-type", "none");
   await expect(page.locator("#nav")).toHaveCSS("margin", "4px 0px");
 
-  await expect(page.locator("#nav-link-1")).toHaveCSS("color", "rgb(102, 117, 140)");
+  await expect(page.locator("#nav-link-1")).toHaveCSS("color", "rgb(113, 113, 122)");
   await expect(page.locator("#nav-link-1")).toHaveCSS("padding", "4px 8px");
   await expect(page.locator("#nav-link-1")).toHaveCSS("text-decoration-line", "none");
 
-  await expect(page.locator("#nav-link-active")).toHaveCSS("color", "rgb(80, 92, 110)");
-  await expect(page.locator("#nav-link-active")).toHaveCSS("font-weight", "700");
+  await expect(page.locator("#nav-link-active")).toHaveCSS("color", "rgb(24, 24, 27)");
+  await expect(page.locator("#nav-link-active")).toHaveCSS("font-weight", "600");
 
   await expect(page.locator("#nav-nested")).toHaveCSS("margin-bottom", "8px");
   await expect(page.locator("#nav-nested")).toHaveCSS("margin-left", "16px");
 
   await page.locator("#nav-link-1").hover();
-  await expect(page.locator("#nav-link-1")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#nav-link-1")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await page.locator("#nav-link-active").hover();
-  await expect(page.locator("#nav-link-active")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#nav-link-active")).toHaveCSS("color", "rgb(24, 24, 27)");
 
   await page.locator("#nav-link-3").focus();
-  await expect(page.locator("#nav-link-3")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#nav-link-3")).toHaveCSS("color", "rgb(24, 24, 27)");
 });
 
 test("supports global and nested nav token overrides", async ({ page }) => {

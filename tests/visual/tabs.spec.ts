@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -35,127 +35,14 @@ const fixtureCss = `
   #fixture { background: #fff; display: grid; gap: 16px; padding: 12px; width: 720px; }
 `;
 
-const tabSelectors = [
-  "#tab",
-  "#tab-item-1",
-  "#tab-link-1",
-  "#tab-item-active",
-  "#tab-link-active",
-  "#tab-item-alink",
-  "#tab-link-alink",
-  "#tab-item-clear",
-  "#tab-clear",
-  "#tab-item-action",
-  "#tab-action-link",
-  "#tab-block",
-  "#block-item-1",
-  "#block-link-1",
-  "#block-item-2",
-  "#block-link-2",
-  "#block-item-3",
-  "#tab-badge",
-  "#badge-item",
-  "#badge-link",
-];
-
-const styleProperties = [
-  "alignItems",
-  "borderBottomColor",
-  "borderBottomWidth",
-  "color",
-  "display",
-  "flexBasis",
-  "flexGrow",
-  "flexShrink",
-  "flexWrap",
-  "listStyleType",
-  "margin",
-  "marginTop",
-  "padding",
-  "paddingRight",
-  "position",
-  "right",
-  "textAlign",
-  "textDecorationLine",
-  "top",
-  "transform",
-];
-
-const pseudoTargets = [
-  { key: "block-badge-after", selector: "#block-link-1", pseudo: "::after" },
-  { key: "non-block-badge-after", selector: "#badge-link", pseudo: "::after" },
-];
-
-const pseudoProperties = [
-  "backgroundColor",
-  "borderRadius",
-  "content",
-  "display",
-  "fontSize",
-  "height",
-  "minWidth",
-  "padding",
-  "position",
-  "right",
-  "top",
-  "transform",
-  "zIndex",
-];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function tabStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const selector of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[selector] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element);
-        snapshot[selector] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: tabSelectors, properties: styleProperties },
-  );
-}
-
-async function pseudoStyles(page: Page) {
-  return page.evaluate(
-    ({ targets, properties }) => {
-      const snapshot: Record<string, Record<string, string>> = {};
-      for (const { key, selector, pseudo } of targets) {
-        const element = document.querySelector(selector);
-        if (!element) {
-          snapshot[key] = { missing: "true" };
-          continue;
-        }
-        const style = getComputedStyle(element, pseudo);
-        snapshot[key] = Object.fromEntries(
-          properties.map((property) => [property, style[property as never] as string]),
-        );
-      }
-      return snapshot;
-    },
-    { targets: pseudoTargets, properties: pseudoProperties },
-  );
 }
 
 async function pseudoStyle(
@@ -188,34 +75,12 @@ async function pseudoStyle(
   );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy tab computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await tabStyles(spectra)).toEqual(await tabStyles(legacy));
-  expect(await pseudoStyles(spectra)).toEqual(await pseudoStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy tab borders, active states, clear button, and badges", async ({ page }) => {
   await render(page, spectraCss);
 
   await expect(page.locator("#tab")).toHaveCSS("align-items", "center");
   await expect(page.locator("#tab")).toHaveCSS("border-bottom-width", "1px");
-  await expect(page.locator("#tab")).toHaveCSS("border-bottom-color", "rgb(218, 222, 228)");
+  await expect(page.locator("#tab")).toHaveCSS("border-bottom-color", "rgb(228, 228, 231)");
   await expect(page.locator("#tab")).toHaveCSS("display", "flex");
   await expect(page.locator("#tab")).toHaveCSS("flex-wrap", "wrap");
   await expect(page.locator("#tab")).toHaveCSS("list-style-type", "none");
@@ -224,7 +89,7 @@ test("keeps legacy tab borders, active states, clear button, and badges", async 
 
   await expect(page.locator("#tab-link-1")).toHaveCSS("border-bottom-width", "2px");
   await expect(page.locator("#tab-link-1")).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator("#tab-link-1")).toHaveCSS("color", "rgb(59, 67, 81)");
+  await expect(page.locator("#tab-link-1")).toHaveCSS("color", "rgb(113, 113, 122)");
   await expect(page.locator("#tab-link-1")).toHaveCSS("display", "block");
   await expect(page.locator("#tab-link-1")).toHaveCSS("margin", "0px 8px 0px 0px");
   await expect(page.locator("#tab-link-1")).toHaveCSS("padding", "8px 4px 6px");
@@ -232,17 +97,14 @@ test("keeps legacy tab borders, active states, clear button, and badges", async 
 
   await expect(page.locator("#tab-link-active")).toHaveCSS(
     "border-bottom-color",
-    "rgb(87, 85, 217)",
+    "rgb(24, 24, 27)",
   );
-  await expect(page.locator("#tab-link-active")).toHaveCSS("color", "rgb(87, 85, 217)");
-  await expect(page.locator("#tab-link-alink")).toHaveCSS(
-    "border-bottom-color",
-    "rgb(87, 85, 217)",
-  );
-  await expect(page.locator("#tab-link-alink")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#tab-link-active")).toHaveCSS("color", "rgb(9, 9, 11)");
+  await expect(page.locator("#tab-link-alink")).toHaveCSS("border-bottom-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#tab-link-alink")).toHaveCSS("color", "rgb(9, 9, 11)");
 
   await page.locator("#tab-link-1").hover();
-  await expect(page.locator("#tab-link-1")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#tab-link-1")).toHaveCSS("color", "rgb(9, 9, 11)");
 
   await expect(page.locator("#tab-item-action")).toHaveCSS("flex-grow", "1");
   await expect(page.locator("#tab-item-action")).toHaveCSS("flex-shrink", "0");
@@ -277,7 +139,7 @@ test("supports global and nested tab token overrides", async ({ page }) => {
       :root {
         --spectra-color-border: rgb(1 2 3);
         --spectra-color-primary: rgb(4 5 6);
-        --spectra-color-link: rgb(7 8 9);
+        --spectra-color-text: rgb(7 8 9);
         --spectra-border-width: 3px;
         --spectra-border-width-lg: 5px;
         --spectra-space-1: 7px;
@@ -287,7 +149,7 @@ test("supports global and nested tab token overrides", async ({ page }) => {
       .theme-a {
         --spectra-color-border: rgb(20 21 22);
         --spectra-color-primary: rgb(23 24 25);
-        --spectra-color-link: rgb(26 27 28);
+        --spectra-color-text: rgb(26 27 28);
         --spectra-border-width: 5px;
         --spectra-border-width-lg: 7px;
         --spectra-space-1: 15px;

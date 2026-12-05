@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -19,92 +19,48 @@ const fixtureCss = `
   #fixture .btn { margin: 4px; transition: none !important; }
 `;
 
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function buttonStyles(page: Page, selector: string) {
-  return page.locator(selector).evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      backgroundColor: style.backgroundColor,
-      borderColor: style.borderColor,
-      borderRadius: style.borderRadius,
-      boxShadow: style.boxShadow,
-      color: style.color,
-      cursor: style.cursor,
-      fontSize: style.fontSize,
-      height: style.height,
-      lineHeight: style.lineHeight,
-      opacity: style.opacity,
-      padding: style.padding,
-      pointerEvents: style.pointerEvents,
-    };
-  });
-}
+test("applies shadcn/ui-inspired button sizes, neutral colors, and radius", async ({ page }) => {
+  await render(page, spectraCss);
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 720 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
+  const defaultBtn = page.locator(".btn:not([class*=btn-]):not(.active):not([disabled])");
+  await expect(defaultBtn).toHaveCSS("height", "36px");
+  await expect(defaultBtn).toHaveCSS("border-radius", "8px");
+  await expect(defaultBtn).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(defaultBtn).toHaveCSS("border-top-color", "rgb(228, 228, 231)");
+  await expect(defaultBtn).toHaveCSS("color", "rgb(9, 9, 11)");
+  await expect(defaultBtn).toHaveCSS("font-weight", "500");
 
-test("matches legacy button computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-  const selectors = [
-    ".btn:not([class*=btn-]):not(.active):not([disabled])",
-    ".btn-primary",
-    ".btn-success",
-    ".btn-error",
-    ".btn.active",
-    ".btn[disabled]",
-    ".btn-sm",
-    ".btn-lg",
-  ];
-
-  for (const selector of selectors) {
-    expect(await buttonStyles(spectra, selector)).toEqual(await buttonStyles(legacy, selector));
-  }
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
+  await expect(page.locator(".btn-primary")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator(".btn-primary")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(page.locator(".btn-success")).toHaveCSS("background-color", "rgb(22, 163, 74)");
+  await expect(page.locator(".btn-error")).toHaveCSS("background-color", "rgb(220, 38, 38)");
+  await expect(page.locator(".btn[disabled]")).toHaveCSS("opacity", "0.5");
+  await expect(page.locator(".btn-sm")).toHaveCSS("height", "32px");
+  await expect(page.locator(".btn-lg")).toHaveCSS("height", "40px");
 });
 
-test("matches legacy hover and focus states", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
+test("supports hover and focus ring states", async ({ page }) => {
+  await render(page, spectraCss);
 
-  await Promise.all([
-    legacy.locator(".btn-primary").hover(),
-    spectra.locator(".btn-primary").hover(),
-  ]);
-  expect(await buttonStyles(spectra, ".btn-primary")).toEqual(
-    await buttonStyles(legacy, ".btn-primary"),
-  );
+  await page.locator(".btn-primary").hover();
+  await expect(page.locator(".btn-primary")).toHaveCSS("background-color", "rgb(39, 39, 42)");
 
-  await Promise.all([
-    legacy.locator(".btn-success").focus(),
-    spectra.locator(".btn-success").focus(),
-  ]);
-  expect(await buttonStyles(spectra, ".btn-success")).toEqual(
-    await buttonStyles(legacy, ".btn-success"),
-  );
-  await context.close();
+  await page.locator(".btn-success").focus();
+  await expect(page.locator(".btn-success")).toHaveCSS("background-color", "rgb(21, 128, 61)");
+  const shadow = await page
+    .locator(".btn-success")
+    .evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(shadow).not.toBe("none");
 });
 
 test("supports global and isolated container token overrides", async ({ page }) => {
@@ -120,21 +76,21 @@ test("supports global and isolated container token overrides", async ({ page }) 
   );
   await page.locator("#fixture").evaluate((element) => {
     element.innerHTML = `
-      <button id="global" class="btn">Global</button>
-      <div class="theme-a"><button id="a" class="btn">A</button></div>
-      <div class="theme-b"><button id="b" class="btn">B</button></div>
-      <button id="after" class="btn">After</button>
+      <button id="global" class="btn btn-primary">Global</button>
+      <div class="theme-a"><button id="a" class="btn btn-primary">A</button></div>
+      <div class="theme-b"><button id="b" class="btn btn-primary">B</button></div>
+      <button id="after" class="btn btn-primary">After</button>
     `;
   });
 
-  await expect(page.locator("#global")).toHaveCSS("color", "rgb(18, 52, 86)");
-  await expect(page.locator("#global")).toHaveCSS("padding-right", "9px");
-  await expect(page.locator("#a")).toHaveCSS("color", "rgb(160, 0, 0)");
-  await expect(page.locator("#a")).toHaveCSS("padding-right", "11px");
-  await expect(page.locator("#b")).toHaveCSS("color", "rgb(0, 96, 0)");
-  await expect(page.locator("#b")).toHaveCSS("padding-right", "13px");
-  await expect(page.locator("#after")).toHaveCSS("color", "rgb(18, 52, 86)");
-  await expect(page.locator("#after")).toHaveCSS("padding-right", "9px");
+  await expect(page.locator("#global")).toHaveCSS("background-color", "rgb(18, 52, 86)");
+  await expect(page.locator("#global")).toHaveCSS("gap", "9px");
+  await expect(page.locator("#a")).toHaveCSS("background-color", "rgb(160, 0, 0)");
+  await expect(page.locator("#a")).toHaveCSS("gap", "11px");
+  await expect(page.locator("#b")).toHaveCSS("background-color", "rgb(0, 96, 0)");
+  await expect(page.locator("#b")).toHaveCSS("gap", "13px");
+  await expect(page.locator("#after")).toHaveCSS("background-color", "rgb(18, 52, 86)");
+  await expect(page.locator("#after")).toHaveCSS("gap", "9px");
 });
 
 test("preserves a later external override", async ({ page }) => {

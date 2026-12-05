@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -16,76 +16,22 @@ const fixtureCss = `
   #fixture { background: #fff; padding: 12px; width: 480px; }
 `;
 
-const emptySelectors = ["#empty", "#icon", "#title", "#subtitle", "#action"];
-
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
 }
 
-async function emptyStyles(page: Page, selectors = emptySelectors) {
-  return page.evaluate((targets) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of targets) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        backgroundColor: style.backgroundColor,
-        borderRadius: style.borderRadius,
-        color: style.color,
-        margin: style.margin,
-        marginBottom: style.marginBottom,
-        marginTop: style.marginTop,
-        padding: style.padding,
-        textAlign: style.textAlign,
-      };
-    }
-    return snapshot;
-  }, selectors);
-}
-
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy empty state computed styles and representative pixels", async ({
-  browser,
-}) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await emptyStyles(spectra)).toEqual(await emptyStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
-test("keeps legacy empty state spacing and colors", async ({ page }) => {
+test("keeps empty state spacing and colors", async ({ page }) => {
   await render(page, spectraCss);
 
-  await expect(page.locator("#empty")).toHaveCSS("background-color", "rgb(247, 248, 249)");
-  await expect(page.locator("#empty")).toHaveCSS("border-radius", "2px");
-  await expect(page.locator("#empty")).toHaveCSS("color", "rgb(102, 117, 140)");
+  await expect(page.locator("#empty")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator("#empty")).toHaveCSS("border-radius", "12px");
+  await expect(page.locator("#empty")).toHaveCSS("color", "rgb(113, 113, 122)");
   await expect(page.locator("#empty")).toHaveCSS("padding", "64px 32px");
   await expect(page.locator("#empty")).toHaveCSS("text-align", "center");
 
@@ -113,6 +59,7 @@ test("supports global and nested empty state token overrides", async ({ page }) 
         --spectra-color-background-subtle: rgb(7 8 9);
         --spectra-color-text-muted: rgb(10 11 12);
         --spectra-border-radius: 13px;
+        --spectra-border-radius-lg: 15px;
         --spectra-space-2: 8px;
         --spectra-space-4: 15px;
       }
@@ -139,14 +86,14 @@ test("supports global and nested empty state token overrides", async ({ page }) 
 
   await expect(page.locator("#global")).toHaveCSS("background-color", "rgb(1, 2, 3)");
   await expect(page.locator("#global")).toHaveCSS("color", "rgb(4, 5, 6)");
-  await expect(page.locator("#global")).toHaveCSS("border-top-left-radius", "7px");
+  await expect(page.locator("#global")).toHaveCSS("border-top-left-radius", "11px");
   await expect(page.locator("#global")).toHaveCSS("padding", "44px 22px");
   await expect(page.locator("#global-icon")).toHaveCSS("margin-bottom", "11px");
   await expect(page.locator("#global-title")).toHaveCSS("margin-top", "6px");
 
   await expect(page.locator("#a")).toHaveCSS("background-color", "rgb(7, 8, 9)");
   await expect(page.locator("#a")).toHaveCSS("color", "rgb(10, 11, 12)");
-  await expect(page.locator("#a")).toHaveCSS("border-top-left-radius", "13px");
+  await expect(page.locator("#a")).toHaveCSS("border-top-left-radius", "15px");
   await expect(page.locator("#a")).toHaveCSS("padding", "60px 30px");
   await expect(page.locator("#a-icon")).toHaveCSS("margin-bottom", "15px");
   await expect(page.locator("#a-title")).toHaveCSS("margin-top", "8px");

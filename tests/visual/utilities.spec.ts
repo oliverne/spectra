@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = `
   <div id="fixture">
@@ -103,92 +103,6 @@ const fixtureCss = `
   #fixture #centered { width: 400px; }
 `;
 
-const utilitySelectors = [
-  "#text-primary",
-  "#text-secondary",
-  "#text-gray",
-  "#text-light",
-  "#text-dark",
-  "#text-success",
-  "#text-warning",
-  "#text-error",
-  "#bg-primary",
-  "#bg-secondary",
-  "#bg-dark",
-  "#bg-gray",
-  "#bg-success",
-  "#bg-warning",
-  "#bg-error",
-  "#cursor-hand",
-  "#cursor-move",
-  "#cursor-zoom-in",
-  "#cursor-zoom-out",
-  "#cursor-not-allowed",
-  "#cursor-auto",
-  "#display-block",
-  "#display-inline",
-  "#display-inline-block",
-  "#display-flex",
-  "#display-inline-flex",
-  "#display-none",
-  "#display-hide",
-  "#display-visible",
-  "#display-invisible",
-  "#divider",
-  "#divider-content",
-  "#divider-vert",
-  "#divider-vert-content",
-  "#float-left",
-  "#float-right",
-  "#pos-relative",
-  "#pos-absolute",
-  "#pos-fixed",
-  "#pos-sticky",
-  "#centered",
-  "#flex-centered",
-  "#m-0",
-  "#m-1",
-  "#m-2",
-  "#mb-1",
-  "#ml-1",
-  "#mr-1",
-  "#mt-1",
-  "#mx-1",
-  "#my-1",
-  "#mx-2",
-  "#p-0",
-  "#p-1",
-  "#p-2",
-  "#pb-1",
-  "#pl-1",
-  "#pr-1",
-  "#pt-1",
-  "#px-1",
-  "#py-1",
-  "#px-2",
-  "#rounded",
-  "#circle",
-  "#text-left",
-  "#text-right",
-  "#text-center",
-  "#text-justify",
-  "#text-lowercase",
-  "#text-uppercase",
-  "#text-capitalize",
-  "#text-normal",
-  "#text-bold",
-  "#text-italic",
-  "#text-large",
-  "#text-small",
-  "#text-tiny",
-  "#text-muted",
-  "#text-ellipsis",
-  "#text-clip",
-  "#text-break",
-  "#text-assistive",
-  "#text-hide",
-];
-
 const pseudoSelectors = [
   ["#divider-content", "::after"],
   ["#divider-vert", "::before"],
@@ -196,71 +110,14 @@ const pseudoSelectors = [
   ["#clearfix", "::after"],
 ];
 
-let legacyCss: string;
 let spectraCss: string;
 
 test.beforeAll(async () => {
-  [legacyCss, spectraCss] = await Promise.all([
-    readFile("tests/fixtures/legacy/spectre.css", "utf8"),
-    readFile("dist/spectra.css", "utf8"),
-  ]);
+  spectraCss = await readFile("dist/spectra.css", "utf8");
 });
 
 async function render(page: Page, css: string, additionalCss = "") {
   await page.setContent(`<style>${css}\n${fixtureCss}\n${additionalCss}</style>${fixture}`);
-}
-
-async function utilityStyles(page: Page, selectors = utilitySelectors) {
-  return page.evaluate((targets) => {
-    const snapshot: Record<string, Record<string, string>> = {};
-    for (const selector of targets) {
-      const element = document.querySelector(selector);
-      if (!element) {
-        snapshot[selector] = { missing: "true" };
-        continue;
-      }
-      const style = getComputedStyle(element);
-      snapshot[selector] = {
-        alignItems: style.alignItems,
-        backgroundColor: style.backgroundColor,
-        borderRadius: style.borderRadius,
-        borderTopColor: style.borderTopColor,
-        borderTopWidth: style.borderTopWidth,
-        clear: style.clear,
-        clip: style.clip,
-        color: style.color,
-        cssFloat: style.cssFloat,
-        cursor: style.cursor,
-        display: style.display,
-        fontSize: style.fontSize,
-        fontStyle: style.fontStyle,
-        fontWeight: style.fontWeight,
-        height: style.height,
-        hyphens: style.hyphens,
-        justifyContent: style.justifyContent,
-        lineHeight: style.lineHeight,
-        margin: style.margin,
-        marginLeft: style.marginLeft,
-        marginTop: style.marginTop,
-        opacity: style.opacity,
-        overflow: style.overflow,
-        overflowWrap: style.overflowWrap,
-        padding: style.padding,
-        paddingLeft: style.paddingLeft,
-        paddingTop: style.paddingTop,
-        position: style.position,
-        textAlign: style.textAlign,
-        textOverflow: style.textOverflow,
-        textShadow: style.textShadow,
-        textTransform: style.textTransform,
-        visibility: style.visibility,
-        whiteSpace: style.whiteSpace,
-        width: style.width,
-        wordBreak: style.wordBreak,
-      };
-    }
-    return snapshot;
-  }, selectors);
 }
 
 async function pseudoStyles(page: Page, selectors = pseudoSelectors) {
@@ -303,50 +160,28 @@ async function numericStyle(page: Page, selector: string, property: string) {
     );
 }
 
-async function withTwoPages(browser: Browser) {
-  const context = await browser.newContext({ viewport: { width: 960, height: 900 } });
-  const legacy = await context.newPage();
-  const spectra = await context.newPage();
-  await Promise.all([render(legacy, legacyCss), render(spectra, spectraCss)]);
-  return { context, legacy, spectra };
-}
-
-test("matches legacy utility computed styles and representative pixels", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
-
-  expect(await utilityStyles(spectra)).toEqual(await utilityStyles(legacy));
-  expect(await pseudoStyles(spectra)).toEqual(await pseudoStyles(legacy));
-
-  const [legacyScreenshot, spectraScreenshot] = await Promise.all([
-    legacy.locator("#fixture").screenshot(),
-    spectra.locator("#fixture").screenshot(),
-  ]);
-  expect(spectraScreenshot).toEqual(legacyScreenshot);
-  await context.close();
-});
-
 test("keeps legacy color, cursor, display, and divider contracts", async ({ page }) => {
   await render(page, spectraCss);
 
-  await expect(page.locator("#text-primary")).toHaveCSS("color", "rgb(87, 85, 217)");
-  await expect(page.locator("#text-secondary")).toHaveCSS("color", "rgb(229, 229, 249)");
-  await expect(page.locator("#text-gray")).toHaveCSS("color", "rgb(188, 195, 206)");
-  await expect(page.locator("#text-light")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(page.locator("#text-dark")).toHaveCSS("color", "rgb(59, 67, 81)");
-  await expect(page.locator("#text-success")).toHaveCSS("color", "rgb(50, 182, 67)");
-  await expect(page.locator("#text-warning")).toHaveCSS("color", "rgb(255, 183, 0)");
-  await expect(page.locator("#text-error")).toHaveCSS("color", "rgb(232, 86, 0)");
+  await expect(page.locator("#text-primary")).toHaveCSS("color", "rgb(24, 24, 27)");
+  await expect(page.locator("#text-secondary")).toHaveCSS("color", "rgb(228, 228, 231)");
+  await expect(page.locator("#text-gray")).toHaveCSS("color", "rgb(113, 113, 122)");
+  await expect(page.locator("#text-light")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(page.locator("#text-dark")).toHaveCSS("color", "rgb(9, 9, 11)");
+  await expect(page.locator("#text-success")).toHaveCSS("color", "rgb(22, 163, 74)");
+  await expect(page.locator("#text-warning")).toHaveCSS("color", "rgb(217, 119, 6)");
+  await expect(page.locator("#text-error")).toHaveCSS("color", "rgb(220, 38, 38)");
 
-  await expect(page.locator("#bg-primary")).toHaveCSS("background-color", "rgb(87, 85, 217)");
-  await expect(page.locator("#bg-primary")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(page.locator("#bg-secondary")).toHaveCSS("background-color", "rgb(241, 241, 252)");
-  await expect(page.locator("#bg-secondary")).toHaveCSS("color", "rgb(59, 67, 81)");
-  await expect(page.locator("#bg-dark")).toHaveCSS("background-color", "rgb(48, 55, 66)");
-  await expect(page.locator("#bg-dark")).toHaveCSS("color", "rgb(255, 255, 255)");
-  await expect(page.locator("#bg-gray")).toHaveCSS("background-color", "rgb(247, 248, 249)");
-  await expect(page.locator("#bg-success")).toHaveCSS("background-color", "rgb(50, 182, 67)");
-  await expect(page.locator("#bg-warning")).toHaveCSS("background-color", "rgb(255, 183, 0)");
-  await expect(page.locator("#bg-error")).toHaveCSS("background-color", "rgb(232, 86, 0)");
+  await expect(page.locator("#bg-primary")).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(page.locator("#bg-primary")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(page.locator("#bg-secondary")).toHaveCSS("background-color", "rgb(244, 244, 245)");
+  await expect(page.locator("#bg-secondary")).toHaveCSS("color", "rgb(9, 9, 11)");
+  await expect(page.locator("#bg-dark")).toHaveCSS("background-color", "rgb(9, 9, 11)");
+  await expect(page.locator("#bg-dark")).toHaveCSS("color", "rgb(250, 250, 250)");
+  await expect(page.locator("#bg-gray")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator("#bg-success")).toHaveCSS("background-color", "rgb(22, 163, 74)");
+  await expect(page.locator("#bg-warning")).toHaveCSS("background-color", "rgb(217, 119, 6)");
+  await expect(page.locator("#bg-error")).toHaveCSS("background-color", "rgb(220, 38, 38)");
 
   const cursor = {
     "#cursor-hand": "pointer",
@@ -371,7 +206,7 @@ test("keeps legacy color, cursor, display, and divider contracts", async ({ page
   await expect(page.locator("#display-invisible")).toHaveCSS("visibility", "hidden");
 
   await expect(page.locator("#divider")).toHaveCSS("border-top-width", "1px");
-  await expect(page.locator("#divider")).toHaveCSS("border-top-color", "rgb(241, 243, 245)");
+  await expect(page.locator("#divider")).toHaveCSS("border-top-color", "rgb(244, 244, 245)");
   await expect(page.locator("#divider")).toHaveCSS("height", "1px");
   await expect(page.locator("#divider")).toHaveCSS("margin", "8px 0px");
   await expect(page.locator("#divider-content")).toHaveCSS("margin", "16px 0px");
@@ -380,15 +215,15 @@ test("keeps legacy color, cursor, display, and divider contracts", async ({ page
   const pseudo = await pseudoStyles(page);
   expect(pseudo["#divider-content::after"]).toMatchObject({
     backgroundColor: "rgb(255, 255, 255)",
-    color: "rgb(188, 195, 206)",
+    color: "rgb(161, 161, 170)",
     content: '"OR"',
     display: "inline-block",
-    fontSize: "14px",
+    fontSize: "12px",
     padding: "0px 8px",
-    transform: "matrix(1, 0, 0, 1, 0, -13)",
+    transform: "matrix(1, 0, 0, 1, 0, -11)",
   });
   expect(pseudo["#divider-vert::before"]).toMatchObject({
-    borderLeftColor: "rgb(218, 222, 228)",
+    borderLeftColor: "rgb(228, 228, 231)",
     borderLeftWidth: "1px",
     bottom: "8px",
     content: '""',
@@ -442,7 +277,7 @@ test("keeps legacy position, spacing, shape, and text contracts", async ({ page 
   await expect(page.locator("#py-1")).toHaveCSS("padding-bottom", "4px");
   await expect(page.locator("#px-2")).toHaveCSS("padding-right", "8px");
 
-  await expect(page.locator("#rounded")).toHaveCSS("border-radius", "2px");
+  await expect(page.locator("#rounded")).toHaveCSS("border-radius", "8px");
   await expect(page.locator("#circle")).toHaveCSS("border-radius", "50%");
 
   await expect(page.locator("#text-left")).toHaveCSS("text-align", "left");
@@ -455,9 +290,9 @@ test("keeps legacy position, spacing, shape, and text contracts", async ({ page 
   await expect(page.locator("#text-normal")).toHaveCSS("font-weight", "400");
   await expect(page.locator("#text-bold")).toHaveCSS("font-weight", "700");
   await expect(page.locator("#text-italic")).toHaveCSS("font-style", "italic");
-  expect(await numericStyle(page, "#text-large", "fontSize")).toBeCloseTo(19.2, 1);
-  expect(await numericStyle(page, "#text-small", "fontSize")).toBeCloseTo(14.4, 1);
-  expect(await numericStyle(page, "#text-tiny", "fontSize")).toBeCloseTo(12.8, 1);
+  expect(await numericStyle(page, "#text-large", "fontSize")).toBeCloseTo(16.8, 1);
+  expect(await numericStyle(page, "#text-small", "fontSize")).toBeCloseTo(12.6, 1);
+  expect(await numericStyle(page, "#text-tiny", "fontSize")).toBeCloseTo(11.2, 1);
   await expect(page.locator("#text-muted")).toHaveCSS("opacity", "0.8");
   await expect(page.locator("#text-ellipsis")).toHaveCSS("overflow", "hidden");
   await expect(page.locator("#text-ellipsis")).toHaveCSS("text-overflow", "ellipsis");
@@ -483,7 +318,7 @@ test("keeps utility !important behavior", async ({ page }) => {
     element.setAttribute("style", "border-top-color: rgb(9 9 9)");
   });
 
-  await expect(page.locator("#text-primary")).toHaveCSS("color", "rgb(87, 85, 217)");
+  await expect(page.locator("#text-primary")).toHaveCSS("color", "rgb(24, 24, 27)");
   await expect(page.locator("#display-none")).toHaveCSS("display", "none");
   await expect(page.locator("#divider")).toHaveCSS("border-top-color", "rgb(9, 9, 9)");
 });
@@ -592,21 +427,12 @@ test("preserves a later external override", async ({ page }) => {
   await expect(page.locator("#m-1")).toHaveCSS("margin", "7px");
 });
 
-test("matches legacy link hover and focus states", async ({ browser }) => {
-  const { context, legacy, spectra } = await withTwoPages(browser);
+test("supports link hover and focus states on color utilities", async ({ page }) => {
+  await render(page, spectraCss);
 
-  for (const selector of ["#link-primary", "#link-secondary", "#link-success"]) {
-    await Promise.all([legacy.locator(selector).hover(), spectra.locator(selector).hover()]);
-    expect(await utilityStyles(spectra, [selector])).toEqual(
-      await utilityStyles(legacy, [selector]),
-    );
-  }
+  await page.locator("#link-primary").hover();
+  await expect(page.locator("#link-primary")).toHaveCSS("color", "rgb(24, 24, 27)");
 
-  for (const selector of ["#link-primary", "#link-secondary", "#link-success"]) {
-    await Promise.all([legacy.locator(selector).focus(), spectra.locator(selector).focus()]);
-    expect(await utilityStyles(spectra, [selector])).toEqual(
-      await utilityStyles(legacy, [selector]),
-    );
-  }
-  await context.close();
+  await page.locator("#link-success").focus();
+  await expect(page.locator("#link-success")).toHaveCSS("color", "rgb(22, 163, 74)");
 });

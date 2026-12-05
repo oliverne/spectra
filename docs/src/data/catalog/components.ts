@@ -4,7 +4,7 @@ export const componentsCatalog: CatalogItem[] = [
   {
     slug: "accordions",
     category: "components",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Accordions", ko: "아코디언" },
     summary: {
       en: "CSS-only collapsible panels using native `<details>` or checkbox/radio inputs.",
@@ -27,7 +27,7 @@ export const componentsCatalog: CatalogItem[] = [
         minHeight: 190,
         html: `<details class="accordion" open>
   <summary class="accordion-header">
-    <i class="icon icon-arrow-right mr-1"></i> What is Spectra?
+    ▸ What is Spectra?
   </summary>
   <div class="accordion-body">
     <p>Spectra is a pure CSS UI framework with <code>--spectra-*</code> custom properties and zero JavaScript runtime.</p>
@@ -35,7 +35,7 @@ export const componentsCatalog: CatalogItem[] = [
 </details>
 <details class="accordion">
   <summary class="accordion-header">
-    <i class="icon icon-arrow-right mr-1"></i> Does it require Sass?
+    ▸ Does it require Sass?
   </summary>
   <div class="accordion-body">
     <p>No. Every component is authored in standard CSS and bundled with Lightning CSS.</p>
@@ -181,6 +181,62 @@ export const componentsCatalog: CatalogItem[] = [
     ],
   },
   {
+    slug: "calendars",
+    category: "components",
+    bundles: ["base"],
+    title: { en: "Calendars", ko: "캘린더" },
+    summary: {
+      en: "7-column date picker grid with today, range, and badge states.",
+      ko: "오늘 날짜, 범위 선택, 배지 상태를 지원하는 7열 달력 그리드입니다.",
+    },
+    description: {
+      en: "Supports `.calendar`, `.calendar-lg`, `.date-today`, `.calendar-range` (`.range-start`, `.range-end`), and `.prev-month`/`.next-month`.",
+      ko: "`.calendar`, `.calendar-lg`, `.date-today`, `.calendar-range`(`.range-start`, `.range-end`) 등을 지원합니다.",
+    },
+    classes: [
+      { name: ".calendar / .calendar-lg", description: { en: "Calendar container and large view", ko: "캘린더 컨테이너 및 대형 뷰" } },
+      { name: ".calendar-date / .date-item", description: { en: "Date cell and button", ko: "날짜 셀 및 버튼" } },
+      { name: ".date-today / .calendar-range / .range-start / .range-end", description: { en: "Date states and range highlight", ko: "오늘 및 범위 선택 상태" } },
+    ],
+    tokens: ["--spectra-color-primary", "--spectra-color-surface-accent", "--spectra-color-border"],
+    examples: [
+      {
+        id: "calendar-demo",
+        title: { en: "Calendar with Range", ko: "범위 선택 캘린더" },
+        minHeight: 300,
+        html: `<div class="calendar" style="max-width:19rem;">
+  <div class="calendar-nav navbar">
+    <button class="btn btn-action btn-link btn-lg">←</button>
+    <div class="navbar-primary">December 2026</div>
+    <button class="btn btn-action btn-link btn-lg">→</button>
+  </div>
+  <div class="calendar-container">
+    <div class="calendar-header">
+      <div class="calendar-date">Sun</div><div class="calendar-date">Mon</div><div class="calendar-date">Tue</div>
+      <div class="calendar-date">Wed</div><div class="calendar-date">Thu</div><div class="calendar-date">Fri</div><div class="calendar-date">Sat</div>
+    </div>
+    <div class="calendar-body">
+      <div class="calendar-date prev-month"><button class="date-item">29</button></div>
+      <div class="calendar-date prev-month"><button class="date-item">30</button></div>
+      <div class="calendar-date"><button class="date-item">1</button></div>
+      <div class="calendar-date"><button class="date-item">2</button></div>
+      <div class="calendar-date"><button class="date-item date-today">3</button></div>
+      <div class="calendar-date"><button class="date-item">4</button></div>
+      <div class="calendar-date"><button class="date-item">5</button></div>
+      <div class="calendar-date"><button class="date-item">6</button></div>
+      <div class="calendar-date calendar-range range-start"><button class="date-item">7</button></div>
+      <div class="calendar-date calendar-range"><button class="date-item">8</button></div>
+      <div class="calendar-date calendar-range"><button class="date-item">9</button></div>
+      <div class="calendar-date calendar-range range-end"><button class="date-item">10</button></div>
+      <div class="calendar-date"><button class="date-item">11</button></div>
+      <div class="calendar-date"><button class="date-item">12</button></div>
+    </div>
+  </div>
+</div>`,
+      },
+    ],
+  },
+  {
     slug: "cards",
     category: "components",
     bundles: ["base"],
@@ -206,7 +262,7 @@ export const componentsCatalog: CatalogItem[] = [
         minHeight: 260,
         html: `<div class="card" style="max-width:20rem;">
   <div class="card-image">
-    <div style="height:110px;background:linear-gradient(135deg,#5755d9,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">Spectra UI</div>
+    <div style="height:110px;background:linear-gradient(135deg,#18181b,#3f3f46);display:flex;align-items:center;justify-content:center;color:#fafafa;font-weight:700;">Spectra UI</div>
   </div>
   <div class="card-header">
     <div class="card-title h5">Pure CSS Tokens</div>
@@ -261,7 +317,7 @@ export const componentsCatalog: CatalogItem[] = [
   {
     slug: "dropdowns",
     category: "components",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Dropdowns", ko: "드롭다운" },
     summary: {
       en: "Hover and focus-triggered floating menus anchored to buttons.",
@@ -283,7 +339,7 @@ export const componentsCatalog: CatalogItem[] = [
         minHeight: 200,
         html: `<div class="dropdown active">
   <a href="#dd" class="btn btn-primary dropdown-toggle" tabindex="0">
-    Actions <i class="icon icon-caret"></i>
+    Actions ▾
   </a>
   <ul class="menu">
     <li class="menu-item"><a href="#new">New Token</a></li>
@@ -298,7 +354,7 @@ export const componentsCatalog: CatalogItem[] = [
   {
     slug: "empty",
     category: "components",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Empty States", ko: "빈 상태" },
     summary: {
       en: "Centered placeholder panels for empty lists, search results, or onboarding.",
@@ -319,7 +375,7 @@ export const componentsCatalog: CatalogItem[] = [
         title: { en: "Empty Inbox State", ko: "빈 상태 예시" },
         minHeight: 240,
         html: `<div class="empty">
-  <div class="empty-icon"><i class="icon icon-3x icon-mail"></i></div>
+  <div class="empty-icon" style="font-size:2rem;">✉</div>
   <p class="empty-title h5">You have no new messages</p>
   <p class="empty-subtitle">Click the button below to start a conversation.</p>
   <div class="empty-action">
@@ -332,7 +388,7 @@ export const componentsCatalog: CatalogItem[] = [
   {
     slug: "menus",
     category: "components",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Menus", ko: "메뉴" },
     summary: {
       en: "Vertical list menus with dividers, badges, and interactive items.",
@@ -354,16 +410,44 @@ export const componentsCatalog: CatalogItem[] = [
         minHeight: 210,
         html: `<ul class="menu" style="max-width:16rem;">
   <li class="menu-item">
-    <a href="#profile" class="active"><i class="icon icon-people mr-1"></i> Profile</a>
+    <a href="#profile" class="active">Profile</a>
   </li>
   <li class="menu-item">
-    <a href="#settings"><i class="icon icon-edit mr-1"></i> Settings</a>
+    <a href="#settings">Settings</a>
     <div class="menu-badge"><label class="label label-primary">2</label></div>
   </li>
   <li class="divider" data-content="WORKSPACE"></li>
   <li class="menu-item"><a href="#billing">Billing</a></li>
   <li class="menu-item"><a href="#logout">Sign out</a></li>
 </ul>`,
+      },
+    ],
+  },
+  {
+    slug: "meters",
+    category: "components",
+    bundles: ["base"],
+    title: { en: "Meters", ko: "미터" },
+    summary: {
+      en: "Styled native `<meter>` elements with low, optimum, and high ranges.",
+      ko: "저/적정/고 범위에 따라 색상이 변하는 네이티브 `<meter>` 스타일입니다.",
+    },
+    description: {
+      en: "Apply `.meter` to native `<meter>` elements to style track and value indicators consistently across browsers.",
+      ko: "네이티브 `<meter>` 요소에 `.meter` 클래스를 추가해 일관된 트랙 및 값 표시를 제공합니다.",
+    },
+    classes: [{ name: ".meter", description: { en: "Styled native meter element", ko: "스타일이 적용된 meter 요소" } }],
+    tokens: ["--spectra-color-success", "--spectra-color-warning", "--spectra-color-error"],
+    examples: [
+      {
+        id: "meter-demo",
+        title: { en: "Optimum, Suboptimum & Low Meters", ko: "상태별 미터" },
+        minHeight: 110,
+        html: `<div style="display:flex;flex-direction:column;gap:.65rem;max-width:20rem;">
+  <meter class="meter" value="80" min="0" max="100" low="30" high="75" optimum="85"></meter>
+  <meter class="meter" value="50" min="0" max="100" low="30" high="75" optimum="85"></meter>
+  <meter class="meter" value="20" min="0" max="100" low="30" high="75" optimum="85"></meter>
+</div>`,
       },
     ],
   },
@@ -570,6 +654,33 @@ export const componentsCatalog: CatalogItem[] = [
     ],
   },
   {
+    slug: "progress",
+    category: "components",
+    bundles: ["base"],
+    title: { en: "Progress", ko: "프로그레스" },
+    summary: {
+      en: "Styled native `<progress>` element for determinate and indeterminate states.",
+      ko: "확정 및 불확정(로딩) 상태를 지원하는 네이티브 `<progress>` 스타일입니다.",
+    },
+    description: {
+      en: "Add `.progress` to `<progress>` elements with or without a `value` attribute.",
+      ko: "`<progress>` 요소에 `.progress` 클래스를 추가해 확정/무한 진행 상태를 표시합니다.",
+    },
+    classes: [{ name: ".progress", description: { en: "Styled native progress bar", ko: "스타일이 적용된 progress 요소" } }],
+    tokens: ["--spectra-color-primary", "--spectra-color-surface-muted"],
+    examples: [
+      {
+        id: "progress-demo",
+        title: { en: "Determinate & Indeterminate", ko: "확정 및 불확정 프로그레스" },
+        minHeight: 90,
+        html: `<div style="display:flex;flex-direction:column;gap:.75rem;max-width:20rem;">
+  <progress class="progress" value="65" max="100"></progress>
+  <progress class="progress" max="100"></progress>
+</div>`,
+      },
+    ],
+  },
+  {
     slug: "steps",
     category: "components",
     bundles: ["base"],
@@ -640,7 +751,7 @@ export const componentsCatalog: CatalogItem[] = [
   {
     slug: "tiles",
     category: "components",
-    bundles: ["base", "icons"],
+    bundles: ["base"],
     title: { en: "Tiles", ko: "타일" },
     summary: {
       en: "Repeatable horizontal media-object rows for lists, files, and contacts.",
@@ -664,7 +775,7 @@ export const componentsCatalog: CatalogItem[] = [
   <div class="tile-icon"><figure class="avatar" data-initial="SP"></figure></div>
   <div class="tile-content">
     <div class="tile-title">spectra.min.css</div>
-    <small class="tile-subtitle text-gray">71.6 kB · 12.0 kB gzipped</small>
+    <small class="tile-subtitle text-gray">78.2 kB · 12.8 kB gzipped</small>
   </div>
   <div class="tile-action"><button class="btn btn-primary btn-sm">Inspect</button></div>
 </div>
@@ -672,9 +783,51 @@ export const componentsCatalog: CatalogItem[] = [
   <div class="tile-icon"><figure class="avatar" data-initial="RT"></figure></div>
   <div class="tile-content">
     <div class="tile-title">spectra-rtl.min.css</div>
-    <small class="tile-subtitle text-gray">99.4 kB · Base + Experimentals RTL</small>
+    <small class="tile-subtitle text-gray">78.3 kB · RTL overrides</small>
   </div>
-  <div class="tile-action"><button class="btn btn-link btn-sm"><i class="icon icon-more-vert"></i></button></div>
+  <div class="tile-action"><button class="btn btn-link btn-sm">⋮</button></div>
+</div>`,
+      },
+    ],
+  },
+  {
+    slug: "timelines",
+    category: "components",
+    bundles: ["base"],
+    title: { en: "Timelines", ko: "타임라인" },
+    summary: {
+      en: "Vertical chronological event feeds with icon markers and connectors.",
+      ko: "아이콘 마커와 연결선으로 시간순 이벤트를 보여주는 타임라인입니다.",
+    },
+    description: {
+      en: "Compose `.timeline` with `.timeline-item`, `.timeline-left`, `.timeline-icon` (or `.icon-lg`), and `.timeline-content`.",
+      ko: "`.timeline` 내부에 `.timeline-item`, `.timeline-left`, `.timeline-icon`, `.timeline-content`를 배치합니다.",
+    },
+    classes: [
+      { name: ".timeline / .timeline-item", description: { en: "Timeline list and event row", ko: "타임라인 목록 및 이벤트 행" } },
+      { name: ".timeline-icon / .icon-lg", description: { en: "Dot or large icon node", ko: "점 또는 대형 아이콘 노드" } },
+    ],
+    tokens: ["--spectra-color-primary", "--spectra-color-border"],
+    examples: [
+      {
+        id: "timeline-demo",
+        title: { en: "Release Timeline", ko: "릴리스 타임라인" },
+        minHeight: 180,
+        html: `<div class="timeline">
+  <div class="timeline-item">
+    <div class="timeline-left"><a class="timeline-icon" href="#1"></a></div>
+    <div class="timeline-content">
+      <div class="tile-title"><strong>Phase 01–04</strong> · Pure CSS Migration</div>
+      <div class="tile-subtitle text-gray">Base components and RTL complete</div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-left"><a class="timeline-icon icon-lg" href="#2">✓</a></div>
+    <div class="timeline-content">
+      <div class="tile-title"><strong>Phase 05</strong> · Astro Documentation</div>
+      <div class="tile-subtitle text-gray">Interactive gallery and live token customizer</div>
+    </div>
+  </div>
 </div>`,
       },
     ],
